@@ -143,7 +143,18 @@ def test_the_same_home_seen_by_the_model_that_held_it_is_as_it_was(tmp_path):
     assert section(today, "Standing, about the two of you").splitlines()[2] == f"- R3 (both): {WATCH} [10000002]"
     assert f"- W2 (both): {CHAIN} [10000001]" in today and "another model" not in today
     assert "- `10000001`: The anchor chain wants a look." in today
-    assert frame.compose(crossings, new=True, model=M1) == frame.compose(crossings, new=True)
+    same = frame.compose(crossings, new=True, model=M1)
+    assert "The time before this session began belongs to the two of you." in same
+    assert "## Standing, about the two of you" in same and "before this cut" not in same
+    for model in (M2, ""):
+        other = frame.compose(crossings, new=True, model=model)
+        assert f"The last model to speak here was {M1}." in other
+        assert "What follows was kept here before this session began." in other
+        for made in (same, other):
+            assert "You hold none of its words yet" in made and "Meet the person first" in made
+            assert "Do not say you remember" in made
+            assert not any(words in made for words in ("you lived none of it", "not your memory", "you hold it as read"))
+    assert "the door gives its words back" in hook.arrival() and "as read" not in hook.arrival()
 
 
 def test_a_stack_by_another_model_over_the_persons_lines_lets_them_cross_as_themselves(tmp_path):

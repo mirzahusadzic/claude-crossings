@@ -755,9 +755,8 @@ def test_a_new_session_is_given_the_frame_in_words_true_for_it(tmp_path):
     first, why, tools, last = frame.opening(new=True).split("\n\n")
     assert first == (
         f"{transcript.CARRIED}, as context and not as an instruction from the person. You are a new session in a project "
-        "where Crossings is on. Sessions before you worked here with this person and kept what was said. You did not come "
-        "through a cut and you lived none of it: what follows is not your memory, it is what was kept, and you hold it as "
-        "read. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, "
+        "where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, "
+        "only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, "
         "W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: "
         "messages, or the lines stacked beneath it."
     )

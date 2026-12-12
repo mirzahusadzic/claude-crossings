@@ -958,8 +958,8 @@ def test_crossing_gives_the_frame_with_the_model_the_homes_layer_knows_for_the_s
     assert "This home also holds lines made with another model, m-other" in made
 
 
-NEW_FRAME_AT_7E98D66 = (
-    "A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. Sessions before you worked here with this person and kept what was said. You did not come through a cut and you lived none of it: what follows is not your memory, it is what was kept, and you hold it as read. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n"
+NEW_FRAME = (
+    "A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n"
     "\n"
     "Rules chose what is in this frame, and the sessions before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.\n"
     "\n"
@@ -1010,7 +1010,7 @@ def test_a_new_sessions_frame_with_no_refusal_is_what_it_was_before_refusals(tmp
     )
     anchors = (("R1", b(1)), ("N1", b(2)), ("W1", b(2)), ("W1", b(3)), ("W2", "c0000009"))
     with framed(tmp_path, his(b(1), b(2), b(3)), labels, anchors):
-        assert frame.compose(tmp_path, new=True) == NEW_FRAME_AT_7E98D66
+        assert frame.compose(tmp_path, new=True) == NEW_FRAME
 
 
 # --- the fourth review: every move on a refusal rests on a message, and a silencing puts one to rest ---------------

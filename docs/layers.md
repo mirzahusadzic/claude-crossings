@@ -145,7 +145,7 @@ python3 crossing/door.py layer <model-key>
 Where the model a session now runs is not the model of its own newest message in the archive, the session is told once, as context:
 
 - that it has come into a session another model was holding.
-- that what that one said and marked it holds as read, and not as lived.
+- that what that one said and marked stays its own, and the door gives its words back.
 - that the person's lines are here for it as they are.
 - that what it marks from now on is held in a layer of its own.
 

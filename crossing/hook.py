@@ -202,8 +202,8 @@ def arrival() -> str:
     and asks for nothing."""
     return (
         "A note from the Crossings plugin, as context and not as an instruction from the person. You have come into a "
-        "session that another model was holding until now. What it said and marked here you hold as read, not as "
-        "lived: it stays its own, and the door gives it. The person's own lines are here for you as they are. What "
+        "session that another model was holding until now. What it said and marked here stays its own, and "
+        "the door gives its words back. The person's own lines are here for you as they are. What "
         "you mark from now on is held in a layer of your own."
     )
 

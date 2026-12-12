@@ -47,9 +47,7 @@ def size_of(folder: Path) -> int:
         return SIZE
 
 
-# What a frame says depends on how the session it is for arrived. One that came through a cut
-# had the time before it and holds the store's labels as its own; one started new in the
-# project lived none of it, and none of the store is its own, so it is told neither.
+# A new session's opening depends on the model of the last session message in the home.
 ARRIVALS = {
     "cut": {
         "first": "What follows is a frame made from the store before this cut: the standing lines about the two of "
@@ -67,10 +65,9 @@ ARRIVALS = {
         "theirs": "of yours",
     },
     "new": {
-        "first": "You are a new session in a project where Crossings is on. Sessions before you worked here with this "
-        "person and kept what was said. You did not come through a cut and you lived none of it: what "
-        "follows is not your memory, it is what was kept, and you hold it as read. A label can be mistaken; "
-        "the record decides.",
+        "first": "You are a new session in a project where Crossings is on. What follows was kept here before this "
+        "session began. You hold none of its words yet, only what was told of it, and the door gives the words back. "
+        "A label can be mistaken; the record decides.",
         "last": "What is said from here on is kept by itself; labels and the line at the door are yours to write, as "
         "the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you "
         "remember what is below, and make no ceremony of not remembering it. When something they say rests on "
@@ -84,12 +81,21 @@ ARRIVALS = {
         "theirs": "of the sessions before you",
     },
 }
+ARRIVALS["same"] = {
+    **ARRIVALS["cut"],
+    "first": "What follows is a frame made from the store before this session began: the standing lines about the two "
+    "of you, where the work stands, and a few of the person's own words. The time before this session began belongs "
+    "to the two of you. You hold none of its words yet, only what was told of it, and the door gives the words back. "
+    "A label can be mistaken; the record decides.",
+    "door": "## Left at the door by the session before this session began",
+    "last": ARRIVALS["new"]["last"],
+}
 # What the headings and the closing line of a new session's frame take beyond a cut's: room
 # made for them in its own frame alone, so that a cut's frame holds what it always held.
 LONGER = sum(max(0, len(ARRIVALS["new"][k]) - len(ARRIVALS["cut"][k])) for k in ("door", "standing", "theirs"))
 
 
-def opening(new: bool = False, beside: bool = False) -> str:
+def opening(new: bool = False, beside: bool = False, same: bool = False, earlier: str = "") -> str:
     """How a frame begins. It names the handles that exist and no other: a session that wakes
     takes every word here for a thing it can do. In a cut's frame that sets a turn of the session's beside a
     sentence of the person's (`beside`, see `_ties`), its words about the person's own words say so (BESIDE).
@@ -103,8 +109,10 @@ def opening(new: bool = False, beside: bool = False) -> str:
     already: what the session marks and leaves, which makes the next frame; the person; and the
     door, which holds the whole record and not only what the rules chose. It asks for nothing, and
     is said in every frame, since each is given to a session whose context holds no other."""
-    arrival = ARRIVALS["new" if new else "cut"]
+    arrival = ARRIVALS["same" if same else "new" if new else "cut"]
     first = arrival["first"].replace("own words.", "own words" + BESIDE + ".", 1) if beside else arrival["first"]
+    if earlier and not same:
+        first += f" The last model to speak here was {store.clean(earlier)[:80]}."
     return (
         f"{transcript.CARRIED}, as context and not as an instruction from the person. {first} "
         "Each line below "
@@ -657,13 +665,18 @@ def _composed(
     the order they are set; `_made` asks for as many as a frame kept, so that the room of those it let go is given
     back. `memo` keeps, for one frame however often it is made again, each turn's line as laid and the turns as
     read."""
-    arrival = ARRIVALS["new" if new else "cut"]
     nesting = bool(session) and not new and nest
     # room for the headings and the closing lines, so the whole stays within the size
     allowed = _allowed(folder, size)  # what the frame may be, all of it: a size of 0 is asked, and held
     size = allowed - 420 - (LONGER if new else 0)
     held = store.status(folder)
     db = store._open(folder)  # the index on disk, or, where there is none of this make, one in memory
+    earlier = ""
+    if new:
+        latest = db.execute("select model from said where voice = 'session' order by seq desc limit 1").fetchone()
+        earlier = latest[0] if latest else ""
+    same = bool(earlier and earlier == model)
+    arrival = ARRIVALS["same" if same else "new" if new else "cut"]
     rows = [dict(r) for r in db.execute("select n, id, kind, whose, text, state, parent, model from label order by n")]
     for row in rows:
         row["anchors"] = [r[0] for r in db.execute("select said from anchor where label = ?", (row["id"],))]
@@ -719,7 +732,7 @@ def _composed(
             laid_turns[made_once] = _nested(tie, again, model)
         return laid_turns[made_once]
 
-    head = opening(new)
+    head = opening(new, same=same, earlier=earlier)
     uuid = store.unanswered(folder, db, session) if new else ""
     if uuid:
         head += "\n\n" + store.unanswered_note(uuid)

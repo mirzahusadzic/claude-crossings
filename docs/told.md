@@ -61,7 +61,7 @@ A note from the Crossings plugin, as context and not as an instruction from the 
 ## A session started new, in a home that holds labels: its frame
 
 ````text
-A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. Sessions before you worked here with this person and kept what was said. You did not come through a cut and you lived none of it: what follows is not your memory, it is what was kept, and you hold it as read. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
 
 Rules chose what is in this frame, and the sessions before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
 
@@ -108,7 +108,7 @@ The store holds 2 messages of the person's and 2 of the sessions before you, fro
 ## A new session where the person's last turn was not answered
 
 ````text
-A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. Sessions before you worked here with this person and kept what was said. You did not come through a cut and you lived none of it: what follows is not your memory, it is what was kept, and you hold it as read. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
 
 Rules chose what is in this frame, and the sessions before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
 
@@ -131,6 +131,82 @@ Said by the person and not answered: `dddddddd`.
 1 label rests on what the archive no longer holds: W1; `labels` gives them.
 
 The store holds 2 messages of the person's and 1 of the sessions before you, from 2026-11-11 to 2026-11-11, and 2 labels.
+
+````
+
+## A new session on the model that spoke last
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. What follows is a frame made from the store before this session began: the standing lines about the two of you, where the work stands, and a few of the person's own words. The time before this session began belongs to the two of you. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+
+Rules chose what is in this frame, and the session before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
+
+The rest is one reach away, through the door's tools, which bear these names:
+- look: the room, with no word needed: the days, the kinds of label, the newest of them
+- labels: the labels themselves, by kind, by day or by id
+- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")
+- thread: an id, to that message with what stood before and after it and the labels resting there
+- mark: write a label, one sentence with the ids it rests on; resting on labels of its kind, it stacks them
+- leave: a line of your own for the session that wakes after the next cut
+
+What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.
+
+## Left at the door by the session before this session began
+
+- N1 (session): The hull is next. [dddddddd]
+
+## Standing, about the two of you
+
+- R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
+
+## The work, newest first
+
+- W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+## The person's own words, as they stand in the record
+
+- `dddddddd`: We paint the hull grey in spring
+
+The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 3 labels.
+
+````
+
+## A new session on another model
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. The last model to speak here was made-up-model. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+
+Rules chose what is in this frame, and the sessions before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
+
+The rest is one reach away, through the door's tools, which bear these names:
+- look: the room, with no word needed: the days, the kinds of label, the newest of them
+- labels: the labels themselves, by kind, by day or by id
+- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")
+- thread: an id, to that message with what stood before and after it and the labels resting there
+- mark: write a label, one sentence with the ids it rests on; resting on labels of its kind, it stacks them
+- leave: a line of your own for the session that wakes after the next cut
+
+What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.
+
+This home also holds lines made with another model, made-up-model: they are read here, they are not this session's own, and the door gives them.
+
+## Left at the door by the session before you
+
+- N1 (session): The hull is next. [dddddddd]
+
+## Standing, between the person and the sessions before you
+
+- R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
+
+## The work, newest first
+
+- W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+## The person's own words, as they stand in the record
+
+- `dddddddd`: We paint the hull grey in spring
+
+The store holds 2 messages of the person's and 2 of the sessions before you, from 2026-11-11 to 2026-11-11, and 3 labels.
 
 ````
 
@@ -603,7 +679,7 @@ A note from the Crossings plugin, as context and not as an instruction from the 
 ## As another model comes into the session
 
 ````text
-A note from the Crossings plugin, as context and not as an instruction from the person. You have come into a session that another model was holding until now. What it said and marked here you hold as read, not as lived: it stays its own, and the door gives it. The person's own lines are here for you as they are. What you mark from now on is held in a layer of your own.
+A note from the Crossings plugin, as context and not as an instruction from the person. You have come into a session that another model was holding until now. What it said and marked here stays its own, and the door gives its words back. The person's own lines are here for you as they are. What you mark from now on is held in a layer of your own.
 ````
 
 ## A session resumed where another worked since it last spoke

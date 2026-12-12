@@ -401,6 +401,9 @@ def page() -> str:
     with set_to(CLAUDE_PLUGIN_ROOT=str(ROOT)):
         started = serve.instructions()
     alone = serve.instructions()
+    recent = {**ROWS[-1], "message": {**ROWS[-1]["message"], "model": "made-up-model"}}
+    prior, _ = home(Path(tempfile.mkdtemp(dir=DATA)), [*ROWS[:-1], recent])
+    store.mark(prior, "next", "session", "The hull is next.", [D], day=DAY)
     parts = [
         "# What a session is told",
         "Everything Crossings can tell a session, in the order a session meets it: made by `scripts/told.py` from a "
@@ -420,6 +423,9 @@ def page() -> str:
         + fenced(frame.compose(crossings, new=True)),
         "## A new session where the person's last turn was not answered\n\n"
         + fenced(frame.compose(home(Path(tempfile.mkdtemp(dir=DATA)), ROWS[:-1])[0], new=True, session="later")),
+        "## A new session on the model that spoke last\n\n"
+        + fenced(frame.compose(prior, new=True, model="made-up-model")),
+        "## A new session on another model\n\n" + fenced(frame.compose(prior, new=True, model="another-model")),
         ledger(),
         "## After a cut: the waking note\n\n" + fenced(hook.waking({"cut": 2})),
         "## After a cut: the frame\n\n" + fenced(frame.compose(crossings)),

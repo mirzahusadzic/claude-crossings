@@ -779,7 +779,7 @@ DIGESTS = {
     "usual": "16fd1a00a3c8c225",
     "most": "16fd1a00a3c8c225",
     "packed": "3c224b39df873784",
-    "new": "b6be6a8bd99af14e",
+    "new": "a9ddc15c4f48f67d",
     "stopped": "ad18a2628c63bcd6",
 }
 
