@@ -155,7 +155,7 @@ def test_walking_a_long_pair_by_the_pointers_it_prints_passes_a_twin_and_shows_e
     seen, at, pages = [], "70000001-0", 0
     while at:
         shown = door(crossings, "thread", at, "--role", "pair:them")
-        assert "messages are named" not in shown and "no such message" not in shown, shown
+        assert "messages share" not in shown and "no such message" not in shown, shown
         seen += [line.split(".")[0] for line in shown.splitlines() if line[:1].isdigit() and ". `" in line]
         further = [line for line in shown.splitlines() if "goes on from there" in line]
         at = further[0].split("thread of `")[1].split("`")[0] if further else ""
@@ -176,20 +176,19 @@ def test_a_beginning_that_names_several_messages_is_refused_naming_each_by_its_o
     crossings = twins(tmp_path)
     nine = door(crossings, "thread", "30000001-")
     assert nine == (
-        "thread of `30000001-`: two messages are named `30000001-`, `30000001-0` and `30000001-1`; thread with one of "
-        "them gives that one."
+        "thread of `30000001-`: two messages share that id; ask for one of them, `30000001-0` or `30000001-1`."
     ), nine
     assert door(crossings, "thread", "30000001-", "--role", "pair:me") == nine
     assert store.thread(crossings, "30000001")["twins"] == ["30000001-0", "30000001-1"]
     more(crossings, "talk-three-0001", [his(C, "2026-11-11T09:20", "The hull is blue.")])
     two = door(crossings, "thread", "30000001-1")
     assert two == (
-        "thread of `30000001-1`: two messages are named `30000001-1`, `30000001-1111` and `30000001-1112`; thread with "
-        "one of them gives that one."
+        "thread of `30000001-1`: two messages share that id; ask for one of them, `30000001-1111` or `30000001-1112`."
     ), two
     three = door(crossings, "thread", "30000001")
     assert three.startswith(
-        "thread of `30000001`: 3 messages are named `30000001`, `30000001-0`, `30000001-1111` and `30000001-1112`"
+        "thread of `30000001`: 3 messages share that id; ask for one of them, `30000001-0`, `30000001-1111` or "
+        "`30000001-1112`."
     ), three
     assert "the one you named" in door(crossings, "thread", "30000001-1112")
 
@@ -228,8 +227,7 @@ def test_a_text_pasted_into_a_twin_is_named_by_the_twins_name_and_its_number(tmp
     assert "into it, not shown here: `30000001-1+1` (" in paired, paired
     shared = door(crossings, "thread", "30000001+1")
     assert shared == (
-        "thread of `30000001+1`: two messages are named `30000001+1`, `30000001-0+1` and `30000001-1+1`; thread with "
-        "one of them gives that one."
+        "thread of `30000001+1`: two messages share that id; ask for one of them, `30000001-0+1` or `30000001-1+1`."
     ), shared
     one = door(crossings, "thread", "30000001-1+1")
     assert [line.split("`")[1] for line in one.splitlines() if "the one you named" in line] == ["30000001-1+1"], one

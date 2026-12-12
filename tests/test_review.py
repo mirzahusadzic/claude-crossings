@@ -429,7 +429,9 @@ def test_two_messages_that_share_an_eight_character_id_are_told_apart(tmp_path):
     assert code == 1 and first in out and twin in out and "nothing was struck" in out, out
     assert ids(crossings).count(A) == 2 and not (crossings / "struck.txt").exists()
     code, out = through("thread", A, "--cwd", project)
-    assert code == 0 and f"two messages are named `{A}`, `{A}-0` and `{A}-1`;" in out, out  # each by its name
+    assert code == 0 and f"two messages share that id; ask for one of them, `{A}-0` or `{A}-1`." in out, (
+        out
+    )  # each by its name
     told = through("status", "--cwd", project)[1]
     assert COLLIDED.format(A) in told, told
     assert "share the id" not in through("status", "--cwd", project)[1]  # once

@@ -83,7 +83,7 @@ def shared() -> str:
     for each in ast.walk(tree):
         if isinstance(each, ast.JoinedStr):
             said = "".join(part.value if isinstance(part, ast.Constant) else "…" for part in each.values)
-            if "messages are named" in said:
+            if "messages share that id" in said:
                 return said.strip()
     raise SystemExit("crossing/door.py no longer says what thread answers for an id two messages share")
 

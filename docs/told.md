@@ -1237,7 +1237,7 @@ Each follows `not marked: `; an ellipsis stands where the sentence names a key, 
 ````text
 a label needs a sentence and at least one anchor
 a label is a sentence or two, and this one is longer than … characters
-… messages are named `…`, … and …, so a label cannot rest on that id
+… messages share the id `…`; rest the label on one of them, … or …
 … of a refusal rests on the message where its reason was said: name that message too.
 no such message in the archive:
 … is a stack of the person's, and only the person writes it again
@@ -1276,7 +1276,7 @@ This file of the home is written through the door (a label by mark or leave) or 
 ## What `thread` answers for an id two messages share
 
 ````text
-thread of `…`: … messages are named `…`, … and …; thread with one of them gives that one.
+thread of `…`: … messages share that id; ask for one of them, … or ….
 ````
 
 ## While the person has Crossings switched off, and once it is on again

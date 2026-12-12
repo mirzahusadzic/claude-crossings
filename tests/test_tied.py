@@ -552,10 +552,7 @@ def test_a_role_that_is_neither_is_refused_and_an_id_with_a_role_is_answered_as_
     twins[1]["uuid"] = "30000001-1111-4000-8000-000000000000"
     shared = made(tmp_path / "shared", twins, [])
     older, newer = "30000001-0", "30000001-1"  # each by its name: the shortest beginning of its whole id it alone has
-    threaded = (
-        f"thread of `30000001`: two messages are named `30000001`, `{older}` and `{newer}`; thread with one of them "
-        "gives that one."
-    )
+    threaded = f"thread of `30000001`: two messages share that id; ask for one of them, `{older}` or `{newer}`."
     assert through("thread", "30000001", "--cwd", str(shared.parent))[1] == threaded + "\n"
     for role in (THEM, ME):
         assert store.tied(shared, "30000001", door.ROLES[role]) == {

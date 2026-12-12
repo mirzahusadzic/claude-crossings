@@ -606,8 +606,8 @@ def show_thread(out: dict, named: bool = False) -> str:
     if out.get("twins"):
         twins = [f"`{store.clean(each)}`" for each in out["twins"]]
         return (
-            f"thread of `{asked}`: {'two' if len(twins) == 2 else len(twins)} messages are named `{asked}`, "
-            f"{', '.join(twins[:-1])} and {twins[-1]}; thread with one of them gives that one."
+            f"thread of `{asked}`: {'two' if len(twins) == 2 else len(twins)} messages share that id; "
+            f"ask for one of them, {', '.join(twins[:-1])} or {twins[-1]}."
         )
     if not out["found"]:
         return f"thread of `{asked}`: no such message in the store."

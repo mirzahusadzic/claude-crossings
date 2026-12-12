@@ -1765,7 +1765,7 @@ def test_a_label_cannot_rest_on_an_id_two_messages_share_and_the_frame_quotes_no
     out = through("mark", "--anchors", "aaaaaaaa", "--cwd", str(project), "The shared id as a label.")
     assert out == (
         1,
-        "not marked: two messages are named `aaaaaaaa`, `aaaaaaaa-0` and `aaaaaaaa-1`, so a label cannot rest on that id\n",
+        "not marked: two messages share the id `aaaaaaaa`; rest the label on one of them, `aaaaaaaa-0` or `aaaaaaaa-1`\n",
     ), out
     assert store.labels(home_) == [] and not (home_ / "labels").exists()
     (home_ / "labels").mkdir()

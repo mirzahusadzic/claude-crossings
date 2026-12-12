@@ -4423,8 +4423,8 @@ def _unmarked(
         a, whole = next(iter(shared.items()))
         named_ = [f"`{each}`" for each in whole]
         return (
-            f"{'two' if len(whole) == 2 else len(whole)} messages are named `{a}`, {', '.join(named_[:-1])} and "
-            f"{named_[-1]}, so a label cannot rest on that id"
+            f"{'two' if len(whole) == 2 else len(whole)} messages share the id `{a}`; "
+            f"rest the label on one of them, {', '.join(named_[:-1])} or {named_[-1]}"
         ), beneath
     # Every move on a refusal rests on a message: where the reason for it was said.
     if refused and lines and not anchors:

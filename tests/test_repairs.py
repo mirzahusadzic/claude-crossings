@@ -72,7 +72,7 @@ def test_label_answers(tmp_path):
 def test_mark_named_twins(tmp_path):
     folder, _ = home(tmp_path, [row("user", A + "-0", 1, "first"), row("user", A + "-1", 2, "second")])
     why = store.mark(folder, "work", "both", "Either", [A])["why"]
-    assert f"`{A}-0` and `{A}-1`" in why
+    assert f"`{A}-0` or `{A}-1`" in why
     assert store.mark(folder, "work", "both", "First", [A + "-0"])["written"]
     assert store.mark(folder, "next", "session", "Second", [A + "-1-000"])["written"]
     store.build(folder)

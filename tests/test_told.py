@@ -162,7 +162,7 @@ def test_what_the_module_refuses_a_call_with_is_on_the_page():
     assert sorted(ends) == sorted(told.MODULE_REFUSES)  # every sentence that refuses a call, by how it ends
     for name in ends:
         assert said[name] in PAGE, name
-    assert "messages are named" in PAGE and told.shared() in PAGE
+    assert "messages share that id" in PAGE and told.shared() in PAGE
 
 
 def test_what_the_summary_of_a_cut_is_asked_for_is_on_the_page():
