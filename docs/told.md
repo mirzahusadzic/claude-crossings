@@ -463,7 +463,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 3 labels.
 
-Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, take 226 characters of it; the labels it would carry without them: none; the person's sentences it would quote without them: none.
+This line stands beside the frame and is no part of it. In the frame, the session's turns set beside the person's sentences, with any sentence quoted for them, take 226 characters. Without them the frame would also carry these labels: none. It would also quote these sentences of the person's: none.
 
 ````
 
@@ -541,7 +541,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 6 labels.
 
-Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, take 302 characters of it; the labels it would carry without them: none; the person's sentences it would quote without them: none.
+This line stands beside the frame and is no part of it. In the frame, the session's turns set beside the person's sentences, with any sentence quoted for them, take 302 characters. Without them the frame would also carry these labels: none. It would also quote these sentences of the person's: none.
 
 ````
 

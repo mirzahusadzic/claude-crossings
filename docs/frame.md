@@ -248,7 +248,7 @@ The home stays locked while the two frames are measured, so a mark or strike wai
 It reads like this:
 
 ```text
-Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, take 226 characters of it; the labels it would carry without them: none; the person's sentences it would quote without them: none.
+This line stands beside the frame and is no part of it. In the frame, the session's turns set beside the person's sentences, with any sentence quoted for them, take 226 characters. Without them the frame would also carry these labels: none. It would also quote these sentences of the person's: none.
 ```
 
 - **What it counts.** The turns' lines and the sentences quoted for them alone, with the opening's words for them.

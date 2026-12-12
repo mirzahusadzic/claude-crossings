@@ -34,7 +34,8 @@ SESSION = "tied-one"  # the made-up session, as the archive names it: the first 
 NESTED = "     · "  # how a line of a turn set beside a sentence begins, as the frame writes it
 OPENS = "and a few of the person's own words, some with the session's beside them. The time before"
 TRADE = (
-    "Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, take "
+    "This line stands beside the frame and is no part of it. In the frame, the session's turns set beside the person's "
+    "sentences, with any sentence quoted for them, take "
 )
 
 
@@ -599,8 +600,8 @@ def test_the_trade_is_told_after_the_frame_by_crossing_and_frame_and_never_in_a_
     gone = [key for kind in ("standing", "work") for key in off[kind] if key not in account[kind]]
     unquoted = [f"`{each}`" for each in off["said"] if each not in account["said"]]
     assert gone and trade == (
-        f"{TRADE}{account['nested']:,} characters of it; the labels it would carry without them: {store.some(gone)}; "
-        f"the person's sentences it would quote without them: {store.some(unquoted) or 'none'}."
+        f"{TRADE}{account['nested']:,} characters. Without them the frame would also carry these labels: "
+        f"{store.some(gone)}. It would also quote these sentences of the person's: {store.some(unquoted) or 'none'}."
     )
     for how, text in told(crossings).items():
         assert text == (made_ if how == "carried" else f"{made_}\n{trade}\n"), how
@@ -1047,8 +1048,8 @@ def test_the_trade_counts_the_sentence_quoted_for_a_standing_turn_and_names_the_
     on = framed(crossings, 9100)
     took = sum(len(line) + 1 for line in [*nested(on), "- `a1000010`: " + person(10)]) + len(frame.BESIDE)
     assert frame.trade(crossings, on, 9100, session=SESSION) == (
-        f"{TRADE}{took:,} characters of it; the labels it would carry without them: W113, W112; the person's "
-        "sentences it would quote without them: none."
+        f"{TRADE}{took:,} characters. Without them the frame would also carry these labels: W113, W112. It would "
+        "also quote these sentences of the person's: none."
     )
 
 
@@ -1610,7 +1611,9 @@ def test_the_sentence_after_the_frame_names_every_label_the_turns_cost(tmp_path)
     for crossings, size in ((long, 9000), (full, 6000), (full, 9000), (full, 9500)):
         made_, trade = frame.with_trade(crossings, size, session=SESSION)
         gone = labels_written(framed(crossings, size, turns=False)) - labels_written(made_)
-        listed = trade.split("the labels it would carry without them: ")[1].split(";")[0] if trade else "none"
+        listed = (
+            trade.split("would also carry these labels: ")[1].split(". It would also quote")[0] if trade else "none"
+        )
         listed, _, more = listed.partition(" and ")  # past 24 keys, how many more there are
         named = set(listed.split(", ")) - {"none"}
         assert named <= gone and len(named) + int(more.split()[0] if more else 0) == len(gone), (
@@ -1619,7 +1622,7 @@ def test_the_sentence_after_the_frame_names_every_label_the_turns_cost(tmp_path)
     # the sentence of a frame whose turns cost a refusal, as `trade` would count it
     on = {"nested": 120, "refused": [], "standing": ["R1"], "work": [], "said": []}
     said = frame._traded(long, on, 9000, "", SESSION)
-    assert "the labels it would carry without them: X3, X2, X1; " in said and said.startswith(TRADE), said
+    assert "would also carry these labels: X3, X2, X1. " in said and said.startswith(TRADE), said
 
 
 def test_the_sentence_after_the_frame_names_the_persons_sentences_the_turns_cost(tmp_path):
@@ -1634,7 +1637,7 @@ def test_the_sentence_after_the_frame_names_the_persons_sentences_the_turns_cost
         unquoted,
         trade,
     )
-    named = trade.split("; the person's sentences it would quote without them: ")[1].rstrip(".")
+    named = trade.split(" It would also quote these sentences of the person's: ")[1].rstrip(".")
     assert sorted(each.strip("`") for each in named.split(", ")) == unquoted, trade
     with set_to(CLAUDE_PROJECT_DIR=str(crossings.parent)):
         assert served("crossing")[0] == f"{made_}\n{trade}\n"

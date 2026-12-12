@@ -187,8 +187,8 @@ def test_the_page_holds_a_frame_that_sets_the_sessions_turns_beside_a_sentence_a
     assert any(line.startswith("     · before it, the session (N1): `") for line in lines)
     assert any(line.startswith("     · after it, the session (N1): `") for line in lines)
     assert "a few of the person's own words, some with the session's beside them." in PAGE
-    said = [line for line in lines if line.startswith("Not part of the frame: ")]
-    ends = "the labels it would carry without them: none; the person's sentences it would quote without them: none."
+    said = [line for line in lines if line.startswith("This line stands beside the frame and is no part of it. ")]
+    ends = "would also carry these labels: none. It would also quote these sentences of the person's: none."
     assert len(said) == 2 and all(each.endswith(ends) for each in said)
 
 
@@ -205,7 +205,7 @@ def test_the_page_holds_a_frame_where_a_standing_line_and_a_stack_set_the_sessio
     at = lines.index("- `aaaaaaaa`: My boat is called Tern. Its mooring is number 41, by the café.")
     assert lines[at + 1].startswith("     · after it, the session (R4): `bbbbbbbb` Noted: Tern, at mooring 41.")
     assert not any("(R1" in line or "(R3" in line for line in lines if line.startswith(frame.NESTED))
-    assert any(line.startswith("Not part of the frame: ") for line in lines)
+    assert any(line.startswith("This line stands beside the frame and is no part of it. ") for line in lines)
 
 
 def test_the_page_shows_a_long_line_and_a_long_label_answered_with_their_lengths():

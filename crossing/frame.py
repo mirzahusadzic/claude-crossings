@@ -358,9 +358,10 @@ def _traded(folder: Path, on: dict, size: int | None, model: str, session: str) 
     gone = [key for kind in ("refused", "standing", "work") for key in off.get(kind, []) if key not in on.get(kind, [])]
     unquoted = [f"`{each}`" for each in off.get("said", []) if each not in on.get("said", [])]
     return (
-        "Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, "
-        f"take {on['nested']:,} characters of it; the labels it would carry without them: {store.some(gone) or 'none'};"
-        f" the person's sentences it would quote without them: {store.some(unquoted) or 'none'}."
+        "This line stands beside the frame and is no part of it. In the frame, the session's turns set beside the "
+        f"person's sentences, with any sentence quoted for them, take {on['nested']:,} characters. Without them the "
+        f"frame would also carry these labels: {store.some(gone) or 'none'}. It would also quote these sentences of "
+        f"the person's: {store.some(unquoted) or 'none'}."
     )
 
 
