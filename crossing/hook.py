@@ -496,7 +496,7 @@ def run(event: dict) -> str | None:
         return json.dumps({"systemMessage": line}, ensure_ascii=False) if line else None
     if name == "SessionStart":
         if person and not event.get("agent_id"):
-            catch_up(path, folder)
+            catch_up(path, folder, cwd)
         notes = []
         if event.get("source") == "compact" and person and not event.get("agent_id"):  # for a session a person sits in
             # The harness asks for this note before it hands over the summary (PostCompact), so
@@ -529,11 +529,12 @@ def passing(cwd: Path, folder: Path) -> str | None:
     return f"Crossings · {said}" if said else None
 
 
-def catch_up(path: Path, folder: Path) -> None:
-    """Either start hook can run first. The second sees the current marker already last."""
+def catch_up(path: Path, folder: Path, cwd: Path | None = None) -> None:
+    """Either start hook can run first. The second sees the current marker already last. `cwd` is the
+    project the session stands in: the other transcripts a start reads on from are judged by it."""
     if path.name and (path.suffix != ".jsonl" or not record.nameable(path.stem)):
         return
-    if store.archive(path, folder, starting=True):
+    if store.archive(path, folder, starting=True, cwd=cwd):
         store.refresh(folder)
 
 
@@ -559,7 +560,8 @@ def carried(event: dict) -> str | None:
     new = source == "startup"
     if not attended():  # a session no person sits in is given no frame, after a cut or at its start
         return None
-    folder = store.kept(project(event))
+    cwd = project(event)
+    folder = store.kept(cwd)
     if (
         folder is None
         or not store.active(folder)
@@ -570,7 +572,7 @@ def carried(event: dict) -> str | None:
     record.sound(folder)
     path = Path(event.get("transcript_path") or "")
     with contextlib.suppress(TimeoutError):  # a rebuild can wait for the lock, the frame cannot
-        catch_up(path, folder)
+        catch_up(path, folder, cwd)
         if path.is_file():
             store.archive(path, folder)  # up to the cut, so the frame is made from all that was said
         store.refresh(folder)

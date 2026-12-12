@@ -293,24 +293,25 @@ def test_previous_session_tail(tmp_path):
             }
         )
 
-    def add(target, uid):
+    def add(target, uid, where):
         with target.open("a") as out:
-            print(json.dumps(dict(row("user", uid, 9, "A last prompt."), cwd=str(tmp_path))), file=out)
+            print(json.dumps(dict(row("user", uid, 9, "A last prompt."), cwd=str(where))), file=out)
 
-    add(path, "20000000")
-    add(tmp_path / "unknown.jsonl", "20000001")
+    add(path, "1f000000", folder.parent)  # the session stands in the project,
+    add(path, "20000000", tmp_path)  # then its shell moves, and it is killed
+    add(tmp_path / "unknown.jsonl", "20000001", folder.parent)
     with started_by("cli"):
         hook.catch_up(tmp_path / "bad.name.jsonl", folder)
         assert not store.thread(folder, "20000000")["found"]
         start("empty-one")
         assert store.thread(folder, "20000000")["found"]
         assert not store.thread(folder, "20000001")["found"]
-        add(tmp_path / "empty-one.jsonl", "20000002")
+        add(tmp_path / "empty-one.jsonl", "20000002", folder.parent)
         start("empty-two")
         assert store.thread(folder, "20000002")["found"]
         start("empty-three")
         start("empty-three")
-        assert store.status(folder)["his"] == 4
+        assert store.status(folder)["his"] == 5
 
 
 def test_previous_session_behind_another(tmp_path):
@@ -346,6 +347,32 @@ def test_previous_session_behind_another(tmp_path):
     link.symlink_to(path)
     assert not store._unread(link, 0) and not store._unread(tmp_path / "gone.jsonl", 0)
     assert store._unread(path, 0) and not store._unread(path, path.stat().st_size)
+
+
+def test_previous_from_another_project(tmp_path):
+    folder, _ = home(tmp_path)
+    brought = tmp_path / "brought-1.jsonl"
+
+    def add(uid, text):
+        with brought.open("a") as out:
+            print(json.dumps({**row("user", uid, 9, text), "cwd": str(tmp_path / "elsewhere")}), file=out)
+
+    add("24000001", "Said in another project.")
+    store.archive(brought, folder, taken=True)  # brought in by hand, as a release before this one allowed
+    store.refresh(folder)
+    add("24000002", "Said there since.")
+    with started_by("cli"):
+        hook.run(
+            {
+                "hook_event_name": "SessionStart",
+                "source": "startup",
+                "cwd": str(folder.parent),
+                "session_id": "later-five",
+                "transcript_path": str(tmp_path / "later-five.jsonl"),
+            }
+        )
+    store.refresh(folder)
+    assert store.thread(folder, "24000001")["found"] and not store.thread(folder, "24000002")["found"]
 
 
 def test_previous_in_joined_folder(tmp_path):

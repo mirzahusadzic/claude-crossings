@@ -1401,7 +1401,8 @@ def _unattended(path: Path, folder: Path) -> int:
 
 
 def transcript_outside(path: Path, cwd: Path) -> bool:
-    """For the person's build alone, the first folder names the project. The shell can move later."""
+    """For the person's build, and for the other transcripts a start reads on from, the first folder
+    names the project. The shell can move later. The transcript the harness hands a hook is not judged."""
     for _, row in transcript.appended(path):
         where = row and row.get("cwd")
         if isinstance(where, str) and where:
@@ -1413,7 +1414,9 @@ def transcript_outside(path: Path, cwd: Path) -> bool:
     return False
 
 
-def archive(path: Path, folder: Path, whole: bool = False, taken: bool = False, starting: bool = False) -> int:
+def archive(
+    path: Path, folder: Path, whole: bool = False, taken: bool = False, starting: bool = False, cwd: Path | None = None
+) -> int:
     """Append to the archive what the transcript at `path` holds and the archive does not.
 
     A fork or a resume writes a new transcript that repeats earlier messages under the same
@@ -1459,18 +1462,19 @@ def archive(path: Path, folder: Path, whole: bool = False, taken: bool = False, 
         except OSError:
             return 0
         if starting:
-            return _previous(folder, path, kept_off)
+            return _previous(folder, path, kept_off, cwd)
         return _archive(path, folder, whole, taken, kept_off, session)
     finally:
         _unlocked(folder, held)
 
 
-def _previous(folder: Path, path: Path, kept_off: list) -> int:
+def _previous(folder: Path, path: Path, kept_off: list, cwd: Path | None = None) -> int:
     """Finish every attended transcript the home knows that is not as long as its marker says, and
     remember this start, even before its first row. A session killed before any hook ran is caught
     up at the next start, whichever session was archived after it. A transcript as long as its
-    marker says is not opened. A marker supplies an id, never permission to open an arbitrary path
-    from a page."""
+    marker says is not opened. One whose first folder lies outside the project `cwd` stands in is left:
+    it was brought in by hand, and what its session said since was said elsewhere. A marker supplies an
+    id, never permission to open an arbitrary path from a page."""
     held = markers(folder)
     current = str(path.resolve()) if path.name else ""
     added = 0
@@ -1488,7 +1492,9 @@ def _previous(folder: Path, path: Path, kept_off: list) -> int:
             and projects == record.own() / ".claude" / "projects"
             and parent.resolve() == parent
         )
-        if known and previous.name == f"{session}.jsonl" and _unread(previous, held[earlier]["offset"]):
+        if not (known and previous.name == f"{session}.jsonl" and _unread(previous, held[earlier]["offset"])):
+            continue
+        if cwd is None or not transcript_outside(previous, cwd):
             added += _archive(previous, folder, False, False, kept_off, record.ident(session[:8]))
     if not current:
         return added

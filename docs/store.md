@@ -409,6 +409,7 @@ A transcript only grows, so each archive reads only what was added since the las
 - **The marker's move.** The marker moves only after what it steps over is in the archive.
 - **A new row to count.** The archive reads the transcript whole to count each run once without keeping row ids in the counts.
 - **A session's start.** The home remembers the session even before its first prompt. It reads on from the marker of every session it knows whose transcript still stands beside this one or in the account's harness project folders, and looks for no other. A transcript as long as its marker says is not opened.
+- **Another project's transcript.** A start reads on from no transcript whose first folder lies outside the project, as a build by hand takes none. Such a transcript was brought in by hand under an earlier release.
 - **A session's end.** It reads its transcript whole, so nothing a marker stepped over is lost.
 - **A session no person sits in.** Its hooks keep a marker of their own, under the transcript's path with `#unattended` after it.
 
