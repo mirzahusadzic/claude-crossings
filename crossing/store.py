@@ -1228,7 +1228,7 @@ def locked(folder: Path):
     """Hold the home for a read and its matching write, or raise without changing it."""
     held = _locked(folder)
     if held is None:
-        raise OSError(f"the home was held by another act for {WAIT:.0f} seconds")
+        raise TimeoutError(f"the home was held by another act for {WAIT:.0f} seconds")
     try:
         yield
     finally:

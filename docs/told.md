@@ -1365,6 +1365,10 @@ The home was held by another act for five seconds, so the index was not made aga
 ````
 
 ````text
+another act was writing this home, so nothing was read: try again in a moment
+````
+
+````text
 This computer's python3 has no full-text search (FTS5) in its sqlite3, so the store cannot be searched; what is said is still kept in plain files.
 ````
 

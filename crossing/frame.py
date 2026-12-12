@@ -317,49 +317,24 @@ def trade(folder: Path, made: str, size: int | None = None, model: str = "", ses
     sentences of the person's that frame quotes and this one does not, by their ids. Nothing where no turn is so set,
     and then nothing more is made. What the frame carried is counted from the frame the home gives now, made once
     more; where that is not `made`, since the home changed after it was made, nothing is said either, rather than a
-    count the frame handed would contradict; and so where the home changes between that making and the one it is
-    measured against (see `_stamp`). The door asks for both of one making (see `with_trade`)."""
+    count the frame handed would contradict. Both readings hold the home's lock."""
     if not _nests(made):
         return ""
-    on: dict = {}
-    stamp = _stamp(folder)
-    if _made(folder, size, False, model, session, account=on) != made:
-        return ""
-    said = _traded(folder, on, size, model, session)
-    return said if _stamp(folder) == stamp else ""
+    with store.locked(folder):
+        on: dict = {}
+        if _made(folder, size, False, model, session, account=on) != made:
+            return ""
+        return _traded(folder, on, size, model, session)
 
 
 def with_trade(folder: Path, size: int | None = None, model: str = "", session: str = "") -> tuple[str, str]:
-    """The cut's frame `compose` makes of these, and the sentence `trade` tells after it, both of the one making: what
-    the frame carried is noted as it is made, and only the frame with no turn beside any sentence is made again, to be
-    measured against. The door's `frame` asks for them so, where the sentence is told, and the server's `crossing`
-    through it: the frame is not made a second time for the sentence, and the sentence speaks of this frame. Where
-    the home changed between the two makings, a mark or a strike among them, the frame is given and no sentence: the
-    sentence would weigh this frame against another home's (see `_stamp`)."""
+    """Make the frame once and compare it with the one without turns under the same lock.
+    An absent home has no turns and a read must leave it absent."""
     on: dict = {}
-    stamp = _stamp(folder)
-    made = _made(folder, size, False, model, session, account=on)
-    if not _nests(made):
-        return made, ""
-    said = _traded(folder, on, size, model, session)
-    return made, said if _stamp(folder) == stamp else ""
-
-
-def _stamp(folder: Path) -> list[tuple]:
-    """How the home stands, taken before a frame is read and again after: each file of it, of its archive and of its
-    label pages, by its name, its size, when it last changed and the file it is, each reached through `within`. A
-    mark, a strike, an archive and a build of the index each change one, so two readings under one stamp read one
-    home. A file gone between listing it and reading it is passed over, as it is gone for the readings after, and a
-    home not made yet holds none: no read makes it."""
-    held: list[Path] = []
-    with contextlib.suppress(FileNotFoundError):
-        held = [store.within(folder, each.name) for each in sorted(store.within(folder).iterdir())]
-    stood = []
-    for path in [*held, *store.said_pages(folder), *store.pages(folder)]:
-        with contextlib.suppress(FileNotFoundError):
-            seen = path.stat()
-            stood.append((path.relative_to(folder).as_posix(), seen.st_size, seen.st_mtime_ns, seen.st_ino))
-    return stood
+    occupied = folder.is_dir() and any(folder.iterdir())
+    with store.locked(folder) if occupied else contextlib.nullcontext():
+        made = _made(folder, size, False, model, session, account=on)
+        return made, _traded(folder, on, size, model, session) if _nests(made) else ""
 
 
 def _nests(made: str) -> bool:

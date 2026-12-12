@@ -851,6 +851,9 @@ def main(argv: list[str] | None = None, served: bool = False, caller: str = "") 
     record.private()  # every folder and file the door makes is its owner's alone
     try:
         return answer(args, served, caller)
+    except TimeoutError:
+        print(store.BUSY.format("read"))
+        return 1
     except record.Unnamed as err:  # an id that would name another file, or another line: nothing was written
         record.refused(err)
         print(UNNAMED)

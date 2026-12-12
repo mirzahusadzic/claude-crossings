@@ -293,6 +293,8 @@ def call(name: str, given: dict) -> tuple[str, bool]:
         model = handed(name, given)
         home = store.kept(project()) if name == "look" and not ours else None
         caller = layer.handed(home, name, given) if home and store.active(home) else ""
+    except TimeoutError:
+        return store.BUSY.format("read"), True
     except record.Linked as err:  # as the door says it: nothing is read or written through a link
         record.refused(err)
         return door.LINKED, False

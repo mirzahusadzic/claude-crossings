@@ -149,7 +149,7 @@ What must stay true, with the code that keeps it where one place does.
 - **Turns cost no more than a line.** Take a frame without turns whose line at the door is as long as the line with its turns. At every size, the frame with turns carries every label that one carries, and stays within its size.
 - **No filler.** A label added only to fill room the turns had reserved is none that a line at the door as long would keep.
 - **The sentence after the frame.** It is counted from the same making as the frame it follows (`frame.with_trade`). That frame is not made again for it.
-- **No sentence that contradicts.** Handed a frame the home no longer gives, `frame.trade` says nothing. Where a mark or a strike comes between the frame's making and the one it is measured against, the frame is given, and no sentence.
+- **No sentence that contradicts.** Handed a frame the home no longer gives, `frame.trade` says nothing. The home stays locked from the frame's making through the count.
 
 ---
 
@@ -171,7 +171,7 @@ Which file holds what, and the names to look for.
 | `crossing/store.py`, the index | Build (`_built`), `MADE`, `MINTED`, `_unkept_marks`; the full-text tokenizer `TOKENS`; find, thread (`_named_row`), look. |
 | `crossing/record.py` | Where a home lies (`located`), links (`within`, `sound`), ids (`ident`), spellings (`spelled`), adding lines (`add`), the person's folder (`own`). |
 | `crossing/record.py`, the rest | File modes, the terminal and plugin checks (`terminal`, `attended`), settings inside the project (`astray`, `lies_in`), damaged lines (`lines_in`, `decoded`), the logs, a cut's page and sidecar, the runs key. |
-| `crossing/frame.py` | The frame: `compose`, `_made`, `_composed`, `with_trade`, `trade`, `_stamp`; `SIZE`, `LEAST`, `MOST`, `DOOR`. |
+| `crossing/frame.py` | The frame: `compose`, `_made`, `_composed`, `with_trade`, `trade`; `SIZE`, `LEAST`, `MOST`, `DOOR`. |
 | `crossing/sample.py`, `crossing/sampler/` | What the record weighs: a stretch's events and `unmarked`. The arithmetic on ids and whole numbers, with its settings in `core.SETTINGS`. |
 | `crossing/layer.py` | Which model is there: `there.txt`, and `calling.txt` by the call's `digest`. |
 | `crossing/off.py` | Off the record: spans, `unsaid.txt`, judging a row by its time (`closed`, `SHAPE`). |
@@ -211,7 +211,7 @@ What is easy to get wrong.
 | Two `spelled` | `record.spelled` gives a path as the disk spells it. `store.spelled` resolves it first and gives the text the person's record names a folder by. |
 | Adding a line | `record.add` is the one way to add lines to a file of a home, a log or the person's record. It first ends a last line that has no line feed. |
 | The turns' room | How the line at the door's turns are reserved and given back, and how a standing line's turns are fitted, is said in the code (`frame._made`, `frame._composed`). Read it there before changing what gives way first. |
-| A change during the count | `frame._stamp` sees a change by each file's name, size, time and inode. A change made in place that keeps them is not seen. |
+| A change during the count | Both readings hold the home's lock. A writer outside the plugin may ignore that lock. |
 | What a session is told | It is read whole, not only piece by piece. Each sentence is reviewed on its own, and what they do together shows only where they are read together. |
 | The server's process | The door's server is one long-lived process a session. A new version is picked up when it is reconnected or in a new session. |
 | The ledger, with `note` | Under `beside` with `note` the module asks for the ledger before the hook makes the frame. It cannot see whether one comes. |

@@ -627,40 +627,25 @@ def test_the_trade_of_a_frame_the_home_no_longer_gives_is_nothing_and_no_count_t
     assert nested(again) and frame.trade(crossings, again, session=SESSION).startswith(TRADE)
 
 
-def test_a_home_that_changes_between_the_two_readings_is_given_its_frame_and_no_sentence_after_it(tmp_path):
-    """Guard: `with_trade` made the frame and then, for the sentence after it, the frame with no turn; `trade` made
-    the frame again and then that one: two readings of the home each, and nothing said they read one home. A line
-    marked between them was named after the frame, "the labels it would carry without them: R2.", though the frame
-    the sentence spoke of was made before R2 was there. Each takes a stamp of the home before its first reading and
-    after its second now, and where the home changed it gives the frame and no sentence; where it did not, the
-    sentence is told as before."""
+def test_the_home_stays_locked_across_both_readings(tmp_path):
+    crossings = made(tmp_path)
+    before = framed(crossings)
     real, calls = frame._made, []
 
-    def marking(*args, **kwargs):
-        out = real(*args, **kwargs)
+    def reading(*args, **kwargs):
+        assert store._lock_name(crossings) in store._locks_here()
         calls.append(args[0])
-        if len(calls) == 1:  # between the first reading and the second, a mark lands in the home
-            line = "A line that came while the frame was made."
-            assert store.mark(args[0], "relation", "session", line, ["a1000010", "b1000011"], day=DAY)["written"]
-        return out
+        return real(*args, **kwargs)
 
-    for how in ("with_trade", "trade"):
-        crossings = made(tmp_path / how)
-        before = framed(crossings)
-        calls.clear()
-        frame._made = marking
-        try:
-            given = (
-                frame.with_trade(crossings, session=SESSION)
-                if how == "with_trade"
-                else (before, frame.trade(crossings, before, session=SESSION))
-            )
-        finally:
-            frame._made = real
-        assert len(calls) == 2 and given == (before, ""), (how, given[1])
-        now = framed(crossings)  # the home as it stands now, R2 in it: the sentence is told of its frame
-        assert "- R2 (session): " in now and frame.with_trade(crossings, session=SESSION)[1].startswith(TRADE), how
-        assert frame.trade(crossings, now, session=SESSION) == frame.with_trade(crossings, session=SESSION)[1], how
+    frame._made = reading
+    try:
+        given, sentence = frame.with_trade(crossings, session=SESSION)
+        assert given == before and sentence.startswith(TRADE)
+        assert frame.trade(crossings, before, session=SESSION) == sentence
+        assert calls == [crossings] * 4
+    finally:
+        frame._made = real
+    assert store._lock_name(crossings) not in store._locks_here()
 
 
 def test_the_frame_with_the_sentence_after_it_reads_the_turns_once_through_the_door_and_the_server(tmp_path):

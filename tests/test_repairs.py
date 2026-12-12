@@ -180,6 +180,20 @@ def test_gaps_in_standing(tmp_path):
     assert "not carried: R2, R4, R6;" in made and "- R3 " in made and "- R5 " in made
 
 
+def test_busy_frame(tmp_path):
+    folder, _ = home(tmp_path)
+    (folder / layer.CALLING).touch()
+    with (
+        started_by("cli"),
+        patch.dict("os.environ", CLAUDE_PROJECT_DIR=str(folder.parent)),
+        patch.object(store, "_locked", return_value=None),
+    ):
+        for tool in ("crossing", "look"):
+            message, failed = serve.call(tool, {})
+            assert failed and message.strip() == store.BUSY.format("read")
+    assert frame.with_trade(tmp_path / "absent")[1] == "" and not (tmp_path / "absent").exists()
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):
