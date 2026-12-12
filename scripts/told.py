@@ -89,13 +89,16 @@ def shared() -> str:
 
 
 def tools() -> str:
-    """Each of the server's tools, with its description and the description of each thing it takes."""
+    """Each of the server's tools, with its description and the description of each thing it takes. Where a tool
+    names the values a thing may take, they stand beside its name: a session is given them with the description."""
     lines = []
     for each in serve.TOOLS:
         lines.append(f"- **{each['name']}**: {each['description']}")
         for name, given in each.get("inputSchema", {}).get("properties", {}).items():
             if given.get("description"):
-                lines.append(f"  - `{name}`: {given['description']}")
+                values = given.get("enum") or given.get("items", {}).get("enum")
+                among = f" (one of {', '.join(f'`{value}`' for value in values)})" if values else ""
+                lines.append(f"  - `{name}`{among}: {given['description']}")
     return "\n".join(lines)
 
 
