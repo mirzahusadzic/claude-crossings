@@ -317,7 +317,7 @@ def show_find(out: dict, named: bool = False) -> str:
         f'find "{store.clean(out["asked"])}"'
         + ("" if out["all_words"] else " (no message holds all of these words; any of them)")
     ]
-    if not (out["labels"] or out["said"]):
+    if not (out["labels"] or out.get("older") or out["said"]):
         near = ", ".join(f"{store.clean(word)} ({n})" for word, n in out["nearest"])
         return (
             lines[0]
@@ -350,6 +350,14 @@ def show_find(out: dict, named: bool = False) -> str:
             labels[-1] += f"\n{many(more, 'more label')} hold{'s' if more == 1 else ''} one of these words."
         labels[0] = "\n" + heading + "\n" + labels[0]
         hits.extend((row["id"], "\n" + text) for row, text in zip(shown, labels))
+    if out.get("older"):
+        count = out["older"]
+        summary = (
+            f"\n{many(count, 'older line')} at the door hold{'s' if count == 1 else ''} these words; "
+            f"the newest is {out['newest']}."
+        )
+        # This is a count, never an omitted hit under the newest line's key.
+        lines[0] = lines[0][: 12000 - len(summary)] + summary
     if out["said"]:
         for i, row in enumerate(out["said"]):
             hits.append((row["name"], ("\n" if i else "\n\nSaid:\n") + found_message(row, named)))

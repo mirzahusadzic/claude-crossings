@@ -773,6 +773,23 @@ No such label: W99.
 marked N2
 ````
 
+### `find` {"words": "grey"}
+
+````text
+find "grey"
+1 older line at the door holds these words; the newest is N2.
+
+Labels:
+- W2 (work, session): The grey paint is chosen; the hull waits. [eeeeeeee]
+- W1 (work, both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+Said:
+- `dddddddd` the person, 2026-11-11 09:04 UTC: We paint the hull [grey] in spring (labels: W1, N1, W3, W10, N2)
+- `eeeeeeee` the session, 2026-11-11 09:05 UTC: [Grey] it is. I will remind you in March. (labels: W1, W2)
+
+For any of these in its place: thread <id>.
+````
+
 ### `mark` {"sentence": "The paint is to be bought before spring.", "anchors": ["dddddddd"]}
 
 ````text

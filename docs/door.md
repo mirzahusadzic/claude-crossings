@@ -91,6 +91,7 @@ What `find`, `thread`, `labels` and `look` show, and where each stops. Whatever 
 - **One voice.** `voice` narrows it to the person's messages or the session's.
 - **How many.** Up to eight messages and eight labels. Within 12,000 characters the answer stops at the first hit that does not fit and names those left.
 - **A message.** It is shown by a stretch around the words, with the labels resting on it.
+- **Lines at the door.** Only the newest is listed where it holds the words. Older ones that hold them are counted apart, with the key of the newest line.
 - **Around a hit.** `around` gives that many messages before and after each hit, none by default and five at most. Each neighbour has the same 500 characters as in `thread`.
 - **An excerpt.** Where a message is shown in part, `…` stands where it was cut. The answer then closes with "These are excerpts where … stands; the record holds each message whole, and thread <id> gives it whole and in its place."
 - **Every message whole.** The answer closes with "For any of these in its place: thread <id>."

@@ -117,6 +117,7 @@ def answered(project: Path) -> str:
         ("thread", {"id": D, "role": "pair"}),  # a role that is neither of the two is refused
         ("labels", {"ids": ["W99"]}),
         ("leave", {"sentence": "The paint is the next thing to settle.", "anchors": [D]}),
+        ("find", {"words": "grey"}),
         # the first label about the work marked after a line at the door: the answer says the line may be overtaken
         ("mark", {"sentence": "The paint is to be bought before spring.", "anchors": [D]}),
         ("mark", {"sentence": "The brushes are bought.", "anchors": [D]}),  # and the next one does not

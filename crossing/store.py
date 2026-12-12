@@ -3363,13 +3363,25 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, aro
                 )
         return rows
 
+    newest = db.execute("select id from label where kind = 'next' order by n desc limit 1").fetchone()
+    out["newest"] = newest[0] if newest else ""
+
     def labelled(every: bool) -> list[dict]:
+        query = (" " if every else " OR ").join(q for q, _ in terms)
+        letters = (" and " if every else " or ").join("instr(lower(text), ?)" for _ in runs)
+        out["older"] = db.execute(
+            "select count(*) from label where kind = 'next' and id != ? and "
+            f"(n in (select rowid from label_fts where label_fts match ?) or ({letters}))",
+            (out["newest"], query, *runs),
+        ).fetchone()[0]
         return held(
             every,
             "label",
             "select l.id, l.kind, l.whose, l.text, l.model from label_fts f join label l on l.n = f.rowid "
-            "where label_fts match ? order by bm25(label_fts) limit ?",
-            "select id, kind, whose, text, model from label where ({}) order by n desc limit ?",
+            "where label_fts match ? and (kind != 'next' or id = ?) order by bm25(label_fts) limit ?",
+            "select id, kind, whose, text, model from label where ({}) and (kind != 'next' or id = ?) "
+            "order by n desc limit ?",
+            (out["newest"],),
         )
 
     def said(every: bool) -> list[dict]:
@@ -3390,14 +3402,14 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, aro
         )
 
     out["labels"] = labelled(True)
-    if not out["labels"]:
+    if not (out["labels"] or out["older"]):
         out["labels"], out["labels_all"] = labelled(False), False
     out["said"] = said(True)
     if not out["said"]:
         out["said"] = said(False)
         # Nothing to qualify where no message was found and a label holds every word.
-        out["all_words"] = not out["said"] and bool(out["labels"]) and out["labels_all"]
-    if not (out["labels"] or out["said"]):
+        out["all_words"] = not out["said"] and bool(out["labels"] or out["older"]) and out["labels_all"]
+    if not (out["labels"] or out["older"] or out["said"]):
         # A miss names the nearest words that are there, so the next reach is not a guess.
         # The words that are there, listed once; and the nearest to a few of the words asked alone, so
         # that a long miss costs no more than a short one.

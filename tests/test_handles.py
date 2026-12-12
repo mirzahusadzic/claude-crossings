@@ -288,6 +288,26 @@ def test_key_lists_follow_the_request_past_forty_and_name_what_will_not_fit(tmp_
     assert len(answer) <= 24000 and answer.endswith("Not given for room: R8, R9.\n")
 
 
+def test_find_counts_older_lines_without_spending_the_places_for_labels(tmp_path):
+    crossings, _ = home(tmp_path)
+    store.mark(crossings, "next", "session", "Varnish the rail.", [A])
+    for _ in range(10):
+        store.mark(crossings, "next", "session", "Varnish.", [A])
+    assert "1 older line at the door holds" in door.show_find(store.find(crossings, "rail"))
+    store.mark(crossings, "work", "session", "Varnish the deck.", [A])
+    answer = door.show_find(store.find(crossings, "varnish"))
+    assert "10 older lines at the door hold these words; the newest is N11." in answer
+    assert "- N11 (" in answer and "- N1 (" not in answer and "- W2 (" in answer
+    store.mark(crossings, "next", "session", "The deck is dry.", [A])
+    answer = door.show_find(store.find(crossings, "arnis"))
+    assert "11 older lines" in answer and "the newest is N12." in answer and "- N" not in answer
+    assert "11 older lines" in door.show_find(store.find(crossings, "varnish zeppelin"))
+    for _ in range(4):
+        store.mark(crossings, "work", "session", "Varnish " + "x" * 3900, [D])
+    answer = door.show_find(store.find(crossings, "varnish"))
+    assert "11 older lines" in answer and "N12" not in answer.split("Not given for room:")[1]
+
+
 # --- the room -----------------------------------------------------------------------------------
 
 
