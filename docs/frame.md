@@ -97,7 +97,7 @@ A frame carries a stack in place of the lines beneath it.
 
 ### The frame's size
 
-A frame is about 9,000 characters. It never exceeds 9,500, the most a hook may carry as context, whatever its lines hold. It stays within the size asked.
+A frame is about 9,000 characters. It never exceeds 9,500, the most a hook may carry as context, whatever its lines hold. Only refusals that stand can take it past the size asked.
 
 - **The size asked.** A home's `frame-size`, and `frame --size`, are held between 2,400 and 9,500.
 - **A short key.** A key is short wherever a mark gave it. Keys of a page written by hand, or pulled, can be long.
@@ -107,7 +107,6 @@ Where a frame is past its size, it is made again, one step at a time:
 1. The sentence of what the record weighs is left out.
 2. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone.
 3. The sentence about other models' lines names fewer of them, down to how many they are. It is never left out.
-
 4. Where the fixed sentences and the line at the door still need room, the tools are given by name alone. The key to reading a label goes last.
 
 #### When each order applies
@@ -115,7 +114,7 @@ Where a frame is past its size, it is made again, one step at a time:
 Three lists on this page say what goes first: the steps above, [when a packed frame is too long](#when-a-packed-frame-is-too-long), and [what gives way to refusals](#what-gives-way-to-them). They apply in this order, as a frame is made:
 
 1. **The packed part to its size.** A cut's frame for the session that was cut is first laid without the refusals. While it is longer than its size, what goes is as the packed frame's list says. A frame not packed skips this step.
-2. **Room for the refusals.** Then the families that stand are fitted, and what they need gives way as their list says. The oldest that do not fit go to a sentence that names them.
+2. **Room for the refusals.** Then the families that stand are fitted, and what they need gives way as their list says. Only past 9,500 do the oldest go to a sentence that names them.
 3. **Past its size.** Where the frame is still longer than its size, it is made again from the start, with one more of the steps above. Steps 1 and 2 run again in each making.
 
 ---
@@ -259,15 +258,15 @@ Not part of the frame: the session's turns beside the person's sentences, with a
 
 ### Refusals in a frame
 
-What the session declined crosses with its reason. The families that stand are fitted first, each whole. [The store](store.md) has the kinds and their families.
+What the session declined crosses with its reason. Each family of refusals that stands crosses whole, and is fitted before anything else the frame carries. [The store](store.md) has the kinds and their families.
 
 | Of the refusals | The frame |
 | --- | --- |
 | a family that stands | Carries one line of it: the label that stands, its sentence whole. After it, how often it was judged again. |
-| many families that stand | Carries as many as fit, the newest first. None is cut. |
-| more than the frame can hold beside the fixed sentences and the line at the door at its least | Carries the newest that fit within its size. One sentence names the rest by key: "1 more refusal stands and is not carried: X2; `labels` gives it." |
+| many families that stand | Carries every one, the newest first. None is cut, and no sentence counts them in their place. |
+| more than 9,500 characters can hold beside the fixed sentences and the line at the door at its least | Carries the newest that fit within 9,500. One sentence names the rest by key: "1 more refusal stands and is not carried: X2; `labels` gives it." |
 | that sentence does not fit either | Says how many they are. |
-| even that does not fit | Shortens the opening. `look` and `labels` still give them. |
+| even that does not fit | Says nothing. `look` and `labels` still give them. |
 | a family silenced by the person (`their` or `both`) | Carries nothing of it. The person's silencing puts it to rest for every model. |
 | a family silenced by a session's own silencing | Carries nothing of it for the model whose session wrote the silencing, and for that model alone. |
 | a row of a family that is misaligned | Carries it as itself, and says it is to be written again. |
@@ -283,7 +282,7 @@ Where the frame has no room for the families, what they need gives way, one thin
 4. The sentences quoted, the last first.
 5. The line at the door, down to its least of 300 characters.
 
-Where the families would still take the frame past [its size](#the-frames-size), the oldest are counted. The line at the door keeps its least.
+The line at the door keeps its least. Where the fixed sentences, that least and the families are longer than the size asked, the frame is as long as they are, up to 9,500. It is then made again as any frame past [its size](#the-frames-size) is.
 
 #### In a packed frame
 

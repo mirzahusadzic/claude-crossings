@@ -1076,11 +1076,13 @@ def families(crossings: Path, long: int, asks: tuple = ("a1000012", "a1000014", 
     return reasons
 
 
-def test_families_fit_at_every_size_with_turns_and_without(tmp_path):
+def test_every_family_that_stands_crosses_in_words_at_every_size_with_turns_and_without(tmp_path):
     """Guard: the line at the door's turns were reserved before the families were fitted, three families at the most
     crossed, and the rest went to a sentence that counts them. Three families of 600-character reasons crossed at the
     usual size as two and "1 more refusal stands and is not carried: X1", where the frame made without turns carried
-    all three; in a full home at 6,000, three short families crossed as none. The newest that fit cross whole."""
+    all three; in a full home at 6,000, three short families crossed as none. Each family that stands crosses by its
+    sentence, whole, at every size, in a cut's frame with turns and without and in a new session's, and no sentence
+    counts them."""
     long = made(tmp_path / "long")
     full = made(tmp_path / "full", full=True)
     homes = {"long": (long, families(long, 600)), "full": (full, families(full, 100))}
@@ -1091,10 +1093,9 @@ def test_families_fit_at_every_size_with_turns_and_without(tmp_path):
                 ("none", framed(crossings, size, turns=False)),
                 ("new", frame.compose(crossings, size, new=True)),
             ):
-                carried = len(families_carried(made_))
-                assert ("more refusal" in made_) == (carried < 3)
-                assert all(reason in made_ for reason in reasons[3 - carried :])
-                assert len(made_) <= size, (name, size, how)
+                assert sorted(families_carried(made_)) == ["X1", "X2", "X3"], (name, size, how)
+                assert all(reason in made_ for reason in reasons) and "more refusal" not in made_, (name, size, how)
+                assert len(made_) <= frame.MOST, (name, size, how)
 
 
 def test_five_families_of_600_characters_cross_in_words_at_9000_and_what_gave_way_is_named(tmp_path):
@@ -1131,7 +1132,8 @@ def test_five_families_of_600_characters_cross_in_words_at_9000_and_what_gave_wa
 
 def test_the_line_at_the_door_gives_way_to_the_families_last_down_to_its_least(tmp_path):
     """A line at the door of 1,500 characters and three families of 600: at the usual size the line crosses whole;
-    at the least size the families are counted and the line is cut to 300 characters; between, the line is cut no further than the families need."""
+    at the least size the families cross whole and the line is cut to its least, 300 characters, and the frame is as
+    long as they and the frame's fixed sentences are; between, the line is cut no further than the families need."""
     long_line = ("The tove is to be gyred before the wabe is mapped and the borogoves are counted. " * 20)[
         :1500
     ].strip()
@@ -1139,14 +1141,14 @@ def test_the_line_at_the_door_gives_way_to_the_families_last_down_to_its_least(t
     reasons = families(crossings, 600)
     usual, least = framed(crossings), framed(crossings, frame.LEAST)
     assert long_line in usual and families_carried(usual) == ["X3", "X2", "X1"]
-    assert "more refusal" in least and long_line not in least and all(reason in usual for reason in reasons)
+    assert all(reason in least for reason in reasons) and long_line not in least
     assert len(door_line(least).split("\n")[0]) <= frame.DOOR and door_line(least).endswith(
-        (" […] `labels` gives it whole.", " […] `labels N1` gives it whole.")
+        " […] `labels` gives it whole."
     )
-    assert len(least) <= frame.LEAST and not nested(least) and "- `a1" not in least
+    assert len(least) > frame.LEAST and not nested(least) and "- `a1" not in least
     for size in range(frame.LEAST, frame.SIZE, 500):
         made_ = framed(crossings, size)
-        assert len(made_) <= size and ("more refusal" in made_ or len(families_carried(made_)) == 3), size
+        assert sorted(families_carried(made_)) == ["X1", "X2", "X3"], size
         # the line is cut only once everything before it gave way: the standing line, and the sentences quoted for
         # the line alone (a1000012 and a1000016 are the families' asks too)
         others = ("- R", "- `a1000003`", "- `a1000006`", "- `a1000008`")

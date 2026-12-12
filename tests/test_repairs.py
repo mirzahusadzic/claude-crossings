@@ -162,13 +162,16 @@ def test_small_frame_with_every_notice(tmp_path):
     spoken["message"]["model"] = "m" * 100
     folder, _ = home(tmp_path, [row("user", A, 1, "Ask."), spoken, row("user", "12345678", 3, "Again?")])
     store.mark(folder, "next", "session", "next " * 700, [A])
-    store.mark(folder, "refused", "session", "refusal " * 400, [A])
     store.mark(folder, "work", "both", "work " * 400, [A])
     (folder / "frame-size").write_text("2400")
     store.reached(folder, "mark", ["N1", A])
     made = frame.compose(folder, new=True, model="other")
-    assert len(made) <= 2400 and "not answered" in made and "refusal" in made
+    assert len(made) <= 2400 and "not answered" in made
     assert "Each line below" not in made, len(made)
+    reason = "refusal " * 400 + "whole."
+    store.mark(folder, "refused", "session", reason, [A])
+    made = frame.compose(folder, new=True, model="other")
+    assert reason in made and 2400 < len(made) <= frame.MOST
 
 
 def test_gaps_in_standing(tmp_path):
