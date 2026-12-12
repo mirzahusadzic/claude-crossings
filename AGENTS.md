@@ -233,7 +233,8 @@ The model is the README and AGENTS.md of `unified-model-router`: a brief README,
 | README | `# Name`, badges, one intro paragraph, the figure with its caption, bold-label bullets; then `###` sections under `---` rules; a footer that is the whole map: the words and what a session is told first, then every other page, the guide, the licence and the notices, joined by " · " |
 | `docs/` page | `# Title`, a lead saying where it fits, `---`, then `###` sections, each opening with a lead; parts are `####` |
 | `docs/told.md` | Made by `scripts/told.py`, never by hand |
-| Release notes | As a `docs/` page: what is not ready first, then Fixed, Changed, Install, Cite |
+| `docs/limits.md` | Where it runs and what it cannot hold, and nothing else. A fault is no limit, nor is what a test or a real run can settle |
+| Release notes | A few sentences of what the release is and what moving to it asks, then its commits since the last tag, a line each by hash and subject. No limits, install or citing: the pages hold those |
 
 - Leads and paragraphs of two or three sentences; short plain sentences, one thought each, about 25 words; no marketing words.
 - Tables only for what is looked up, a cell a sentence or two; run-in lists otherwise; an ordered list for an order.
@@ -259,13 +260,13 @@ Each test file runs its own `test_` functions in a temporary folder, with or wit
 
 ### Releases
 
-A release is the commit `version: X.Y.Z` and an annotated tag `vX.Y.Z` on it.
+A release is the commit `version: X.Y.Z` and an annotated tag `vX.Y.Z` on it. A commit before it holds one change, and its subject says that change: the release's notes list the subjects. The history is kept as it was made, and commits are not joined before a push.
 
 1. `docs/told.md` is read whole and cold, by the person and by a session with no context of the work, with three questions. What all of it together leans the model toward. How it reads on its words alone, without the intent that wrote it: a sentence that slips in is written in good faith, by authors who read it through what they meant. Which of it is scaffolding that can retire, and which a guard that must stay.
 2. What they find is written beside the release.
-3. The pages' claims are checked against the code and mended (Docs, above).
+3. The pages' claims are checked against the code and mended (Docs, above). Every known fault is mended before the version commit, and every change has run in a real session by then. Neither is written down as a limit.
 4. The commit `version: X.Y.Z` changes the version in `.claude-plugin/plugin.json`, in `CITATION.cff` and on the README's status badge. A test holds them to one another.
-5. The tag's message is its title, `Crossings vX.Y.Z`, a blank line, one line of what the release is, and then `Fixed:` and `Changed:`. Each fix or change is a line of its own, as the release's notes say them. A tag of its title alone is not made.
+5. The tag's message is its title, `Crossings vX.Y.Z`, a blank line, one line of what the release is, and then `Fixed:` and `Changed:`. Each fix or change is a line of its own. A tag of its title alone is not made.
 6. The branch and the tag are pushed first.
-7. The GitHub release is made only when the pipeline's runs on both have ended green. It says the same as the tag at length, and what has not run for real comes first under its own heading. Its notes carry what a session is told now that it was not before (`git diff vX.Y.Z.. -- docs/told.md`).
+7. The GitHub release is made only when the pipeline's runs on both have ended green. Its notes say in a few sentences what the release is, and then list its commits (`git log --format='- %h %s' vX.Y.Z..`). The sentences say what a session is told now that it was not before (`git diff vX.Y.Z.. -- docs/told.md`). They name no limits: `docs/limits.md` holds where it runs and what it cannot hold.
 8. The release is what is archived under a DOI, and what is archived stays.
