@@ -95,7 +95,7 @@ Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 - W2 (session): The grey paint is chosen; the hull waits. [eeeeeeee]
 - W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 ## The person's own words, as they stand in the record
 
@@ -128,7 +128,7 @@ Said by the person and not answered: `12340001`.
 
 - R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
 
-1 label rests on what the archive no longer holds: W1; `labels` gives them.
+1 label rests on what the archive no longer holds: W1; `labels` gives it.
 
 The store holds 2 messages of the person's and 1 of the sessions before you, from 2026-11-11 to 2026-11-11, and 2 labels.
 
@@ -261,7 +261,7 @@ Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 - W2 (session): The grey paint is chosen; the hull waits. [eeeeeeee]
 - W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 ## The person's own words, as they stand in the record
 
@@ -313,7 +313,7 @@ Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 - W4 (session): The spring work, in its order. (to be written again: a line beneath it changed) [W2, W3]
 - W2 (session): The grey paint is chosen; the hull waits. [eeeeeeee]
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 8 labels.
 
@@ -360,7 +360,7 @@ Marked after this line: W11, W12, W13.
 
 - W13 (session): The paint comes before the mast. [W2, W3]
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 13 labels.
 
@@ -408,7 +408,7 @@ Marked after this line: W11, W12, W13.
 - W10 (session): The tiller is to be varnished. [dddddddd]
 - W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 ## The person's own words, as they stand in the record
 
@@ -493,9 +493,9 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 - `dddddddd`: We paint the hull grey in spring
      ↳ N1: the line at the door
 
-1 standing line did not fit and is not carried: R1; `labels` gives them.
+1 standing line did not fit and is not carried: R1; `labels` gives it.
 
-1 more label about the work: `labels` lists them.
+1 more label about the work: `labels` lists it.
 
 The session's turns did not all fit beside `dddddddd`.
 
@@ -570,11 +570,11 @@ Marked after this line: W2, W3, W4, W9, W10.
 
 Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 
-1 standing line did not fit and is not carried: R1; `labels` gives them.
+1 standing line did not fit and is not carried: R1; `labels` gives it.
 
 5 more labels about the work: `labels` lists them.
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 8 labels.
 
@@ -605,11 +605,11 @@ Marked after this line: 2 work labels.
 
 Said after this line: 1 message.
 
-1 standing line did not fit and is not carried; `labels` gives them.
+1 standing line did not fit and is not carried; `labels` gives it.
 
 2 more labels about the work: `labels` lists them.
 
-1 label rests on what the archive no longer holds; `labels` gives them.
+1 label rests on what the archive no longer holds; `labels` gives it.
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 5 labels.
 
@@ -659,7 +659,7 @@ Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 - W2 (session): The grey paint is chosen; the hull waits. [eeeeeeee]
 - W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
-1 label rests on what the archive no longer holds: W9; `labels` gives them.
+1 label rests on what the archive no longer holds: W9; `labels` gives it.
 
 ## The person's own words, as they stand in the record
 
@@ -692,9 +692,9 @@ This home also holds lines made with 8 other models: they are read here, they ar
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
-1 standing line did not fit and is not carried; `labels` gives them.
+1 standing line did not fit and is not carried; `labels` gives it.
 
-1 more label about the work: `labels` lists them.
+1 more label about the work: `labels` lists it.
 
 The store holds 2 messages of the person's and 2 of the sessions before you, from 2026-11-11 to 2026-11-11, and 11 labels.
 

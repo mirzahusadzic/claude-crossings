@@ -232,7 +232,7 @@ SPOKEN = ["b1000002", "b1000004", "b1000005", "b1000007", "b1000009", "b1000011"
 LEFT_WHOLE = f"- N1 (session): {LEFT} [{', '.join(TWO_ENDED)}]"  # the line at the door of these homes, whole
 COUNTED = {
     "full": "46 standing lines did not fit and are not carried; `labels` gives them.",
-    "small": "1 standing line did not fit and is not carried; `labels` gives them.",
+    "small": "1 standing line did not fit and is not carried; `labels` gives it.",
 }
 
 

@@ -759,8 +759,9 @@ def _composed(
     unheld = ""
     if lost:
         some = len(lost) != 1
+        them = "them" if some else "it"
         unheld = f"{len(lost)} label{'s' if some else ''} rest{'' if some else 's'} on what the archive no longer " + (
-            "holds; `labels` gives them." if by_count else f"holds: {store.some(lost)}; `labels` gives them."
+            f"holds; `labels` gives {them}." if by_count else f"holds: {store.some(lost)}; `labels` gives {them}."
         )
         used += len(unheld) + 2
     # The person's messages of the stretch the record weighs and no label rests on, by their ids in one sentence (see
@@ -1025,15 +1026,16 @@ def _composed(
                 ):
                     ranges.append([])
                 ranges[-1].append(key)
-            names = [group[0] if len(group) == 1 else f"{group[0]} to {group[-1]}" for group in ranges]
+            names = [", ".join(group) if len(group) < 3 else f"{group[0]} to {group[-1]}" for group in ranges]
             named = ": " + ", ".join(names) if not by_count else ""
             parts.append(
                 f"{len(missing)} standing line{'s' if some else ''} did not fit and {'are' if some else 'is'} not "
-                f"carried{named}; `labels` gives them."
+                f"carried{named}; `labels` gives {'them' if some else 'it'}."
             )
         more = len(work) - len(kept_work)
         if more:
-            parts.append(f"{more} more label{'s' if more != 1 else ''} about the work: `labels` lists them.")
+            label, them = ("label", "it") if more == 1 else ("labels", "them")
+            parts.append(f"{more} more {label} about the work: `labels` lists {them}.")
         if weighs:
             parts.append(weighs)
         if unheld:

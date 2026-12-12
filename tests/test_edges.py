@@ -423,7 +423,7 @@ def test_a_frame_is_made_where_no_store_was_built_yet(tmp_path):
 def test_a_frame_too_small_for_anything_else_still_names_the_door(tmp_path):
     crossings, _ = home(tmp_path)
     text = frame.compose(crossings, frame.LEAST)  # the least a frame may be: room for the opening and little more
-    assert "1 standing line did not fit and is not carried: R1; `labels` gives them." in text
+    assert "1 standing line did not fit and is not carried: R1; `labels` gives it." in text
     assert frame.TOOL in text and "- W1 (both): The hull is to be painted grey in spring." in text
     assert "## Standing" not in text and "## The person's own words" not in text
     # A size asked below the least, or above the most, is held between them (S9): a home's file can set it.
@@ -453,7 +453,7 @@ def test_a_key_of_any_length_on_a_page_written_by_hand_takes_no_frame_past_its_s
         for session in ("", "session-"):
             made = frame.compose(crossings, size, session=session)
             assert len(made) <= size, (size, session, len(made))
-            assert key not in made and "1 label rests on what the archive no longer holds; `labels` gives them." in made
+            assert key not in made and "1 label rests on what the archive no longer holds; `labels` gives it." in made
 
 
 def test_a_size_of_naught_is_a_size_asked_and_held_to_the_least_as_one_is(tmp_path):

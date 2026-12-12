@@ -90,7 +90,7 @@ BEFORE = {
     ("small", 9000): (3177, "53d03c0745ddd1ad894a075b0fb03dde02051c2d26ed85e5c842cfd7ef3ebba0"),
     ("full", 9000): (8919, "fe92846093d9317fe64101c803c29558b10d001c92d0b6295c1065c41bf15b32"),
     ("full", 9500): (9401, "7f2b55184eeebcd51145a07711153163fd1d05b6b2d4b5dbffea5610ceeed381"),
-    ("one", 9000): (8950, "7f0ab113ec36b26189da8031e2de462c958b8f49695486b29b2cd000e13a8a3e"),
+    ("one", 9000): (8948, "059002ef107a99bdfbd1c7e12e1874a4b75b617513d2cbfca4f9ff5e5b045e4b"),
     ("one", 9500): (9440, "dee2550b975d4d2d445694e7a78471b5162b1df1897934305fe5d484dd6582fc"),
     ("small one", 9000): (3097, "fddb7bd1b742f7df2bc2bb5a957b21fee6ad273932ddfe56644a2d37b22cb572"),
 }
@@ -722,10 +722,10 @@ NOTHING = {
     "his beneath": (2441, "4386254b95affa658f1640448e0e19dee0748e9e8c3410db19d47a5e906ec724"),
     "his stack": (2440, "3d5f53f37a727f412d26582d03a1d49156ed3d0c5e4e22046981309abb02bde9"),
     "together": (2453, "f8d14e0c2a770cf97614fa827f799434d84be519247c9bb3f8e0be26eefc5408"),
-    "unresolved": (2518, "34accea1da2cc0336db8457679489b1d4d605d22d98f792cda27f22964ba1f42"),
+    "unresolved": (2516, "6c67d37340c054fe377cca74d9e9267145335063e65a65a019b8f5c788a6dd41"),
     "flagged": (2520, "2d8e42ce2d1886fd6d49edfc3ed3e4de96fdeb2df7f49da71973af42991c12e1"),
     "not carried": (8956, "6c427e862cde2d8b25b502e63615d66d72fa30ca1042c1d95d79edbb8d4f9953"),
-    "least": (2257, "363cbde5dcb21e11f7d25821038d9dbd71ed95c876b5167bad56f5193a825157"),
+    "least": (2255, "3098eb10f998706d3d2bcf36f4a97a4990e2c3d5fe13a9ff89799708afdb17e8"),
     "new": (2534, "de3f35a0148622561057e622eceea4e0a9b883f3674b001401a696204716ce58"),
     "none": (2345, "ed243737aa04867d435bc6965ab15b2b7e0706871ae572058ca004e8a773cc24"),
     "long": (9083, "7c1649ea4e4d9c5967bd1d60270ff4426b270400a13d5b0784e13cdef1adbc42"),
@@ -1454,7 +1454,7 @@ def test_a_struck_message_a_refusal_rests_on_leaves_its_turn_and_the_family_is_n
     on = framed(crossings)
     assert nested(on) == ["     · after it, the session (N1): `b1000004` `b1000006`"]
     assert "b1000005" not in on and BRANCH not in on and "first the tove" not in on
-    assert "1 label rests on what the archive no longer holds: X1; `labels` gives them." in on
+    assert "1 label rests on what the archive no longer holds: X1; `labels` gives it." in on
     assert without_turns(on) == framed(crossings, turns=False)
 
 

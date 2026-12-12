@@ -485,7 +485,7 @@ def test_a_family_in_another_models_hand_or_resting_on_nothing_held(tmp_path):
         assert store.not_by(tmp_path, "mine") == ["X2"]  # a refusal in another model's hand is named as such
     assert section(made, frame.PACKED_HEAD) == ["- `b0000001`: tove", f"     ↳ X1 · refused: {BRANCH}"]
     assert section(anyone, frame.PACKED_HEAD)[-1] == f"     ↳ X2 · refused: {AGAIN} (judged again once)"
-    assert "1 label rests on what the archive no longer holds: X3; `labels` gives them." in made
+    assert "1 label rests on what the archive no longer holds: X3; `labels` gives it." in made
 
 
 def long_refusals(folder: Path, refusals: bool = True, digits: int = 1, long: int = 0):
@@ -704,7 +704,7 @@ def test_crossing_in_a_home_whose_index_holds_no_message_gives_the_frame_of_no_s
         text, failed = serve.call("crossing", {})
         made = frame.compose(folder)
     assert not failed and text == made and frame.PACKED_HEAD not in made
-    assert "1 label rests on what the archive no longer holds: X1; `labels` gives them." in made
+    assert "1 label rests on what the archive no longer holds: X1; `labels` gives it." in made
 
 
 def test_crossing_in_a_room_that_holds_nothing_says_what_look_says(tmp_path):
@@ -887,7 +887,7 @@ def test_a_judgment_in_trouble_adds_nothing_to_the_count_and_is_quoted_for_nothi
         f"     ↳ X3 · refused: {LAST} (judged again once)",
     ]
     assert "- `b0000002`" not in made
-    assert "1 label rests on what the archive no longer holds: X2; `labels` gives them." in made
+    assert "1 label rests on what the archive no longer holds: X2; `labels` gives it." in made
 
 
 def test_a_stack_of_the_work_that_names_a_refusals_key_passes_it_over_as_it_always_did(tmp_path):

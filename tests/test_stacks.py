@@ -608,7 +608,7 @@ def test_what_the_archive_no_longer_holds_up_is_named_by_key_and_not_carried(tmp
     assert "## Left at the door" not in text and "## Standing" not in text and not ASKS.search(text)
     alone, _ = home(tmp_path / "alone")
     store.strike(alone, E)
-    assert "\n\n1 label rests on what the archive no longer holds: W1; `labels` gives them.\n\n" in frame.compose(alone)
+    assert "\n\n1 label rests on what the archive no longer holds: W1; `labels` gives it.\n\n" in frame.compose(alone)
 
 
 def test_a_frame_stays_within_its_size_however_many_labels_lost_their_ground(tmp_path):

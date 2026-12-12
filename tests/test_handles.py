@@ -582,7 +582,7 @@ def test_a_frame_names_only_handles_that_exist(tmp_path):
     crossings, _ = home(tmp_path)
     store.mark(crossings, "next", "session", "The mooring is next.", [A])
     small = frame.compose(crossings, len(frame.opening()) + 580)  # the labels do not all fit: the lines that say so
-    assert "1 more label about the work: `labels` lists them." in small
+    assert "1 more label about the work: `labels` lists it." in small
     waking = hook.waking({"cut": 1})
     for text in (small, frame.compose(crossings), waking):
         assert not re.search(r"\bask(s|ed|ing)?\b", text, re.I)
@@ -686,7 +686,7 @@ def test_a_long_work_label_that_does_not_fit_is_passed_over_and_the_older_ones_c
     store.mark(crossings, "work", "session", ("The keel is checked plank by plank. " * 120)[:3900], [E])  # W7
     text = frame.compose(crossings)
     assert work_in(text) == ["W6", "W5", "W4", "W3", "W2", "W1"]
-    assert "1 more label about the work: `labels` lists them." in text and len(text) <= frame.SIZE
+    assert "1 more label about the work: `labels` lists it." in text and len(text) <= frame.SIZE
     assert "The keel is checked" not in text and "- W7 (" not in text  # passed over whole, not cut to fit
 
 
@@ -708,7 +708,7 @@ def test_the_work_carried_past_a_long_label_keeps_its_order_and_its_share_of_the
     store.build(crossings)
     text = frame.compose(crossings)
     assert work_in(text) == ["W8", "W7", "W6", "W4", "W3", "W2", "W1"]  # W5 passed over, the order kept
-    assert "1 more label about the work: `labels` lists them." in text and len(text) <= frame.SIZE
+    assert "1 more label about the work: `labels` lists it." in text and len(text) <= frame.SIZE
     # More short ones than the room holds, after a long one: carried newest first while they fit, and no further.
     many_ = tmp_path / "many"
     crossings, _ = home(many_)
@@ -772,7 +772,7 @@ def test_a_frame_whose_work_labels_all_fit_is_as_it_was_and_standing_lines_pass_
     )
     store.build(standing)
     text = frame.compose(standing)
-    assert "1 standing line did not fit and is not carried: R4; `labels` gives them." in text
+    assert "1 standing line did not fit and is not carried: R4; `labels` gives it." in text
     assert "- R5 " in text and "- R6 " in text
 
 
