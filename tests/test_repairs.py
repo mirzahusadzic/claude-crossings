@@ -222,16 +222,16 @@ def test_short_strike_record(tmp_path):
     def status(*args):
         return through("status", "--cwd", str(folder.parent), *args)[1]
 
-    assert "fewer strikes" not in status()
+    assert "shorter than it was" not in status()
     page.write_text(before.splitlines()[0] + "\n# no token\n")
     for args in ((), ("--short",), ("--bare",)):
-        assert "fewer strikes" in status(*args)
+        assert "shorter than it was" in status(*args)
     assert store.strike(folder, "R1")["struck"]
-    assert "fewer strikes" in status()
+    assert "shorter than it was" in status()
     page.unlink()
-    assert "fewer strikes" in status()
+    assert "shorter than it was" in status()
     page.write_text(before + "R1\n")
-    assert "fewer strikes" not in status()
+    assert "shorter than it was" not in status()
 
 
 def test_older_strikes(tmp_path):

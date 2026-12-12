@@ -136,7 +136,10 @@ UNKEPT = (
     "The record of when Crossings was off could not be written in this project's home ({}), so the switch may "
     "not stand as asked: status says how it stands."
 )
-FEWER = "The home holds fewer strikes than its receipts record. A message struck before may be kept again."
+FEWER = (
+    "This home's list of struck messages (struck.txt) is shorter than it was. "
+    "A message struck before may be kept again."
+)
 UNBUILT = (
     "The home was held by another act for five seconds, so the index was not made again this time; "
     "the plain files are as they were, and the next read or build makes it."

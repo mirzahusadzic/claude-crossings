@@ -1365,7 +1365,7 @@ The home was held by another act for five seconds, so the index was not made aga
 ````
 
 ````text
-The home holds fewer strikes than its receipts record. A message struck before may be kept again.
+This home's list of struck messages (struck.txt) is shorter than it was. A message struck before may be kept again.
 ````
 
 ````text
