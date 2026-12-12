@@ -238,7 +238,7 @@ A standing line's turns are tried after the refusals are fitted, the newest line
 
 Only work rows added after the person's words were chosen can give way to a standing line's turn, the last added first. If the turn still does not fit, those rows come back.
 
-A frame left with no turn is made again as one with none, so the reserved room goes back to the rest. Near a full frame, a few dozen characters decide whether a turn crosses. Nothing says that one was let go.
+A frame left with no turn is made again as one with none, so the reserved room goes back to the rest. Near a full frame, a few dozen characters decide whether a turn crosses. Where a quoted sentence lost a turn for room, the frame names the sentence by id among what it leaves out.
 
 #### The sentence after the frame
 

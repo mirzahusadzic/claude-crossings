@@ -359,6 +359,12 @@ def nesting() -> str:
     return text
 
 
+def missed_turn() -> str:
+    crossings, _ = home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)))
+    store.mark(crossings, "next", "session", "Find the paint.", [B, D, E], day=DAY)
+    return frame.compose(crossings, frame.LEAST, session=cut_session(crossings))
+
+
 def standing() -> str:
     """What `crossing` gives where a standing line carried in the frame, not the person's, rests on both ends of a
     sentence of the person's, and where a stack does through a line beneath it: the cut's frame, with those turns set
@@ -533,6 +539,7 @@ def page() -> str:
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "
         "as `crossing` gives the frame, with the sentence it says after the frame and apart from it\n\n"
         + fenced(nesting()),
+        "## After a cut, where a turn did not fit beside a sentence\n\n" + fenced(missed_turn()),
         "## After a cut, where a standing line rests on both ends of a sentence, or a stack through a line beneath it: "
         "the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and "
         "apart from it\n\n" + fenced(standing()),

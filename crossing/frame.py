@@ -262,6 +262,7 @@ def _made(
     def making(by_count: bool = False, named: int = NAMED) -> str:
         reserve = None
         while True:
+            memo["wanted"] = set()
             noted.update(reserved=0, kept=0)
             made = _composed(
                 folder, size, new, model, by_count, session, nest=nest, account=noted, named=named, reserve=reserve,
@@ -272,13 +273,19 @@ def _made(
             reserve = noted["kept"]
 
     made = making()
-    if len(made) <= allowed:
-        return made
-    made = making(by_count=True)
+    if len(made) > allowed:
+        made = making(by_count=True)
     most = noted.get("named", 0)
     while len(made) > allowed and most:
         most -= 1
         made = making(True, most)
+    # A turn that did not fit does not displace a label. Name its sentence once, even
+    # when both sides went, and use the short tool list if the notice needs the room.
+    absent = {said for said, _ in memo["wanted"] - noted.get("placed", set())}
+    missing = [f"`{said}`" for said in noted.get("said", []) if said in absent]
+    if missing:
+        start, closing = made.rsplit("\n\n", 1)
+        made = start + "\n\nThe session's turns did not all fit beside " + store.some(missing) + ".\n\n" + closing
     if len(made) > allowed:
         # Keep the guidance and all six handles. Only their descriptions give way.
         made = brief(made, allowed)
@@ -838,6 +845,7 @@ def _composed(
             # tie that does not fit in what is left goes whole, the last first.
             allowance = max(0, min(store.LONGEST, room) - len(door_line) - len(BESIDE))
             found = tied_by(left[0])
+            memo.setdefault("wanted", set()).update((t["said"], t["side"]) for t in found)
             fitted = _beside(found, list(dict.fromkeys(tie["said"] for tie in found)), allowance, lay)
             fitted = fitted if reserve is None else fitted[:reserve]  # those a frame laid before kept (see `_made`)
             ties = [tie for tie, _ in fitted]
@@ -1126,6 +1134,7 @@ def _composed(
         # come back, so the frame is as it was without it: no work row the words were chosen by, no standing line, no
         # other sentence of the person's and no turn the line at the door sets gives way to it.
         for tie in standing_ties:
+            memo.setdefault("wanted", set()).add((tie["said"], tie["side"]))
             alone = tie["said"] not in {*said_ids, *tied, *(each for family in packs for each in family["said"])}
             if alone:
                 tied[tie["said"]] = tie["entry"]
@@ -1161,14 +1170,17 @@ def _composed(
         )
     if account is not None:
         alone = [entry for entry in tied.values() if entry in made.split("\n")]  # the sentences quoted for turns alone
+        quoted_ids = [each.split("`")[1] for each in made.split("\n") if each.startswith("- `")]
+        placed = [tie for tie, _ in _beside(ties, quoted_ids, allowance, lay)] + kept_ties
         account.update(
+            placed={(tie["said"], tie["side"]) for tie in placed},
             unanswered=uuid,
             note=note,
             nested=sum(len(each) + 1 for each in shown + alone) + (len(BESIDE) if shown else 0),
             refused=[family["standing"]["id"] for family in kept_refused],
             standing=[row["id"] for row in kept_standing],
             work=[row["id"] for row in kept_work],
-            said=[each.split("`")[1] for each in made.split("\n") if each.startswith("- `")],  # the sentences quoted
+            said=quoted_ids,  # the sentences quoted
             named=min(len(others), named) if told else 0,
             reserved=reserved_turns,
             kept=kept_turns,

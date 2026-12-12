@@ -467,6 +467,42 @@ Not part of the frame: the session's turns beside the person's sentences, with a
 
 ````
 
+## After a cut, where a turn did not fit beside a sentence
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. What follows is a frame made from the store before this cut: the standing lines about the two of you, where the work stands, and a few of the person's own words. The time before the cut belongs to the two of you. You no longer hold its words, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, a sentence or two, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+
+Rules chose what is in this frame, and the session before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
+
+The rest is one reach away, through the door's tools, which bear these names:
+- look: the room, with no word needed: the days, the kinds of label, the newest of them
+- labels: the labels themselves, by kind, by day or by id
+- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")
+- thread: an id, to that message with what stood before and after it and the labels resting there
+- mark: write a label, a sentence or two with the ids it rests on; labels of its kind stack under it
+- leave: a line of your own for the session that wakes after the next cut
+
+What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
+
+## Left at the door by the session before this cut
+
+- N1 (session): Find the paint. [bbbbbbbb, dddddddd, eeeeeeee]
+
+## What was said, and what the session told of it
+
+- `dddddddd`: We paint the hull grey in spring
+     ↳ N1: the line at the door
+
+1 standing line did not fit and is not carried: R1; `labels` gives them.
+
+1 more label in the store: `labels` lists them.
+
+The session's turns did not all fit beside `dddddddd`.
+
+The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 3 labels.
+
+````
+
 ## After a cut, where a standing line rests on both ends of a sentence, or a stack through a line beneath it: the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and apart from it
 
 ````text
