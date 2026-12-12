@@ -160,7 +160,7 @@ Each line of `said/<session>.jsonl` is one message. In a one-line quote, a space
 
 #### What was passed over
 
-A message marked as meta on the person's side counts where its text holds a `<cross-session-message` block. A row on the session's side with model `<synthetic>` counts as a notice. Neither leaves a word or a name.
+A message marked as meta on the person's side counts where its text holds a `<cross-session-message` block. A row on the session's side with model `<synthetic>` counts as a notice. So does a row the harness writes on the person's side to say the turn was interrupted. The counts hold no words or names.
 
 Each run of one kind on one UTC day leaves a count and its first and last moments. A missing moment is written `-` and the count has no place in a thread. Nothing counts while the switch is off.
 

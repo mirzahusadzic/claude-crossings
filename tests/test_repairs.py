@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -33,6 +34,27 @@ def test_find_runs(tmp_path):
         assert answer.count(f"`{i:08d}`") == (i != 9)
         assert (f"- `{i:08d}`" in answer) == (i in hits)
     assert [answer.index(f"`{i:08d}`") for i in range(9)] == sorted(answer.index(f"`{i:08d}`") for i in range(9))
+
+
+def test_interrupted(tmp_path):
+    notice = "[Request interrupted by user]"
+    other = "[Request interrupted by user for tool use]"
+    rows = [
+        row("user", "12340001", 1, "About " + notice),
+        row("user", B, 2, notice),
+        row("user", A, 3, [{"type": "text", "text": other}]),
+    ]
+    folder, _ = home(tmp_path, rows)
+    assert [r["name"] for r in store.find(folder, "interrupted")["said"]] == ["12340001"]
+    assert store.look(folder)["unanswered"].startswith("12340001")
+    assert "notice 2 " in next((folder / "said").glob("*.counts")).read_text()
+    page = store.said_pages(folder)[0]
+    kept = json.loads(page.read_text())
+    with page.open("a") as out:
+        print(json.dumps(dict(kept, uuid=B + "-old", id=B, text=notice, at=rows[1]["timestamp"])), file=out)
+    store.build(folder)
+    assert store.look(folder)["unanswered"].startswith("12340001")
+    assert notice in page.read_text()
 
 
 if __name__ == "__main__":

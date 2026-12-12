@@ -3807,15 +3807,17 @@ def unanswered(folder: Path, db, session: str) -> str:
     """The last message before this session began, only if its turn is still unanswered."""
     row = db.execute(
         "select uuid, id, text, voice, session from said where voice != 'pasted' and "
+        "not (voice = ? and text in (?, ?)) and "
         "seq < coalesce((select min(seq) from said where session = ?), (select max(seq)+1 from said)) "
         "order by seq desc limit 1",
-        (session,),
+        (HIS, *transcript.INTERRUPTIONS, session),
     ).fetchone()
     if not row or not theirs(row["voice"]) or not nameable_message(folder, db, row):
         return ""
     last = db.execute(
-        "select uuid from said where session = ? and voice != 'pasted' order by seq desc limit 1",
-        (row["session"],),
+        "select uuid from said where session = ? and voice != 'pasted' "
+        "and not (voice = ? and text in (?, ?)) order by seq desc limit 1",
+        (row["session"], HIS, *transcript.INTERRUPTIONS),
     ).fetchone()
     if last[0] != row["uuid"] or not record.nameable(row["uuid"]):
         return ""

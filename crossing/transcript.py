@@ -214,6 +214,20 @@ def is_boundary(row: dict) -> bool:
     return row.get("type") == "system" and row.get("subtype") == "compact_boundary"
 
 
+INTERRUPTIONS = ("[Request interrupted by user]", "[Request interrupted by user for tool use]")
+
+
+def interrupted(row: dict) -> bool:
+    blocks = _blocks(row)
+    return (
+        row.get("type") == "user"
+        and row.get("toolUseResult") is None
+        and len(blocks) == 1
+        and blocks[0].get("type") == "text"
+        and blocks[0]["text"].strip() in INTERRUPTIONS
+    )
+
+
 def person(row: dict, whole: bool = False) -> list[str]:
     """What the person wrote in this row: typed at the prompt, or sent while a turn ran.
 
@@ -231,7 +245,13 @@ def person(row: dict, whole: bool = False) -> list[str]:
         kept = _typed(prompt, whole) if held.get("type") == "queued_command" and human else ""
         return [kept] if kept else []
     # A tool's result, of whatever shape the harness gives it, is no one's words.
-    if row.get("type") != "user" or row.get("toolUseResult") is not None or row.get("isMeta") or is_summary(row):
+    if (
+        row.get("type") != "user"
+        or row.get("toolUseResult") is not None
+        or row.get("isMeta")
+        or is_summary(row)
+        or interrupted(row)
+    ):
         return []
     said = []
     for block in _blocks(row):
@@ -263,10 +283,10 @@ def synthetic(row: dict) -> bool:
 
 
 def passed(row: dict) -> str:
-    """Only these two harness shapes leave a count. Never take a name or the block's words."""
+    """Only these harness shapes leave a count. Never take a name or the block's words."""
     if sidechain(row):
         return ""
-    if row.get("type") == "assistant" and synthetic(row):
+    if (row.get("type") == "assistant" and synthetic(row)) or interrupted(row):
         return "notice"
     if row.get("type") == "user" and row.get("isMeta") is True and row.get("toolUseResult") is None:
         for block in _blocks(row):
