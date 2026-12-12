@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import through  # noqa: E402
+from test_nest import SESSION, framed, nested  # noqa: E402
+from test_nest import made as tied_home  # noqa: E402
 from test_store import A, B, home, own_folder, row, started_by, sweep  # noqa: E402
 
 from crossing import door, frame, hook, layer, serve, store  # noqa: E402
@@ -185,16 +187,28 @@ def test_gaps_in_standing(tmp_path):
 
 
 def test_busy_frame(tmp_path):
-    folder, _ = home(tmp_path)
+    folder = tied_home(tmp_path)
+    path = tmp_path / f"{SESSION}-0001.jsonl"
+    expected = framed(folder)
+    assert nested(expected) and frame.trade(folder, expected, session=SESSION)
+    (folder / "mode").write_text("beside")
+    (folder / "carry").write_text("note")
     (folder / layer.CALLING).touch()
     with (
         started_by("cli"),
         patch.dict("os.environ", CLAUDE_PROJECT_DIR=str(folder.parent)),
         patch.object(store, "_locked", return_value=None),
     ):
-        for tool in ("crossing", "look"):
-            message, failed = serve.call(tool, {})
-            assert failed and message.strip() == store.BUSY.format("read")
+        assert serve.call("look", {}) == (store.BUSY.format("read"), True)
+        assert serve.call("crossing", {}) == (expected, False)
+        assert through("frame", "--cwd", str(folder.parent), "--transcript", str(path)) == (0, expected)
+        assert frame.trade(folder, expected, session=SESSION) == ""
+        with patch.object(store, "archive", return_value=1), patch.object(store, "refresh", side_effect=TimeoutError):
+            assert through("frame", "--cwd", str(folder.parent), "--transcript", str(path)) == (0, expected)
+        (folder / "store.db").unlink()  # a refresh that needs the lock, too
+        event = {"hook_event_name": "SessionStart", "source": "compact", "transcript_path": str(path)}
+        assert json.loads(hook.carried(event))["hookSpecificOutput"]["additionalContext"] == expected
+        assert not (folder / "store.db").exists()
     assert frame.with_trade(tmp_path / "absent")[1] == "" and not (tmp_path / "absent").exists()
 
 

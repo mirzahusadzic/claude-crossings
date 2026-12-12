@@ -852,9 +852,6 @@ def main(argv: list[str] | None = None, served: bool = False, caller: str = "") 
     record.private()  # every folder and file the door makes is its owner's alone
     try:
         return answer(args, served, caller)
-    except TimeoutError:
-        print(store.BUSY.format("read"))
-        return 1
     except record.Unnamed as err:  # an id that would name another file, or another line: nothing was written
         record.refused(err)
         print(UNNAMED)
@@ -1003,9 +1000,10 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             store.build(folder)  # whole, always: the person's way to make the index again from the plain files
         elif fresh:
             store.refresh(folder)  # what was archived is added to the index, where nothing else changed
-    except OSError:  # the home was held by another act all the while (see store._built)
-        print(UNBUILT)
-        return 1
+    except OSError as err:
+        if args.verb != "frame" or not isinstance(err, TimeoutError):
+            print(UNBUILT)
+            return 1
 
     # The model that is there for this call: as the door's server was handed it (see crossing/layer.py),
     # or, where the session is named, what its hooks were told and what it said last. Not known, and

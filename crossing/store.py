@@ -2347,19 +2347,14 @@ def _built(folder: Path) -> None:
     the labels and the lines of models.txt that arrived noted. One build at a time is made in a home,
     under its lock: two reads that each make a stale index again (see `_open`), or two sessions'
     hooks, would otherwise write one `store.db.new` at once. Where this thread holds the lock
-    already, the build is made under it; where another holds it for WAIT seconds, it is said as an
-    OSError, and nothing is written."""
+    already, the build is made under it; where another holds it for WAIT seconds, it is said as a
+    TimeoutError, and nothing is written."""
     folder.mkdir(parents=True, exist_ok=True)
     if _lock_name(folder) in _locks_here():
         _made(folder)
         return
-    held = _locked(folder)
-    if held is None:
-        raise OSError(f"the home was held by another act for {WAIT:.0f} seconds")
-    try:
+    with locked(folder):
         _made(folder)
-    finally:
-        _unlocked(folder, held)
 
 
 def _made(folder: Path) -> None:

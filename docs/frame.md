@@ -241,7 +241,9 @@ A frame left with no turn is made again as one with none, so the reserved room g
 
 #### The sentence after the frame
 
-What the turns take is told after the frame and apart from it, never in it. `crossing`, the person's `/crossings frame`, and `frame` at their terminal add one sentence. The frame a cut carries never holds it. The home stays locked while the two frames are measured, so a mark or strike waits.
+What the turns take is told after the frame and apart from it, never in it. `crossing`, the person's `/crossings frame`, and `frame` at their terminal add one sentence. The frame a cut carries never holds it.
+
+The home stays locked while the two frames are measured, so a mark or strike waits. If another act holds the home too long, the frame comes without the sentence.
 
 It reads like this:
 

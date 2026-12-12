@@ -575,10 +575,11 @@ def carried(event: dict) -> str | None:
         return None
     record.sound(folder)
     path = Path(event.get("transcript_path") or "")
-    catch_up(path, folder)
-    if path.is_file():
-        store.archive(path, folder)  # up to the cut, so the frame is made from all that was said
-    store.refresh(folder)  # added to, or made whole where a page or a label changed by any other way
+    with contextlib.suppress(TimeoutError):  # a rebuild can wait for the lock, the frame cannot
+        catch_up(path, folder)
+        if path.is_file():
+            store.archive(path, folder)  # up to the cut, so the frame is made from all that was said
+        store.refresh(folder)
     # The model the session runs now, as the harness says it as the session starts, or as its hooks
     # were told it before: the frame is then that model's (see frame.compose). Not known, it is as it was.
     # The frame is asked for by session, as the archive names it: the shape it says of what was said is of

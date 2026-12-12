@@ -318,24 +318,29 @@ def trade(folder: Path, made: str, size: int | None = None, model: str = "", ses
     sentences of the person's that frame quotes and this one does not, by their ids. Nothing where no turn is so set,
     and then nothing more is made. What the frame carried is counted from the frame the home gives now, made once
     more; where that is not `made`, since the home changed after it was made, nothing is said either, rather than a
-    count the frame handed would contradict. Both readings hold the home's lock."""
+    count the frame handed would contradict. Both readings hold the home's lock. Without it there is no count."""
     if not _nests(made):
         return ""
-    with store.locked(folder):
+    with contextlib.suppress(TimeoutError), store.locked(folder):
         on: dict = {}
         if _made(folder, size, False, model, session, account=on) != made:
             return ""
         return _traded(folder, on, size, model, session)
+    return ""
 
 
 def with_trade(folder: Path, size: int | None = None, model: str = "", session: str = "") -> tuple[str, str]:
     """Make the frame once and compare it with the one without turns under the same lock.
-    An absent home has no turns and a read must leave it absent."""
+    Without the lock give the frame alone. A read of an absent home must leave it absent."""
     on: dict = {}
-    occupied = folder.is_dir() and any(folder.iterdir())
-    with store.locked(folder) if occupied else contextlib.nullcontext():
+    held = store._locked(folder) if folder.is_dir() and any(folder.iterdir()) else None
+    if held is None:
+        return compose(folder, size, model=model, session=session), ""
+    try:
         made = _made(folder, size, False, model, session, account=on)
         return made, _traded(folder, on, size, model, session) if _nests(made) else ""
+    finally:
+        store._unlocked(folder, held)
 
 
 def _nests(made: str) -> bool:
