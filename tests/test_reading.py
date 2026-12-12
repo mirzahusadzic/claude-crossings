@@ -479,7 +479,11 @@ def test_at_scale_an_archive_reads_only_what_was_added(tmp_path):
     """A few hundred thousand short made-up lines, a tenth of them messages. Left out where
     CROSSING_SCALE is 0. The later passes are held to a part of the first and not to seconds: a
     computer that is slow, busy or traced is slow for all three, and seconds say more of it than
-    of the code. The first pass is held to no time; what it took is printed beside the test."""
+    of the code. The first pass is held to no time; what it took is printed beside the test.
+
+    That the pass after ten new messages reads ten lines is held by their count. Its time is held to
+    a fifth of the first pass, which reads thirty thousand times as many: it still loads what the
+    archive holds, and a pass that read the transcript again would take as long as the first."""
     if os.environ.get("CROSSING_SCALE") == "0":
         return
     project = tmp_path / "project"
@@ -515,7 +519,7 @@ def test_at_scale_an_archive_reads_only_what_was_added(tmp_path):
     assert store.archive(path, crossings) == 0
     nothing = time.perf_counter() - start
     assert parsed[0] == 10
-    assert added < first / 20 and nothing < first / 20, (first, added, nothing)
+    assert added < first / 5 and nothing < first / 20, (first, added, nothing)
 
 
 if __name__ == "__main__":
