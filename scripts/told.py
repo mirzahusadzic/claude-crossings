@@ -599,6 +599,7 @@ def page() -> str:
                 door.LINKED,
                 door.UNNAMED,
                 door.UNBUILT,
+                door.FEWER,
                 store.BUSY.format("read"),
                 store.NO_SEARCH,
                 door.LOST,

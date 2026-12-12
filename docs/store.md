@@ -251,7 +251,7 @@ An example, with made-up moments, of a label W5 marked on `a1b2c3d4`:
 
 A label can also come into the pages by no mark through the door (a pull, a branch switch, a hand). It crosses cuts as any other. What the door wrote is known from receipts kept outside every project, beside the person's record (`switched.receipts`).
 
-- **The receipts.** Every label the home has met, by its key and its sentence's digest, and every line of `models.txt`.
+- **The receipts.** Every label the home has met, by its key and its sentence's digest, every line of `models.txt` and the count of strike lines.
 - **The files inside the home.** `labelled.txt` and `models-met.txt` are written too. They are no proof alone, since a pull can bring a line of either with the label it names.
 - **A label that arrived.** A build that finds one the receipts do not know, or one reworded since, notes it in `arrived.txt`. The person's next `status` names it once.
 - **What `status` lets go.** Only what it said, under the home's lock, so a label noted while it spoke is named by the next. So too for `models-arrived.txt`, `collided.txt` and `shelled.txt`.

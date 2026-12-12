@@ -173,6 +173,8 @@ What was struck stays in `struck.txt`. So a transcript that still holds the mess
 - **A message.** It is kept there by its whole id, as `<whole id>  # of <what was given>`. So a later message whose first eight characters are the same is kept as any other.
 - **A line an earlier make wrote.** A line of eight characters keeps hiding every message whose id begins so. The whole id of the one it struck was not kept.
 
+The receipts outside the project count strike lines, including each message a session's strike took. For an older home the first build counts the lines still there. A short file brings a warning on `status`, which cannot restore the missing strikes.
+
 #### What a strike says
 
 A strike's answer names what it left, and what no strike can reach.

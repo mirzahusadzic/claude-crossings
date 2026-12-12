@@ -975,6 +975,10 @@ def leaves_said(folder: Path) -> bool:
 
 
 def struck(folder: Path) -> set[str]:
+    return set(_strike_lines(folder))
+
+
+def _strike_lines(folder: Path) -> list[str]:
     """What struck.txt names: the token of each line, before any `#` and its reason. A line whose
     reason holds a byte that is no text still strikes its token; one whose token is no text is
     passed over, with a line in the log (see record.decoded)."""
@@ -982,8 +986,8 @@ def struck(folder: Path) -> set[str]:
     try:
         lines = lines_of(path.read_bytes().decode("utf-8", errors="surrogateescape"))
     except OSError:
-        return set()
-    found = set()
+        return []
+    found = []
     for line in lines:
         token = line.split("#")[0].strip()
         try:
@@ -991,7 +995,7 @@ def struck(folder: Path) -> set[str]:
         except UnicodeEncodeError:
             record.passed(path)
             continue
-        found |= {token} if token else set()
+        found += [token] if token else []
     return found
 
 
@@ -3116,6 +3120,9 @@ def _noticed(folder: Path) -> None:
     if met is None:  # a home believed before its receipts were kept outside, or never built yet
         met = _seeded(folder)
         _receipted(folder, seed=met)
+    count = len(_strike_lines(folder))
+    if count and not _strike_count(folder):
+        _receipted(folder, strikes=count)
     signs = _model_lines(folder)
     _signs_known(folder, signs)
     gone = struck(folder)
@@ -3163,6 +3170,7 @@ def _receipt_lines() -> list[dict]:
             found.append(
                 {
                     "home": given["home"],
+                    **({"struck": given["struck"]} if type(given.get("struck")) is int else {}),
                     **{
                         name: [each for each in given.get(name) or [] if isinstance(each, str)]
                         if isinstance(given.get(name), list)
@@ -3182,6 +3190,18 @@ def _of_home(lines: list[dict], folder: Path) -> list[dict]:
         if given["home"] not in same:
             same[given["home"]] = given["home"] == home or record._same(Path(given["home"]), folder)
     return [given for given in lines if same[given["home"]]]
+
+
+def _strike_count(folder: Path) -> int:
+    """The most strike lines this home has accounted for outside the project."""
+    try:
+        return max((line.get("struck", 0) for line in _of_home(_receipt_lines(), folder)), default=0)
+    except OSError:
+        return 0
+
+
+def fewer_strikes(folder: Path) -> bool:
+    return len(_strike_lines(folder)) < _strike_count(folder)
 
 
 def _receipts(folder: Path) -> dict[str, set[str]] | None:
@@ -3213,7 +3233,9 @@ def _seeded(folder: Path) -> dict[str, set[str]]:
 _receipts_unkept: set[str] = set()  # the homes whose receipts could not be kept, logged once a process
 
 
-def _receipted(folder: Path, labels: list[str] = (), signs: list[str] = (), seed: dict | None = None) -> None:
+def _receipted(
+    folder: Path, labels: list[str] = (), signs: list[str] = (), seed: dict | None = None, strikes: int = 0
+) -> None:
     """Keep in RECEIPTS that this home has met these labels and these lines of `models.txt`: one
     line, appended under the record's lock (see `_recording`, taken after the home's). Where the file
     holds no line for the home yet, a line of what it met before (`seed`, else `_seeded`) comes
@@ -3227,14 +3249,14 @@ def _receipted(folder: Path, labels: list[str] = (), signs: list[str] = (), seed
             except FileNotFoundError:
                 lines = []
             out = [] if _of_home(lines, folder) else [seed if seed is not None else _seeded(folder)]
-            if labels or signs:
-                out.append({"labels": list(labels), "signs": list(signs)})
+            if labels or signs or strikes:
+                out.append({"labels": list(labels), "signs": list(signs), **({"struck": strikes} if strikes else {})})
             if out:
                 record.add(
                     _receipts_path(),
                     "".join(
                         json.dumps(
-                            {"home": home, "labels": sorted(given["labels"]), "signs": sorted(given["signs"])},
+                            {**given, "home": home, "labels": sorted(given["labels"]), "signs": sorted(given["signs"])},
                             ensure_ascii=False,
                         )
                         + "\n"
@@ -4783,6 +4805,7 @@ def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dic
     written whole beside itself and then put in its place (see `_replaced`): the caller holds the
     home's lock."""
     said_why = (f"  # of {typed}" + (f": {why}" if why else "")) if typed else (f"  # {why}" if why else "")
+    previous = max(_strike_count(folder), len(_strike_lines(folder)))
     record.add(within(folder, "struck.txt"), token + said_why + "\n")
     gone, removed, ids, wholes = struck(folder), 0, {token, typed} - {""}, []
     eights: set[str] = set()  # the ids of eight characters of the messages taken
@@ -4817,11 +4840,12 @@ def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dic
         begun = each.split("+")[0]
         return begun in ids or (begins(begun, wholes) and not begins(begun, held))
 
+    counted = previous + 1
     if token.startswith("session:") and wholes:  # by each whole id: a transcript of another name brings none back
-        record.add(
-            within(folder, "struck.txt"),
-            "".join(f"{uuid}  # of {token}\n" for uuid in dict.fromkeys(wholes) if record.nameable(uuid)),
-        )
+        messages = [uuid for uuid in dict.fromkeys(wholes) if record.nameable(uuid)]
+        record.add(within(folder, "struck.txt"), "".join(f"{uuid}  # of {token}\n" for uuid in messages))
+        counted += len(messages)
+    _receipted(folder, strikes=counted)
     for page in pages(folder):
         lines = record.ended(_text(page))
         kept = [line for line in lines if not ((m := ROW.match(line.rstrip("\n"))) and m.group(1) in gone)]

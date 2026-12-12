@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+from test_edges import through  # noqa: E402
 from test_store import A, B, home, row, started_by, sweep  # noqa: E402
 
 from crossing import door, frame, hook, layer, serve, store  # noqa: E402
@@ -192,6 +193,39 @@ def test_busy_frame(tmp_path):
             message, failed = serve.call(tool, {})
             assert failed and message.strip() == store.BUSY.format("read")
     assert frame.with_trade(tmp_path / "absent")[1] == "" and not (tmp_path / "absent").exists()
+
+
+def test_short_strike_record(tmp_path):
+    folder, _ = home(tmp_path)
+    assert store.strike(folder, "session:session-")["struck"]
+    page = folder / "struck.txt"
+    before = page.read_text()
+    assert len(before.splitlines()) == 5
+
+    def status(*args):
+        return through("status", "--cwd", str(folder.parent), *args)[1]
+
+    assert "fewer strikes" not in status()
+    page.write_text(before.splitlines()[0] + "\n# no token\n")
+    for args in ((), ("--short",), ("--bare",)):
+        assert "fewer strikes" in status(*args)
+    assert store.strike(folder, "R1")["struck"]
+    assert "fewer strikes" in status()
+    page.unlink()
+    assert "fewer strikes" in status()
+    page.write_text(before + "R1\n")
+    assert "fewer strikes" not in status()
+
+
+def test_older_strikes(tmp_path):
+    folder, _ = home(tmp_path)
+    page = folder / "struck.txt"
+    page.write_text("R1\nR1\n")
+    store.build(folder)
+    page.write_text("R1\n")
+    assert store.fewer_strikes(folder)
+    with patch.object(store, "_receipt_lines", side_effect=OSError):
+        assert not store.fewer_strikes(folder)
 
 
 if __name__ == "__main__":
