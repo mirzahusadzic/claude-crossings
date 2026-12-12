@@ -1486,9 +1486,12 @@ def _previous(folder: Path, path: Path, kept_off: list, cwd: Path | None = None)
         # Which transcripts are this harness's, and how a session is named, is the reader's to say.
         if not (transcript.known(previous, beside, record.own) and _unread(previous, held[earlier]["offset"])):
             continue
-        if cwd is None or not transcript_outside(previous, cwd):
-            session = record.ident(transcript.session_id(previous))
-            added += _archive(previous, folder, False, False, kept_off, session)
+        try:
+            if cwd is None or not transcript_outside(previous, cwd):
+                session = record.ident(transcript.session_id(previous))
+                added += _archive(previous, folder, False, False, kept_off, session)
+        except OSError as err:  # one that cannot be read keeps no start from the others, or from its frame
+            record.log(f"unread: {previous.name} could not be read on from at a start ({type(err).__name__})")
     if not current:
         return added
     held = markers(folder)

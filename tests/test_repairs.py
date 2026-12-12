@@ -389,6 +389,31 @@ def test_previous_asks_the_reader(tmp_path):
     assert not transcript.known(tmp_path / "other" / "projects" / "one" / "abcd0001.jsonl", None, own)
 
 
+def test_previous_past_one_that_cannot_be_read(tmp_path):
+    folder, path = home(tmp_path)
+    later = tmp_path / "later-one.jsonl"
+    read = store._archive
+
+    def add(target, uid):
+        with target.open("a") as out:
+            print(json.dumps(row("user", uid, 9, "A last prompt.")), file=out)
+
+    def refusing(previous, *rest):
+        if previous.name == path.name:
+            raise PermissionError("not to be read")
+        return read(previous, *rest)
+
+    with started_by("cli"):
+        hook.catch_up(later, folder)
+        add(path, "25000001")
+        add(later, "25000002")
+        with patch.object(store, "_archive", side_effect=refusing):
+            hook.catch_up(tmp_path / "later-two.jsonl", folder)
+    store.refresh(folder)
+    assert not store.thread(folder, "25000001")["found"] and store.thread(folder, "25000002")["found"]
+    assert list(store.markers(folder))[-1] == str((tmp_path / "later-two.jsonl").resolve())
+
+
 def test_previous_in_joined_folder(tmp_path):
     folder, _ = home(tmp_path)
     projects = tmp_path / ".claude" / "projects"
