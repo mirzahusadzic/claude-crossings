@@ -3927,7 +3927,7 @@ def ends(folder: Path, db, first: int, last: int) -> str:
     rows = db.execute("select id, text, uuid from said where seq in (?, ?) order by seq", (first, last)).fetchall()
     if not all(nameable_message(folder, db, row) for row in rows):
         return ""
-    return f", `{clean(name(db, rows[0]['uuid']))}` to `{clean(name(db, rows[-1]['uuid']))}`"
+    return ", " + " to ".join(f"`{clean(name(db, row['uuid']))}`" for row in rows)  # one message is named once
 
 
 def said_after(folder: Path, db, left, by_count: bool = False) -> str:

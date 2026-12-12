@@ -81,7 +81,7 @@ What is said from here on is kept by itself; labels and the line at the door are
 
 Marked after this line: W2, W3, W4, W9, W10.
 
-Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+Said after this line: 1 message, `eeeeeeee`.
 
 ## Standing, between the person and the sessions before you
 
@@ -247,7 +247,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 Marked after this line: W2, W3, W4, W9, W10.
 
-Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+Said after this line: 1 message, `eeeeeeee`.
 
 ## Standing, about the two of you
 
@@ -294,7 +294,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 Marked after this line: W2, W3, W4, W9, W10.
 
-Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+Said after this line: 1 message, `eeeeeeee`.
 
 ## Standing, about the two of you
 
@@ -568,7 +568,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 Marked after this line: W2, W3, W4, W9, W10.
 
-Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+Said after this line: 1 message, `eeeeeeee`.
 
 1 standing line did not fit and is not carried: R1; `labels` gives it.
 
@@ -646,7 +646,7 @@ This home also holds lines made with another model, another-model: they are read
 
 Marked after this line: W2, W3, W4, W9.
 
-Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+Said after this line: 1 message, `eeeeeeee`.
 
 ## Standing, about the two of you
 
@@ -747,7 +747,7 @@ Resting on what the archive no longer holds: W9.
 Left at the door:
 - N1 (the session's): Find out whether the grey paint has been bought. [dddddddd]
 Marked after this line: W2, W3, W4, W9, W10.
-Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+Said after this line: 1 message, `eeeeeeee`.
 
 The newest about the work:
 - W10 (session): The tiller is to be varnished. [dddddddd]
