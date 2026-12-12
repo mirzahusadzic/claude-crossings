@@ -1389,7 +1389,7 @@ def test_a_refusal_on_the_sessions_message_the_record_cannot_place_between_twins
         with set_to(CLAUDE_PROJECT_DIR=project):
             by_server = served("crossing")[0]
         for how, on in (("compose", framed(crossings)), ("crossing", by_server)):
-            assert nested(on) == [turn], (stage, how, nested(on))
+            assert nested(on) == [turn.replace("b1000002", "b1000002-0")], (stage, how, nested(on))
             assert DECLINED[0] not in on and families_carried(on) == ([] if stage == "silenced" else ["X1"]), (
                 stage,
                 how,

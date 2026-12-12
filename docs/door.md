@@ -23,7 +23,7 @@ A session reaches the store through eight tools. Every tool takes `home`: `here`
 
 #### What `mark` and `leave` write
 
-`mark` and `leave` are the two tools that write. Both ask for short writing, since a frame has little room.
+`mark` and `leave` are the two tools that write. Both take a message by the name `thread` gives or any longer beginning that names it alone. Both ask for short writing, since a frame has little room.
 
 Where the moment is known, a successful answer gives it right after the key, to the minute in UTC. A further sentence may follow.
 

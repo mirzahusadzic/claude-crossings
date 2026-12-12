@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -63,6 +64,43 @@ def test_label_answers(tmp_path):
     assert store.mark(folder, "work", "session", "The last coat.", ["12345678"])["id"]
     assert not store.look(folder)["unanswered"]
     assert "not answered" not in frame.compose(folder, new=True)
+
+
+def test_mark_named_twins(tmp_path):
+    folder, _ = home(tmp_path, [row("user", A + "-0", 1, "first"), row("user", A + "-1", 2, "second")])
+    why = store.mark(folder, "work", "both", "Either", [A])["why"]
+    assert f"`{A}-0` and `{A}-1`" in why
+    assert store.mark(folder, "work", "both", "First", [A + "-0"])["written"]
+    assert store.mark(folder, "next", "session", "Second", [A + "-1-000"])["written"]
+    store.build(folder)
+    for i, key in enumerate(("W2", "N1")):
+        name = f"{A}-{i}"
+        label = store.listed(folder, ids=(key,))["labels"][0]
+        assert label["state"] == "carried" and store.rests(label) == name
+        assert key in str(store.thread(folder, name, 0)["labels"])
+    assert store.find(folder, "First")["labels"][0]["shown"]
+    assert "W2" not in str(store.thread(folder, A + "-1", 0)["labels"])
+    store.strike(folder, A + "-0-0000-4000-8000-000000000000")
+    assert store.listed(folder, ids=("W2",))["labels"][0]["state"] == "unresolved"
+
+
+def test_many_exact_anchors_share_the_naming_pass(tmp_path):
+    folder, _ = home(tmp_path, [row("user", A + f"-{i}", i, "coat") for i in range(10)])
+    for i in range(10):
+        assert store.mark(folder, "work", "both", "coat", [A + f"-{i}"])["written"]
+    with patch.object(store, "_beginning", wraps=store._beginning) as names:
+        assert len(store.listed(folder)["labels"]) == 11
+        assert names.call_count == 1
+
+
+def test_shared_names_made_once(tmp_path):
+    folder, _ = home(tmp_path, [row("user", A + "-0", 1, "first"), row("user", A + "-1", 2, "second")])
+    page = folder / "hand-over.md"
+    page.write_text("".join(f"| W{i} | Work | both | `{A}` |\n" for i in range(1, 51)))
+    store.build(folder)
+    with patch.object(store, "_beginning", wraps=store._beginning) as names:
+        assert len(store.listed(folder, limit=50)["labels"]) == 50
+        assert names.call_count == 1
 
 
 if __name__ == "__main__":

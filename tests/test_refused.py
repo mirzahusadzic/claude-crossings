@@ -920,7 +920,7 @@ def test_an_index_made_by_a_make_before_refusals_or_silencings_is_made_again_and
         f"| W1 | The wabe is mapped. | session | `{b(1)}` |\n| X1 | {BRANCH} | session | `{b(1)}` |\n"
         f"| S1 | {DROPPED} | his | `X1@{x1}`, `{b(1)}` |\n"
     )
-    assert store.MADE == 9
+    assert store.MADE == 10
     for make, gone in ((6, "('refused', 'silenced')"), (7, "('silenced')")):  # before refusals; before silencings
         store.build(tmp_path)
         db = sqlite3.connect(tmp_path / "store.db")
@@ -935,7 +935,7 @@ def test_an_index_made_by_a_make_before_refusals_or_silencings_is_made_again_and
         assert store.refresh(tmp_path) is False, make  # made again whole, on disk
         db = sqlite3.connect(tmp_path / "store.db")
         try:
-            assert db.execute("pragma user_version").fetchone()[0] == 9
+            assert db.execute("pragma user_version").fetchone()[0] == 10
             assert [r[0] for r in db.execute("select id from label where kind in ('refused', 'silenced')")] == [
                 "X1",
                 "S1",

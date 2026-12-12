@@ -226,7 +226,7 @@ def compose(
         held = store._locked(folder)
         try:
             if held is None or not store.active(folder) or not store.once(folder, store.UNANSWERED, uuid):
-                made = made.replace("\n\n" + store.unanswered_note(uuid), "", 1)
+                made = made.replace("\n\n" + account["note"], "", 1)
         finally:
             if held is not None:
                 store._unlocked(folder, held)
@@ -465,7 +465,9 @@ def _nested(tie: dict, again: bool, model: str) -> str:
     beside a sentence higher in the packed part (`again`) is named by its ids alone, or, from 28 ids on, by its count
     with its first and last id, each time with "as above"."""
     messages = tie["messages"]
-    shown = [store.clean(each["id"]) for each in messages]  # an id as a transcript gave it, cleaned for showing
+    shown = [
+        store.clean(each.get("name", each["id"])) for each in messages
+    ]  # an id as a transcript gave it, cleaned for showing
     ids = " ".join(f"`{each}`" for each in shown)
     if len(ids) > WORDS:
         named = f"{len(messages)} messages, `{shown[0]}` to `{shown[-1]}`"
@@ -679,7 +681,7 @@ def _composed(
     arrival = ARRIVALS["same" if same else "new" if new else "cut"]
     rows = [dict(r) for r in db.execute("select n, id, kind, whose, text, state, parent, model from label order by n")]
     for row in rows:
-        row["anchors"] = [r[0] for r in db.execute("select said from anchor where label = ?", (row["id"],))]
+        row["anchors"] = [store.name(db, a[1:]) if a.startswith("=") else a for a in store._anchors(db, row["id"])]
         row["beneath"] = [
             r[0] for r in db.execute("select line from beneath where stack = ? order by rowid", (row["id"],))
         ]
@@ -734,8 +736,9 @@ def _composed(
 
     head = opening(new, same=same, earlier=earlier)
     uuid = store.unanswered(folder, db, session) if new else ""
-    if uuid:
-        head += "\n\n" + store.unanswered_note(uuid)
+    note = store.unanswered_note(store.name(db, uuid)) if uuid else ""
+    if note:
+        head += "\n\n" + note
     used = len(head)
     told = elsewhere([store.clean(each) for each in others], named) if others else ""
     closing = arrival["theirs"] if new or not others else "of the session's voice, made with more than one model"
@@ -1151,6 +1154,7 @@ def _composed(
         alone = [entry for entry in tied.values() if entry in made.split("\n")]  # the sentences quoted for turns alone
         account.update(
             unanswered=uuid,
+            note=note,
             nested=sum(len(each) + 1 for each in shown + alone) + (len(BESIDE) if shown else 0),
             refused=[family["standing"]["id"] for family in kept_refused],
             standing=[row["id"] for row in kept_standing],

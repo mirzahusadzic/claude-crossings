@@ -289,26 +289,26 @@ class Tallied:
 @contextlib.contextmanager
 def reading_the_archive(crossings: Path):
     """How much of the archive's pages is read while the block runs, in bytes or characters, and
-    how many of their lines are parsed: every call of json.loads on a line that names a voice,
+    how many of their lines are parsed: each JSON decoding of a line that names a voice,
     which the archive's lines do and a transcript's rows never do."""
-    tally, parsed, real_open, real_io_open, loads = [0], [0], builtins.open, io.open, json.loads
+    tally, parsed, real_open, real_io_open, loads = [0], [0], builtins.open, io.open, json.JSONDecoder.raw_decode
     pages = str((crossings / "said").resolve())
 
     def watching(file, *args, **kwargs):
         handle = real_open(file, *args, **kwargs)
         return Tallied(handle, tally) if str(Path(file).resolve()).startswith(pages) else handle
 
-    def counting(text, *args, **kwargs):
-        if (b'"voice"' if isinstance(text, (bytes, bytearray)) else '"voice"') in text:
+    def counting(decoder, text, *args, **kwargs):
+        if '"voice"' in text:
             parsed[0] += 1
-        return loads(text, *args, **kwargs)
+        return loads(decoder, text, *args, **kwargs)
 
     builtins.open = io.open = watching
-    json.loads = counting
+    json.JSONDecoder.raw_decode = counting
     try:
         yield tally, parsed
     finally:
-        builtins.open, io.open, json.loads = real_open, real_io_open, loads
+        builtins.open, io.open, json.JSONDecoder.raw_decode = real_open, real_io_open, loads
 
 
 @in_person

@@ -220,14 +220,16 @@ A mark is refused where:
 - it has no sentence, or no anchor.
 - its sentence is longer than 4,000 characters (how many sentences it holds is not looked at).
 - an anchor is one the archive does not hold.
-- an anchor is an id two messages share. That refusal names both whole ids.
+- an anchor is an id two messages share. That refusal gives the names to use instead.
 - its sentence or an anchor holds a character that is no text (a lone surrogate), which no page can hold.
 
 A model's name that holds such a character is taken as no model known. A line left through `leave` is always the session's.
 
 #### A label on an id two messages share
 
-An anchor names every message whose id is its eight characters. A mark takes one only where the archive holds one message so named. A second that comes later is a twin of the one the label was marked on.
+`mark` and `leave` take the name `thread` gives or any longer beginning that names one message. The page keeps a longer id whole, with `=` before it, so a later message cannot take its place.
+
+An anchor of eight characters names every message whose id begins with them. A mark takes one only where the archive holds one message so named. A second that comes later is a twin of the one the label was marked on.
 
 The label rests on the one the record can prove it meant:
 

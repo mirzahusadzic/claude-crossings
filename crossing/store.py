@@ -106,10 +106,10 @@ STACKED = re.compile(r"\b([RW]\d+)@([0-9a-f]{6})\b")
 # and the others are cooled beneath it: where that one is a silencing, the family is silenced.
 STATES = ("carried", "cooled", "misaligned", "unresolved")
 # A pasted text's id, as an anchor is written: its message's id and a number, between backticks.
-PASTED_ID = re.compile(r"`([0-9a-f]{8}\+\d+)`")
-MADE = 9  # the make of the database: one of another make is built again before it is read (5: anchors by label;
+SPECIAL_ID = re.compile(r"`([0-9a-f]{8}\+\d+|=[A-Za-z0-9_-]{1,128}(?:\+\d+)?)`")
+MADE = 10  # the make of the database: one of another make is built again before it is read (5: anchors by label;
 # 6: a paste ends at the closing tag of its own id; 7: a label of the kind refused, which an older make never read;
-# 8: a label of the kind silenced; 9: each anchor with the message it rests on, of two that share its id)
+# 8: a label of the kind silenced; 9: each anchor with the message it rests on; 10: exact anchors)
 # Which model wrote a label is kept beside the pages, not in them, so that every page reads as it did.
 MODELS = "models.txt"
 SIGNED = re.compile(r"^([RWNXS]\d+)@([0-9a-f]{6})\s+(\S+)$")
@@ -1058,13 +1058,17 @@ def _read(lines: list[str], first: int = 0) -> tuple[list[dict], int]:
     """The messages among these lines of a page, each with its line's number, the first being
     `first`; and how many of the lines are no message (an empty line is not counted)."""
     rows, unread = [], 0
+    # Reuse the decoder across the page, still requiring a single complete value per line.
+    decode = json.JSONDecoder().raw_decode
     for n, line in enumerate(lines, first):
+        line = line.strip(" \t\r\n")
         try:
-            row = json.loads(line)
+            row, end = decode(line)
         except ValueError:
             row = None
-        if _said(row):
-            rows.append({**row, "_n": n})
+        if _said(row) and end == len(line):
+            row["_n"] = n
+            rows.append(row)
         elif line.strip():
             unread += 1
     return rows, unread
@@ -1458,6 +1462,7 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
     gone = struck(folder)
     unsaid = off.unsaid(folder)  # what a reading found said while the switch was off, spans file or no
     new, end, at, offs, twins = [], start, before, [], []
+    seen_ids = set()
     counts: list[list] = []
     running = False
     counting = active(folder) and f"session:{session}" not in gone
@@ -1507,7 +1512,8 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
             if own and transcript.model(row):  # which model spoke; a row that names none keeps none
                 said["model"] = transcript.model(row)
             if not _is_struck(said, gone):
-                twins += [said["id"]] if shares(said["id"]) or said["id"] in {each["id"] for each in new} else []
+                twins += [said["id"]] if shares(said["id"]) or said["id"] in seen_ids else []
+                seen_ids.add(said["id"])
                 new.append(said)
                 known.add(uuid)
     finally:
@@ -1900,7 +1906,11 @@ def _label_added(folder: Path, before: dict, key: str) -> bool:
         # What each anchor rests on, as a whole build finds it: the one message that holds its id, where no struck
         # message's whole id begins with it too; any other is left to a whole build (see `_rested`).
         found = {
-            each: db.execute("select uuid from said where id = ?", (each,)).fetchall() for each in label["anchors"]
+            each: db.execute(
+                "select uuid from said where id = ? or uuid = ?",
+                (each, each.removeprefix("=") if each.startswith("=") else None),
+            ).fetchall()
+            for each in label["anchors"]
         }
         eights = {each.partition("+")[0] for each in label["anchors"]}
         if any(len(rows) > 1 for rows in found.values()) or eights & _struck_eights(struck(folder)):
@@ -1959,7 +1969,7 @@ def labels(folder: Path) -> list[dict]:
             # would rest on the message; and where that id has no letter in it, it would not be read
             # at all, so that a label marked on such a paste would rest on nothing.
             # what lies between pasted texts' ids, and those ids, in turn
-            parts = PASTED_ID.split(lined.sub(" ", cell))
+            parts = SPECIAL_ID.split(lined.sub(" ", cell))
             cell = " ".join(parts[::2])
             ids = [each for n, part in enumerate(parts) for each in ([part] if n % 2 else named(part))]
             # an early page named its anchors by line and gave a table from line to id
@@ -1996,7 +2006,9 @@ def rests(label: dict) -> str:
     keys, then the ids of messages, each as `shown` gives it where the label holds that (see
     `_shown`)."""
     shown = label.get("shown") or {}
-    return ", ".join([*label.get("beneath", ()), *(shown.get(each, each) for each in label["anchors"])])
+    return ", ".join(
+        [*label.get("beneath", ()), *(shown.get(each, each.removeprefix("=")) for each in label["anchors"])]
+    )
 
 
 def some(keys: list[str], most: int = 24) -> str:
@@ -2103,6 +2115,7 @@ def _rested(folder: Path, kept: list[dict], said: list[dict], gone: set[str]) ->
     by_id: dict[str, list[dict]] = {}
     for row in said:
         by_id.setdefault(row["id"], []).append(row)
+        by_id["=" + row["uuid"]] = [row]
     struck_by: dict[str, list[str]] = {}  # the whole ids struck, by their first eight characters, found in one step
     for whole in _struck_wholes(gone):
         struck_by.setdefault(whole[:8], []).append(whole)
@@ -2519,8 +2532,8 @@ def _add(folder: Path, db: sqlite3.Connection) -> bool:
     if (
         voiced
         and db.execute(
-            f"select 1 from anchor where said in ({','.join('?' * len(voiced))}) limit 1",
-            [each["id"] for each in voiced],
+            f"select 1 from anchor where said in ({','.join('?' * (2 * len(voiced)))}) limit 1",
+            [each["id"] for each in voiced] + ["=" + each["uuid"] for each in voiced],
         ).fetchone()
     ):
         return False  # a label resting on it would change its state
@@ -2650,7 +2663,11 @@ def _index(folder: Path, db: sqlite3.Connection) -> None:
     said = [voiced for row in said for voiced in _voices(row)]
     kept = [label for label in labels(folder) if label["id"] not in gone]
     rested = _rested(folder, kept, said, gone)
-    parent, state = _stood(kept, {row["id"] for row in said}, {pair for pair, on in rested.items() if on[0] is None})
+    parent, state = _stood(
+        kept,
+        {a for (_, a), (whole, _) in rested.items() if whole is not None},
+        {pair for pair, on in rested.items() if on[0] is None},
+    )
     by = models(folder)
     db.executescript(f"""
         pragma journal_mode = off; pragma secure_delete = on; pragma user_version = {MADE};
@@ -3310,16 +3327,20 @@ def _anchors(db: sqlite3.Connection, label: str) -> list[str]:
     return [r[0] for r in db.execute("select said from anchor where label = ?", (label,))]
 
 
-def _shown(db: sqlite3.Connection, label: str) -> dict[str, str]:
+def _shown(db: sqlite3.Connection, anchors, cache: dict) -> dict[str, str]:
     """How a label's brackets give an anchor whose id another message holds too, by the anchor as its row writes it:
     with the name of the one it rests on, `a1b2c3d4 (a1b2c3d4-1)`; or, where the record cannot tell which it is, with
     each one's name, `a1b2c3d4 (a1b2c3d4-0 or a1b2c3d4-1)`, and `one struck` for a message struck since that may be
     it. An anchor that only one message holds, or none, is given as it is written, and is not here."""
     found: dict[str, str] = {}
-    for said, whole, gone in db.execute("select said, uuid, gone from anchor where label = ?", (label,)).fetchall():
+    for said, whole, gone in anchors:
+        key = (said, whole, gone)
+        if key in cache:
+            found[said] = cache[key]
+            continue
         if whole:
-            shown = name(db, whole)
-            found.update({said: f"{said} ({shown})"} if shown != said else {})
+            shown = name(db, whole, cache.setdefault("names", {}))
+            found.update({said: shown if said.startswith("=") else f"{said} ({shown})"} if shown != said else {})
         elif whole is not None:
             pasted = "+" in said
             wholes = [
@@ -3329,15 +3350,19 @@ def _shown(db: sqlite3.Connection, label: str) -> dict[str, str]:
                     (said,),
                 )
             ]
-            names = _all_named(db, wholes) + (["one struck"] if gone else [])  # every one of the id, in one pass
+            names = [name(db, uuid, cache.setdefault("names", {})) for uuid in wholes] + (
+                ["one struck"] if gone else []
+            )
             found[said] = f"{said} ({', '.join(names[:-1])} or {names[-1]})" if len(names) > 1 else said
+        if said in found:
+            cache[key] = found[said]
     return found
 
 
 def _show(db: sqlite3.Connection, label: dict) -> None:
     """Give a label how its brackets show an anchor another message's id holds too (`shown`, see `_shown`), where it
     has one such anchor: a label with none is as it was."""
-    shown = _shown(db, label["id"])
+    shown = _shown(db, db.execute("select said, uuid, gone from anchor where label = ?", (label["id"],)), {})
     if shown:
         label["shown"] = shown
 
@@ -3542,14 +3567,18 @@ def _thread_labels(db, resting: dict) -> list[dict]:
     return held
 
 
-def name(db: sqlite3.Connection, whole: str) -> str:
+def name(db: sqlite3.Connection, whole: str, names: dict | None = None) -> str:
     """The name a message is printed by, from its whole id: its first eight characters, where no other message of the
     home begins with them; else the shortest beginning of its whole id that no other message's whole id begins with,
     never fewer than eight characters; and its whole id where even that begins another's, since a whole id always names
     its own message (see `_named_row`). A text pasted into a message is named by the message's name and its number
     (`<name>+<n>`). The messages it is told from are those of the index, found on the index of whole ids."""
     base = whole.partition("+")[0]
-    return _named(_beginning(db, base[:8], base), whole)
+    if names is None:
+        names = {}
+    if base not in names:
+        names.update(_beginning(db, base[:8], base))
+    return _named(names, whole)
 
 
 def _beginning(db: sqlite3.Connection, begun: str, whole: str | None = None) -> dict[str, str]:
@@ -3684,7 +3713,7 @@ def tied(folder: Path, said_id: str, voice: str) -> dict:
         at = max(n for n, turn in enumerate(turns) if turn[0][0] <= centre["seq"])
         at = at if voices[at] == voice else at - 1  # the turn that heads the pair: its own, or the one it answers
         if at < 0:  # the other voice's turn opens the session, and answers none of this voice's
-            return {"asked": said_id, "found": True, "paired": False, "named": centre["id"], "voice": voice}
+            return {"asked": said_id, "found": True, "paired": False, "named": name(db, centre["uuid"]), "voice": voice}
         answer = turns[at + 1] if at + 1 < len(turns) else []
         beyond = turns[at + 2][0][0] if at + 2 < len(turns) else None  # where the pair after the answer begins
         rows: list[dict] = []
@@ -3729,7 +3758,7 @@ def tied(folder: Path, said_id: str, voice: str) -> dict:
             "asked": said_id,
             "found": True,
             "paired": True,
-            "named": centre["id"],
+            "named": name(db, centre["uuid"]),
             "voice": voices[at],
             "head": rows[: len(turns[at])],
             "answer": rows[len(turns[at]) :],
@@ -3779,10 +3808,10 @@ def nameable_message(folder: Path, db, row) -> bool:
 
 
 def ends(folder: Path, db, first: int, last: int) -> str:
-    rows = db.execute("select id, text from said where seq in (?, ?) order by seq", (first, last)).fetchall()
+    rows = db.execute("select id, text, uuid from said where seq in (?, ?) order by seq", (first, last)).fetchall()
     if not all(nameable_message(folder, db, row) for row in rows):
         return ""
-    return f", `{clean(rows[0]['id'])}` to `{clean(rows[-1]['id'])}`"
+    return f", `{clean(name(db, rows[0]['uuid']))}` to `{clean(name(db, rows[-1]['uuid']))}`"
 
 
 def said_after(folder: Path, db, left, by_count: bool = False) -> str:
@@ -3830,8 +3859,8 @@ def unanswered(folder: Path, db, session: str) -> str:
     return "" if row["uuid"] in told else record.ident(row["uuid"])
 
 
-def unanswered_note(uuid: str) -> str:
-    return f"Said by the person and not answered: `{uuid[:8]}`."
+def unanswered_note(shown: str) -> str:
+    return f"Said by the person and not answered: `{shown}`."
 
 
 def look(folder: Path, newest: int = 8, model: str = "", session: str = "") -> dict:
@@ -3893,7 +3922,8 @@ def look(folder: Path, newest: int = 8, model: str = "", session: str = "") -> d
         key = (at[:10] if at != "-" else "", kind)
         passed[key] = passed.get(key, 0) + n
     out["passed"] = passed
-    out["unanswered"] = unanswered(folder, db, session)
+    uuid = unanswered(folder, db, session)
+    out["unanswered"] = name(db, uuid) if uuid else ""
     for day in out["days"]:
         day["ends"] = ends(folder, db, day.pop("first"), day.pop("last"))
     left = db.execute("select id, text from label where kind = 'next' order by n desc limit 1").fetchone()
@@ -4023,9 +4053,21 @@ def listed(
             "join said s on s.uuid = a.uuid where a.label = l.id) as day from label l order by l.n desc"
         )
     ]
+    # Read each table once, and name a shared anchor just once across all the labels on it.
+    anchors: dict[str, list] = {}
+    beneath: dict[str, list] = {}
+    for key, said, whole, gone in db.execute("select label, said, uuid, gone from anchor order by rowid"):
+        anchors.setdefault(key, []).append((said, whole, gone))
+    for key, line in db.execute("select stack, line from beneath order by rowid"):
+        beneath.setdefault(key, []).append(line)
+    cache: dict = {}
     for row in rows:
-        row["anchors"], row["beneath"] = _anchors(db, row["id"]), _beneath(db, row["id"])
-        _show(db, row)
+        held = anchors.get(row["id"], [])
+        row["anchors"] = [a for a, _, _ in held]
+        row["beneath"] = beneath.get(row["id"], [])
+        shown = _shown(db, held, cache)
+        if shown:
+            row["shown"] = shown
     db.close()
     _as_for(rows, model)
     wanted = dict.fromkeys(i.upper() for i in ids)
@@ -4129,7 +4171,7 @@ def mark(
     kept beside the pages, in `models.txt`, and the row itself is written as it always was.
 
     An id of eight characters that two messages share is refused as an anchor, in a sentence that
-    names both whole ids: a label resting on it could rest on either.
+    names both messages as thread does: a label resting on it could rest on either.
 
     `facing` is the model that marks now, where that is known. A stack is then scoped to its own
     layer: it is refused where any line it would stand over, at any depth, or a misaligned stack
@@ -4185,14 +4227,18 @@ def _unmarked(
     it, or, for a refusal judged again, the first refusal of its family. The caller holds the
     home's lock, where there is a home."""
     db = _open(folder)
-    missing = [a for a in anchors if db.execute("select 1 from said where id = ?", (a,)).fetchone() is None]
-    # An id two messages share is no one message, as `thread` says: a label resting on it would rest on either.
-    shared = {
-        a: [r[0] for r in db.execute("select distinct uuid from said where id = ? order by uuid", (a,))]
-        for a in anchors
-        if a not in missing
-    }
-    shared = {a: whole for a, whole in shared.items() if len(whole) > 1}
+    missing, shared, resolved = [], {}, []
+    for anchor in anchors:
+        twins, row = _named_row(db, anchor)
+        if twins:
+            shared[anchor] = twins
+        elif row is None:
+            missing.append(anchor)
+        else:
+            # Pin a longer beginning to the whole message, even if a third twin arrives.
+            ordinary = anchor == row["id"] and re.fullmatch(r"[0-9a-f]{8}(?:\+\d+)?", anchor)
+            resolved.append(anchor if ordinary else "=" + row["uuid"])
+    anchors[:] = dict.fromkeys(resolved)
     beneath = {
         key: db.execute(
             "select l.kind, l.text, l.parent, "
@@ -4343,7 +4389,7 @@ def _marked(
         "written": True,
         "id": key,
         "page": str(page),
-        "anchors": anchors,
+        "anchors": [a.removeprefix("=") for a in anchors],
         "beneath": lines,
         "replaced": replaced,
         "model": model,
