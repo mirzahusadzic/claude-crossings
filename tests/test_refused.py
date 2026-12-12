@@ -38,11 +38,11 @@ MARK_KIND = (
 )
 CROSSING = "The frame the next session would get if the cut came now. Read-only."
 TOLD = (
-    "Something you declined can be marked too, as a label of the kind refused that rests on what was asked: it "
-    "crosses with the ask and your reason. The session after you may judge it again, with another refused label "
-    "that rests on its key. Either rests also on the message where its reason was said. A label of the kind "
-    "silenced, resting on a refusal's key and on such a message, puts the refusal to rest: it crosses no more and "
-    "stays in the record."
+    "Something you declined can be marked too, as a label of the kind refused that rests on the message that "
+    "asked for it: the next session is given the request and your reason. It may judge the refusal again, with "
+    "another refused label that rests on the refusal's id. Each rests also on the message where its reason was "
+    "said. A label of the kind silenced, resting on a refusal's id and on such a message, puts the refusal to "
+    "rest: it is carried no more and stays in the record."
 )
 LABELS_KIND = (
     "Only that kind: relation (standing, about the two of you), work, next (lines left at the door), or refused."
