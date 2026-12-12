@@ -83,7 +83,7 @@ def instructions() -> str:
 HOME = {
     "type": "string",
     "enum": ["here", "ours"],
-    "description": "This project's store (default), or the one on this computer.",
+    "description": "This project's store (default), or the one outside any project.",
 }
 IDS = {"type": "array", "items": {"type": "string"}}
 

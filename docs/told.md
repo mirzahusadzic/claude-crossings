@@ -21,36 +21,36 @@ The door to what you and the person said in this project, kept word for word und
 ### Its tools
 
 - **look**: The room, with no word needed: the days, the kinds of label, the newest labels about the work, and the line left at the door. Start here after a cut.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **labels**: By kind or day, newest first. By id, whole in the order asked, each stack with all the lines beneath it. With nothing named, the labels about the work.
   - `ids`: Label ids to give whole, as R3 or W12.
   - `kind`: Only that kind: relation (standing, about the two of you), work, next (lines left at the door), or refused.
   - `day`: Only those of one day, as 2026-11-11.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **find**: Find messages and labels by word, stem, `word*` or "a phrase". A miss names the nearest words.
   - `around`: Messages each way (default 0, at most 5).
   - `words`: All the words, else any word.
   - `voice`: Only the person's messages, or only the session's.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **thread**: A message in its place, by its id: what stood before and after it, and the labels resting there. With a role, its place is a pair: a turn with the other voice's answer beneath it.
   - `id`: The id of a message, as find gives it.
   - `around`: How many messages before and after to show (default 2, at most 50).
   - `role`: `pair:them`: the pair headed by the person's turn; `pair:me`: by the session's. The one the message heads, or the one it answers.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **mark**: Write a label: a sentence or two about a stretch of the record, resting on the ids of messages. An id the archive does not hold is refused. The ids may also be labels of the same kind, which stacks them beneath this one. A label holds what the person tells and asks, and where the work stands; it is never a record of how they seem, of what works on them or of how to move them.
   - `sentence`: The label: short, a sentence or two. A long one may not fit in a frame.
   - `anchors`: The ids it rests on: messages, or labels.
   - `kind`: relation (the two of you), work (default), refused (rests on what was asked; its sentence is your reason) or silenced (rests on a refusal that stands no longer; its sentence says why).
   - `whose`: Whose matter it holds: the person's, your own (default) or both.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **leave**: Leave a line for the session after the next cut: a few sentences on where things stand, what is open and what the work is for. It rests on the ids of messages, among them the one where the person said what for. Only the newest is carried. A label holds what the person tells and asks, and where the work stands; it is never a record of how they seem, of what works on them or of how to move them.
   - `sentence`: The line, in your own words: a few short sentences. A long one takes room from the standing lines, the work and the person's own words.
   - `anchors`: The ids of the messages it rests on.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **status**: What the store holds, in one line.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 - **crossing**: The frame the next session would get if the cut came now. Read-only.
-  - `home`: This project's store (default), or the one on this computer.
+  - `home`: This project's store (default), or the one outside any project.
 
 ## As a session starts in a home that holds no label yet, or as the person switches Crossings on during it
 
