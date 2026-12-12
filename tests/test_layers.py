@@ -674,20 +674,16 @@ def test_the_door_and_its_server_refuse_a_reframing_by_the_model_that_is_there(t
         "session_id": "southern-0002",
     }
     with set_to(CLAUDE_PROJECT_DIR=project), started_by("cli"):
-        updated = json.loads(hook.run(event))["hookSpecificOutput"]["updatedInput"]
-        assert (crossings / layer.CALLING).read_text(encoding="utf-8") == (
-            f"{layer.digest('mark', updated)}:{layer.digest('mark', given)} {M2}\n"
-        )
-        assert said("mark", **updated) == (
+        assert hook.run(event) is None
+        assert (crossings / layer.CALLING).read_text(encoding="utf-8") == f"{layer.digest('mark', given)} {M2}\n"
+        assert said("mark", **given) == (
             "not marked: R3 was written by another model, model-one, and a stack stands over "
             "the person's lines, its own model's and those of no known model alone",
             False,
         )
         assert (crossings / layer.CALLING).read_text(encoding="utf-8") == ""  # taken: no later call is read by it
-        updated = json.loads(hook.run({**event, "tool_input": {**given, "anchors": ["R2"]}}))["hookSpecificOutput"][
-            "updatedInput"
-        ]
-        assert said("mark", **updated) == ("marked R4", False)  # the person's line
+        assert hook.run({**event, "tool_input": {**given, "anchors": ["R2"]}}) is None
+        assert said("mark", **{**given, "anchors": ["R2"]}) == ("marked R4", False)  # the person's line
         assert store.listed(crossings, ids=("R4",))["labels"][0]["model"] == M2  # signed as it was marked
         # A call no hook handed a model for: not known, and so not layered.
         assert said("mark", sentence="Read, not reframed.", anchors=["W2"]) == ("marked W4", False)
@@ -704,7 +700,7 @@ def test_the_door_and_its_server_refuse_a_reframing_by_the_model_that_is_there(t
             hook.run(
                 {**event, "tool_input": {**given, "sentence": "Taken by the north."}, "transcript_path": str(north)}
             )
-            is not None
+            is None
         )
         assert (crossings / layer.CALLING).read_text(encoding="utf-8").endswith(f" {M1}\n")
         assert said("mark", **given) == ("marked R5", False)  # another call's line is not this one's

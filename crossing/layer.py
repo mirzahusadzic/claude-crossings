@@ -29,7 +29,6 @@ from crossing.record import lines_in, within
 
 THERE = "there.txt"
 CALLING = "calling.txt"
-TOKEN = "_crossings_call"
 KEPT = 64  # lines of calling.txt kept: a call whose line is not taken leaves it, and the file stays small
 KEY = re.compile(r"[^\s#]+")  # a model's key as models.txt can hold it: no space, and no mark that begins a note
 
@@ -94,30 +93,25 @@ def hand(folder: Path, name: str, given: dict, model: str) -> None:
     model = named(model)
     if not model:
         return
-    key = digest(name, given)
-    if name == "mark" and TOKEN in given:
-        # Either input consumes the same line. Without the update the newest matching call wins, as before.
-        original = {k: v for k, v in given.items() if k != TOKEN}
-        key += ":" + digest(name, original)
     with store.locked(folder):
-        record.add(within(folder, CALLING), f"{key} {model}\n")
+        record.add(within(folder, CALLING), f"{digest(name, given)} {model}\n")
 
 
-def handed(folder: Path, name: str, given: dict, key: str = "") -> str:
-    """The model the hook before this call named for it, or nothing; its line is taken out, so that
-    no later call is read by it. With an updated input the server already took its digest (`key`)."""
+def handed(folder: Path, name: str, given: dict) -> str:
+    """The model the hook before this call named for it, or nothing. The server takes out the
+    newest matching line so that no later call is read by it. Two calls the same, from two sessions
+    at the same moment, are the one case this cannot tell apart. The harness gives the server no
+    name of the session to tell them by."""
     if not within(folder, CALLING).is_file():
         return ""
     with store.locked(folder):
-        return _taken(folder, key or digest(name, given))
+        return _taken(folder, name, given)
 
 
-def _taken(folder: Path, wanted: str) -> str:
+def _taken(folder: Path, name: str, given: dict) -> str:
     lines = _lines(folder, CALLING)
-    at = next(
-        (n for n in range(len(lines) - 1, -1, -1) if any(wanted in key.split(":") for key in lines[n].split()[:1])),
-        None,
-    )
+    wanted = digest(name, given)
+    at = next((n for n in range(len(lines) - 1, -1, -1) if lines[n].split()[:1] == [wanted]), None)
     if at is None:
         return ""
     model = named(lines[at].split()[1] if len(lines[at].split()) == 2 else "")
