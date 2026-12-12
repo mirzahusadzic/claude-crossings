@@ -919,7 +919,7 @@ test('every small file a hook or the door alone writes is kept from a session th
   const reached = await tools($, on)
   // Neither written nor named in a shell: how far each transcript was read (a marker set by hand would hide what
   // came before it), the sentences said once, what was pulled, the locks, a copy's stage and the traces.
-  const kept = ['markers.jsonl', 'passed-over.txt', 'ignore-told.txt', 'copy-told.txt', 'damaged-told.txt', 'reached.jsonl',
+  const kept = ['unanswered.txt', 'markers.jsonl', 'passed-over.txt', 'ignore-told.txt', 'copy-told.txt', 'damaged-told.txt', 'reached.jsonl',
     'archive.lock', 'copy.lock', 'copy-stage.txt', 'last-carry.json', 'last-cut.json', 'models-met.txt', 'models-arrived.txt', 'off-places.jsonl']
   for (const home of HOMES) {
     for (const file of kept) {

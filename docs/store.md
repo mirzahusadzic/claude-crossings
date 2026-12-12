@@ -106,7 +106,8 @@ The hooks and the door write these alone.
 | `labelled.txt`, `arrived.txt` | The labels the home has met, and those a build found that came by no mark through the door. Neither is proof alone (see Labels). |
 | `models-met.txt`, `models-arrived.txt` | The same for the lines of `models.txt`. |
 | `shelled.txt` | Labels for the person, and standing lines, marked from a shell, until the person's `status` says them. |
-| `there.txt`, `calling.txt` | The model each session runs, and the model behind a call of `mark` ([Layers](layers.md)). |
+| `there.txt`, `calling.txt` | The model each session runs, and the model behind a call of `mark` or the session behind `look` ([Layers](layers.md)). |
+| `unanswered.txt` | Messages named once to a new session as unanswered, by whole id. |
 | `welcomed.txt`, `told.txt` | The sessions welcomed, and those told the switch was turned. |
 | `passed-over.txt`, `ignore-told.txt`, `copy-told.txt`, `damaged-told.txt` | That a sentence meant once was said. |
 | `reached.jsonl` | What was pulled through the door: when, which verb, which ids. It is read again where [the record weighs](frame.md#what-the-record-weighs) what no label rests on. |

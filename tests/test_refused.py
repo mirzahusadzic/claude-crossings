@@ -521,6 +521,7 @@ def test_a_frame_carries_every_family_at_every_size_and_passes_its_size_only_for
     sizes = range(frame.LEAST, frame.MOST + 1, 25)
     variants = (("s1", False), ("", False), ("", True))
     with long_refusals(tmp_path):
+        frame.compose(tmp_path, new=True)  # the once-only notice precedes the comparison across sizes
         least = {
             variant: frame.compose(tmp_path, frame.LEAST, new=variant[1], session=variant[0]) for variant in variants
         }
@@ -970,6 +971,8 @@ NEW_FRAME_AT_7E98D66 = (
     "\n"
     "What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.\n"
     "\n"
+    "Said by the person and not answered: `b0000003`.\n"
+    "\n"
     "## Left at the door by the session before you\n"
     "\n"
     "- N1 (session): Find out whether the tove is gyred. [b0000002]\n"
@@ -1127,7 +1130,7 @@ def test_a_silenced_family_does_not_cross_and_a_frame_with_none_else_is_the_fram
     for name, labels in (("silenced", (DOOR, WABE) + refusals), ("none", (DOOR, WABE))):
         with framed(tmp_path, his(b(1), b(2)), labels, anchors, beneath):
             made[name] = [frame.compose(tmp_path, 9000, session="s1"), frame.compose(tmp_path, 9000)]
-            made[name].append(frame.compose(tmp_path, 9000, new=True))
+            made[name].append(frame.compose(tmp_path, 9000, new=True, session="s1"))
     assert made["silenced"] == made["none"]  # packed, laid out as before, and for a new session
     assert frame.PACKED_HEAD in made["none"][0] and frame.REFUSED_HEAD not in made["none"][1]
     with framed(tmp_path, his(b(1)), refusals, (("X1", b(1)), ("S1", b(1))), beneath):

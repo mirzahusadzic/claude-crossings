@@ -22,6 +22,7 @@ This page tells a frame by its rules. [What a session is told](told.md) shows wh
 A frame goes to a session that comes through a cut, or starts new, where the home carries one. How it reaches a session at a cut depends on the home's `mode` and `carry` ([Cuts](cuts.md)).
 
 - **A session started new.** It is given a frame in words true for it. It lived none of what follows, meets the person first, and does not say it remembers.
+- **An unanswered turn.** Where the last message before this session began was the person's and still has no answer there, one new frame names it. A struck message, a shared id and a message that looks like a key are never named.
 - **A new session, with nothing to carry.** It is given nothing where the store holds no label to carry.
 - **A resumed or forked session.** It holds its own context, and is given none.
 - **A cleared session.** It is left clear, as the person asked by clearing it. It reaches through the door, with `look`, when the conversation calls for it.

@@ -22,7 +22,7 @@ from test_edges import set_to  # noqa: E402
 from test_serve import said as served  # noqa: E402
 from test_store import ROWS, A, B, D, E, at_terminal, home, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
-from crossing import count, door, frame, store, transcript  # noqa: E402
+from crossing import count, door, frame, hook, store, transcript  # noqa: E402
 
 PASTED = "Estimate for the hull: two coats of grey.\n\n| a | table |\n\nReady by the end of March."
 WITH_PASTE = f'Here is what the yard sent back.\n\n<pasted_content id="3d0c">\n{PASTED}\n</pasted_content id="3d0c">'
@@ -397,6 +397,67 @@ def test_counts_with_no_place_and_a_strike_with_no_words(tmp_path):
     assert store.strike(folder, "session:session-")["struck"]
     page.write_text("message 1 - -\n")
     assert not store.look(folder)["passed"]
+
+
+def test_the_newest_unanswered_turn_is_given_to_one_new_session(tmp_path):
+    folder, _ = home(tmp_path, ROWS[:-1])
+    sentence = f"Said by the person and not answered: `{D}`."
+    assert sentence in door.show_look(store.look(folder))
+    assert sentence not in frame.compose(folder, session="later")
+    assert sentence not in frame.compose(folder, new=True, session="session-")
+    later = tmp_path / "later.jsonl"
+    later.write_text(json.dumps(row("user", "88888888", 6, "The paint is dry.")) + "\n")
+    store.archive(later, folder)
+    store.build(folder)
+    assert sentence in door.show_look(store.look(folder, session="later"))
+    hook.handing({"tool_name": "door__look", "tool_input": {}}, folder, later)
+    with set_to(CLAUDE_PROJECT_DIR=str(folder.parent)):
+        assert sentence in served("look")[0]
+    assert sentence in frame.compose(folder, new=True, session="later")
+    assert sentence not in door.show_look(store.look(folder, session="later"))
+    assert sentence not in frame.compose(folder, new=True, session="later")
+    assert store.strike(folder, D)["struck"]
+    assert D not in (folder / "unanswered.txt").read_text()
+
+
+def test_an_answer_in_the_previous_session_and_a_busy_home_say_nothing(tmp_path):
+    folder, _ = home(tmp_path)
+    path = tmp_path / "later.jsonl"
+    path.write_text(json.dumps(row("user", "88888888", 4, "One more coat?")).replace("09:04:00", "09:04:30") + "\n")
+    store.archive(path, folder)
+    store.build(folder)
+    assert "not answered" not in frame.compose(folder, new=True, session="later")
+    folder, _ = home(tmp_path / "busy", ROWS[:-1])
+    locked = store._locked
+    try:
+        store._locked = lambda folder: None
+        assert "not answered" not in frame.compose(folder, new=True, session="later")
+    finally:
+        store._locked = locked
+    store.switch(folder.parent, "off")
+    assert "not answered" not in frame.compose(folder, new=True, session="later")
+
+
+def test_no_unanswered_note_for_an_answer_a_key_or_a_shared_id(tmp_path):
+    for i, rows in enumerate((
+        ROWS,
+        ROWS + [row("user", "88888888", 6, "sk-" + "x" * 50)],
+        ROWS + [row("user", D + "-twin", 6, "Another coat?")],
+    )):
+        folder, _ = home(tmp_path / str(i), rows)
+        assert "not answered" not in frame.compose(folder, new=True, session="later")
+    folder, _ = home(tmp_path / "refused", ROWS[:-1])
+    (folder / "unanswered.txt").mkdir()
+    assert "not answered" not in frame.compose(folder, new=True, session="later")
+
+
+def test_a_turn_whose_whole_id_cannot_be_kept_is_not_named(tmp_path):
+    folder, _ = home(tmp_path, ROWS[:-1])
+    page = store.said_pages(folder)[0]
+    page.write_text(page.read_text().replace(D + "-0000", D + "/0000"))
+    store.build(folder)
+    assert "not answered" not in frame.compose(folder, new=True, session="later")
+    assert not (folder / "unanswered.txt").exists()
 
 
 # --- the room -----------------------------------------------------------------------------------

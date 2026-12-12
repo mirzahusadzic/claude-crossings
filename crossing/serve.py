@@ -291,6 +291,8 @@ def call(name: str, given: dict) -> tuple[str, bool]:
         return argv, True
     try:
         model = handed(name, given)
+        home = store.kept(project()) if name == "look" and not ours else None
+        caller = layer.handed(home, name, given) if home and store.active(home) else ""
     except record.Linked as err:  # as the door says it: nothing is read or written through a link
         record.refused(err)
         return door.LINKED, False
@@ -298,7 +300,7 @@ def call(name: str, given: dict) -> tuple[str, bool]:
     argv[split:split] = ["--bare", "--cwd", str(project())] + (["--home", "ours"] if ours else []) + model
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        code = door.main(argv, served=True)
+        code = door.main(argv, served=True, caller=caller)
     # The frame is given as the door makes it, to the last character; every other answer as its words.
     said = out.getvalue() if name == "crossing" else out.getvalue().strip()
     return said or "Nothing came back.", code != 0 and name not in ("mark", "leave")

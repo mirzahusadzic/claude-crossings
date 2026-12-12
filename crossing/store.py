@@ -1194,6 +1194,7 @@ def _moved(folder: Path, key: str, path: Path, offset: int, at: str = "") -> Non
     os.replace(fresh, within(folder, MARKERS))
 
 
+UNANSWERED = "unanswered.txt"
 UNHELD = "unattended.txt"
 # One archive at a time in a home: two at once (a door call's hook and a session's end) would each
 # read what is held before the other appended, and keep a message twice. The lock is held from
@@ -2829,6 +2830,7 @@ LINED = (
     FLAGGED,
     "shelled.txt",
     "welcomed.txt",
+    UNANSWERED,
     "told.txt",
     "there.txt",
     "calling.txt",
@@ -3797,7 +3799,36 @@ def said_after(folder: Path, db, key: str, by_count: bool = False) -> str:
     return f"Said after this line: {record.many(count, 'message')}{span}."
 
 
-def look(folder: Path, newest: int = 8, model: str = "") -> dict:
+def unanswered(folder: Path, db, session: str) -> str:
+    """The last message before this session began, only if its turn is still unanswered."""
+    row = db.execute(
+        "select uuid, id, text, voice, session from said where voice != 'pasted' and "
+        "seq < coalesce((select min(seq) from said where session = ?), (select max(seq)+1 from said)) "
+        "order by seq desc limit 1",
+        (session,),
+    ).fetchone()
+    if not row or not theirs(row["voice"]) or not nameable_message(folder, db, row):
+        return ""
+    last = db.execute(
+        "select uuid from said where session = ? and voice != 'pasted' order by seq desc limit 1",
+        (row["session"],),
+    ).fetchone()
+    if last[0] != row["uuid"] or not record.nameable(row["uuid"]):
+        return ""
+    try:
+        told = record.lines_in(within(folder, UNANSWERED))
+    except FileNotFoundError:
+        told = []
+    except OSError:
+        return ""
+    return "" if row["uuid"] in told else record.ident(row["uuid"])
+
+
+def unanswered_note(uuid: str) -> str:
+    return f"Said by the person and not answered: `{uuid[:8]}`."
+
+
+def look(folder: Path, newest: int = 8, model: str = "", session: str = "") -> dict:
     """The store in outline, with no word needed: its days, its kinds of label, the newest
     labels about the work, and the line left at the door.
 
@@ -3856,6 +3887,7 @@ def look(folder: Path, newest: int = 8, model: str = "") -> dict:
         key = (at[:10] if at != "-" else "", kind)
         passed[key] = passed.get(key, 0) + n
     out["passed"] = passed
+    out["unanswered"] = unanswered(folder, db, session)
     for day in out["days"]:
         day["ends"] = ends(folder, db, day.pop("first"), day.pop("last"))
     left = db.execute("select id, text from label where kind = 'next' order by n desc limit 1").fetchone()
@@ -4722,6 +4754,7 @@ def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dic
     _rewritten(folder, FLAGGED, lambda line: line.strip() in said and line.strip() not in keyed)
     exact = set(wholes) | ({token} if not token.startswith("session:") else set())
     _rewritten(folder, UNHELD, lambda line: line.strip() in exact)
+    _rewritten(folder, UNANSWERED, lambda line: line.strip() in exact)
     if token.startswith("session:"):  # a whole session: the lines that name it, and how far its transcripts were read
         session = token[len("session:") :]
         within(folder, "said", f"{record.ident(session)}.counts").unlink(missing_ok=True)

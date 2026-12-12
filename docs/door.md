@@ -161,6 +161,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 - the families of refusals, by the key that stands in each, with those silenced apart.
 - the labels misaligned or unresolved, by key.
 - the newest line left at the door, the work labels marked after it and how much was said since.
+- the person's last unanswered message before this session, by id, until a new frame has named it.
 - the eight newest labels about the work that are not cooled.
 
 #### What is cleaned
@@ -179,7 +180,7 @@ The plugin's `.mcp.json` starts the server as `python3 -I crossing/serve.py`, on
 
 - **Its home.** It answers from the home of the project it was started for, or from the folder `CROSSING_HOME` names. The project is `CLAUDE_PROJECT_DIR`, else the folder the server runs in.
 - **The session it answers for.** `crossing`, and the sentence `leave` adds, are made for the session whose message is the newest in the index. The hook before the call has just brought the index up to date.
-- **The hooks around a call.** The hook before each call of a door tool brings the archive up to that moment. The hook before `mark` hands over the model ([Layers](layers.md)).
+- **The hooks around a call.** The hook before each call of a door tool brings the archive up to that moment. The hook before `mark` hands over the model ([Layers](layers.md)). The hook before `look` hands over the session for the unanswered turn.
 - **Without the plugin.** The server can be added to another client by itself. No hook feeds the archive there, so it holds only what was archived elsewhere, and its instructions say so.
 - **No file named.** No answer names a file or a folder, since the server asks the door as `--bare`.
 - **A session a person sits in.** The harness names it `cli` in `CLAUDE_CODE_ENTRYPOINT`. `claude -p` and the SDK name it otherwise.

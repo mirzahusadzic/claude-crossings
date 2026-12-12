@@ -105,6 +105,35 @@ The store holds 2 messages of the person's and 2 of the sessions before you, fro
 
 ````
 
+## A new session where the person's last turn was not answered
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. Sessions before you worked here with this person and kept what was said. You did not come through a cut and you lived none of it: what follows is not your memory, it is what was kept, and you hold it as read. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+
+Rules chose what is in this frame, and the sessions before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
+
+The rest is one reach away, through the door's tools, which bear these names:
+- look: the room, with no word needed: the days, the kinds of label, the newest of them
+- labels: the labels themselves, by kind, by day or by id
+- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")
+- thread: an id, to that message with what stood before and after it and the labels resting there
+- mark: write a label, one sentence with the ids it rests on; resting on labels of its kind, it stacks them
+- leave: a line of your own for the session that wakes after the next cut
+
+What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.
+
+Said by the person and not answered: `dddddddd`.
+
+## Standing, between the person and the sessions before you
+
+- R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
+
+1 label rests on what the archive no longer holds: W1; `labels` gives them.
+
+The store holds 2 messages of the person's and 1 of the sessions before you, from 2026-11-11 to 2026-11-11, and 2 labels.
+
+````
+
 ## As a cut is made: what the harness's summary is asked for
 
 Told to the harness's summarizer, not to the session: as its instructions, wherever the harness makes a summary in a project whose cuts Crossings answers (the mode `beside` or `own`), at the cut and ahead of it alike. Not for a subagent's own cut, not in a session no person sits in, and not where a message was to carry the frame and the door gave none. What the person typed after `/compact` follows it after an empty line, unchanged.

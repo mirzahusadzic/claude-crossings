@@ -416,6 +416,8 @@ def page() -> str:
         + fenced(hook.welcome()),
         "## A session started new, in a home that holds labels: its frame\n\n"
         + fenced(frame.compose(crossings, new=True)),
+        "## A new session where the person's last turn was not answered\n\n"
+        + fenced(frame.compose(home(Path(tempfile.mkdtemp(dir=DATA)), ROWS[:-1])[0], new=True, session="later")),
         ledger(),
         "## After a cut: the waking note\n\n" + fenced(hook.waking({"cut": 2})),
         "## After a cut: the frame\n\n" + fenced(frame.compose(crossings)),

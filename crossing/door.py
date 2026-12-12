@@ -483,6 +483,8 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
             lines.append(f"Marked after this line: {store.some(out['left']['since'])}.")  # as the frame says it
         if out.get("after"):
             lines.append(out["after"])
+    if out.get("unanswered"):
+        lines += ["", store.unanswered_note(out["unanswered"])]
     if out["newest"]:
         lines += ["", "The newest about the work:"] + [
             row_of(label, whole=False, named=named) for label in out["newest"]
@@ -766,7 +768,7 @@ def rested(places: list[tuple[list[str], str]], left: list[str], lead: str, alon
     return " ".join(sentences)
 
 
-def main(argv: list[str] | None = None, served: bool = False) -> int:
+def main(argv: list[str] | None = None, served: bool = False, caller: str = "") -> int:
     """The door. `served` is the door's server calling in its own process (crossing/serve.py), which
     no command line can say: a label it marks is shown to the person by the hook after it."""
     parser = argparse.ArgumentParser(prog="door.py", description="The door to the Crossings store.")
@@ -823,7 +825,7 @@ def main(argv: list[str] | None = None, served: bool = False) -> int:
     args = parser.parse_intermixed_args(argv)  # words and options in any order
     record.private()  # every folder and file the door makes is its owner's alone
     try:
-        return answer(args, served)
+        return answer(args, served, caller)
     except record.Unnamed as err:  # an id that would name another file, or another line: nothing was written
         record.refused(err)
         print(UNNAMED)
@@ -839,7 +841,7 @@ def main(argv: list[str] | None = None, served: bool = False) -> int:
         return 1
 
 
-def answer(args: argparse.Namespace, served: bool = False) -> int:
+def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> int:
     cwd = Path(args.cwd).resolve()
     said = " ".join(args.rest).strip()
     if (args.verb in PERSONAL or args.transcript or args.session or (args.model and not served)) and not personal(args):
@@ -996,7 +998,7 @@ def answer(args: argparse.Namespace, served: bool = False) -> int:
     # In a home where more than one model is known, the lists say which made each line of the session's.
     named = args.verb in ("look", "labels", "find", "thread") and len(store.known(folder)) > 1
     if args.verb == "look":
-        out = store.look(folder, model=facing)
+        out = store.look(folder, model=facing, session=session or caller)
         if named and out["left"]:
             out["left"]["model"] = store.listed(folder, ids=(out["left"]["id"],))["labels"][0]["model"]
         print(show_look(out, args.bare, named))

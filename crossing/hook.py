@@ -400,12 +400,16 @@ def retelling(counted: dict, folder: Path, session_id: str, key: bytes | None) -
 
 
 def handing(event: dict, folder: Path, path: Path) -> None:
-    """Before a call of the door's `mark`, hand the server the model the session runs now, by the
-    call's digest (see layer.hand): the server is told neither. Not for a subagent's call, whose
-    model a hook is not told: that call is not layered."""
+    """Hand the server the model for a mark or the session for a look, by the call's digest.
+    A subagent's call is given neither."""
     tool = str(event.get("tool_name") or "")
     given = event.get("tool_input")
-    if not tool.endswith("__mark") or event.get("agent_id") or not isinstance(given, dict):
+    if event.get("agent_id") or not isinstance(given, dict):
+        return
+    if tool.endswith("__look"):
+        layer.hand(folder, "look", given, record.ident(named(event, path)))
+        return
+    if not tool.endswith("__mark"):
         return
     model = layer.current(folder, named(event, path))
     if model:

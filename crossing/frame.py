@@ -211,7 +211,18 @@ def compose(
     only where the session rested the line on both ends of a pair, and never for a line that is the person's: such a
     turn is tried once the frame is laid, and kept only where it fits. Where no turn is so set, it is the frame made
     with no turn beside any sentence, byte for byte: the one a label that rests on no turn of the session's gives."""
-    return _made(folder, size, new, model, session)
+    account: dict = {}
+    made = _made(folder, size, new, model, session, account=account)
+    uuid = account.get("unanswered")
+    if made and uuid:
+        held = store._locked(folder)
+        try:
+            if held is None or not store.active(folder) or not store.once(folder, store.UNANSWERED, uuid):
+                return made.replace("\n\n" + store.unanswered_note(uuid), "", 1)
+        finally:
+            if held is not None:
+                store._unlocked(folder, held)
+    return made
 
 
 def _made(
@@ -709,6 +720,9 @@ def _composed(
         return laid_turns[made_once]
 
     head = opening(new)
+    uuid = store.unanswered(folder, db, session) if new else ""
+    if uuid:
+        head += "\n\n" + store.unanswered_note(uuid)
     used = len(head)
     told = elsewhere([store.clean(each) for each in others], named) if others else ""
     closing = arrival["theirs"] if new or not others else "of the session's voice, made with more than one model"
@@ -1120,6 +1134,7 @@ def _composed(
     if account is not None:
         alone = [entry for entry in tied.values() if entry in made.split("\n")]  # the sentences quoted for turns alone
         account.update(
+            unanswered=uuid,
             nested=sum(len(each) + 1 for each in shown + alone) + (len(BESIDE) if shown else 0),
             refused=[family["standing"]["id"] for family in kept_refused],
             standing=[row["id"] for row in kept_standing],
