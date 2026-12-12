@@ -311,6 +311,32 @@ def found_message(s: dict, named: bool) -> str:
     )
 
 
+def runs(said: list[dict]) -> list[dict]:
+    """Join touching neighbourhoods in speech order, ranking a run by its best hit.
+    Give each neighbour to just one hit so the answer can still stop between hits."""
+    if "around" not in said[0]:
+        return said
+    hits = {hit["uuid"]: (rank, hit) for rank, hit in enumerate(said)}
+    rows = {row["seq"]: row for hit in said for row in hit["around"]}
+    groups = []
+    previous = -1
+    for seq, row in sorted(rows.items()):
+        if seq != previous + 1:
+            groups.append([])
+        groups[-1].append(row)
+        previous = seq
+    answer = []
+    for group in sorted(groups, key=lambda group: min(hits[r["uuid"]][0] for r in group if r["uuid"] in hits)):
+        neighbours = []
+        for row in group:
+            neighbours.append(dict(row, is_asked=row["uuid"] in hits))
+            if row["uuid"] in hits:
+                answer.append(dict(hits[row["uuid"]][1], around=neighbours))
+                neighbours = []
+        answer[-1]["around"].extend(neighbours)
+    return answer
+
+
 def show_find(out: dict, named: bool = False) -> str:
     lines = [
         f'find "{store.clean(out["asked"])}"'
@@ -358,7 +384,7 @@ def show_find(out: dict, named: bool = False) -> str:
         # This is a count, never an omitted hit under the newest line's key.
         lines[0] = lines[0][: 12000 - len(summary)] + summary
     if out["said"]:
-        for i, row in enumerate(out["said"]):
+        for i, row in enumerate(runs(out["said"])):
             hits.append((row["name"], ("\n" if i else "\n\nSaid:\n") + found_message(row, named)))
         # A message shown in part is an excerpt, and the record holds it whole: said so, so that a cut excerpt is
         # never taken for a message the record holds cut.

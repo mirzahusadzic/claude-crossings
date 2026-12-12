@@ -24,6 +24,17 @@ def test_quote_breaks(tmp_path):
     assert "Tern. Mooring here. Next." in store.worded(folder, {A})[A]
 
 
+def test_find_runs(tmp_path):
+    hits = {1, 2, 4, 7, 11}
+    rows = [row("user", f"{i:08d}", i, ("blue " * i if i in hits else "plain")) for i in range(13)]
+    folder, _ = home(tmp_path, rows)
+    answer = door.show_find(store.find(folder, "blue", around=1))
+    for i in range(13):
+        assert answer.count(f"`{i:08d}`") == (i != 9)
+        assert (f"- `{i:08d}`" in answer) == (i in hits)
+    assert [answer.index(f"`{i:08d}`") for i in range(9)] == sorted(answer.index(f"`{i:08d}`") for i in range(9))
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):
