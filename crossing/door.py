@@ -1187,7 +1187,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 else ""
             ),
             f" Newly archived: {fresh}." if fresh else "",
-            " Passed over the transcript because its first folder lies outside this project." if outside else "",
+            " Passed over the transcript: its session began in a folder outside this project." if outside else "",
             *((" " + FLAGGED.format(each) for each in held["flagged"]) if not args.bare else ()),
             " " + COPY_KEY if os.environ.get("CROSSING_COPY_KEY") and not args.bare else "",
             " " + LOST if held["lost"] else "",
