@@ -122,7 +122,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.
 
-Said by the person and not answered: `dddddddd`.
+Said by the person and not answered: `12340001`.
 
 ## Standing, between the person and the sessions before you
 

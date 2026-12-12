@@ -401,8 +401,8 @@ def test_counts_with_no_place_and_a_strike_with_no_words(tmp_path):
 
 
 def test_the_newest_unanswered_turn_is_given_to_one_new_session(tmp_path):
-    folder, _ = home(tmp_path, ROWS[:-1])
-    sentence = f"Said by the person and not answered: `{D}`."
+    folder, _ = home(tmp_path, ROWS[:-2] + [row("user", "12340001", 4, "One more coat?")])
+    sentence = "Said by the person and not answered: `12340001`."
     assert sentence in door.show_look(store.look(folder))
     assert sentence not in frame.compose(folder, session="later")
     assert sentence not in frame.compose(folder, new=True, session="session-")
@@ -417,8 +417,8 @@ def test_the_newest_unanswered_turn_is_given_to_one_new_session(tmp_path):
     assert sentence in frame.compose(folder, new=True, session="later")
     assert sentence not in door.show_look(store.look(folder, session="later"))
     assert sentence not in frame.compose(folder, new=True, session="later")
-    assert store.strike(folder, D)["struck"]
-    assert D not in (folder / "unanswered.txt").read_text()
+    assert store.strike(folder, "12340001")["struck"]
+    assert "12340001" not in (folder / "unanswered.txt").read_text()
 
 
 def test_an_answer_in_the_previous_session_and_a_busy_home_say_nothing(tmp_path):
@@ -428,7 +428,7 @@ def test_an_answer_in_the_previous_session_and_a_busy_home_say_nothing(tmp_path)
     store.archive(path, folder)
     store.build(folder)
     assert "not answered" not in frame.compose(folder, new=True, session="later")
-    folder, _ = home(tmp_path / "busy", ROWS[:-1])
+    folder, _ = home(tmp_path / "busy", ROWS[:-2] + [row("user", "12340001", 4, "One more coat?")])
     locked = store._locked
     try:
         store._locked = lambda folder: None
@@ -449,7 +449,7 @@ def test_no_unanswered_note_for_an_answer_a_key_or_a_shared_id(tmp_path):
     ):
         folder, _ = home(tmp_path / str(i), rows)
         assert "not answered" not in frame.compose(folder, new=True, session="later")
-    folder, _ = home(tmp_path / "refused", ROWS[:-1])
+    folder, _ = home(tmp_path / "refused", ROWS[:-2] + [row("user", "12340001", 4, "One more coat?")])
     (folder / "unanswered.txt").mkdir()
     assert "not answered" not in frame.compose(folder, new=True, session="later")
 

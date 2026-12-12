@@ -515,7 +515,13 @@ def page() -> str:
         "## A session started new, in a home that holds labels: its frame\n\n"
         + fenced(frame.compose(crossings, new=True)),
         "## A new session where the person's last turn was not answered\n\n"
-        + fenced(frame.compose(home(Path(tempfile.mkdtemp(dir=DATA)), ROWS[:-1])[0], new=True, session="later")),
+        + fenced(
+            frame.compose(
+                home(Path(tempfile.mkdtemp(dir=DATA)), ROWS[:-2] + [dict(ROWS[-2], uuid="12340001-last")])[0],
+                new=True,
+                session="later",
+            )
+        ),
         "## A new session on the model that spoke last\n\n"
         + fenced(frame.compose(prior, new=True, model="made-up-model")),
         "## A new session on another model\n\n" + fenced(frame.compose(prior, new=True, model="another-model")),

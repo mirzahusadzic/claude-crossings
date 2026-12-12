@@ -3819,7 +3819,7 @@ def unanswered(folder: Path, db, session: str) -> str:
         "and not (voice = ? and text in (?, ?)) order by seq desc limit 1",
         (row["session"], HIS, *transcript.INTERRUPTIONS),
     ).fetchone()
-    if last[0] != row["uuid"] or not record.nameable(row["uuid"]):
+    if last[0] != row["uuid"] or not record.nameable(row["uuid"]) or _resting(db, [row["uuid"]])[row["uuid"]]:
         return ""
     try:
         told = record.lines_in(within(folder, UNANSWERED))

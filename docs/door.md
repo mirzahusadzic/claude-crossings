@@ -163,7 +163,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 - the families of refusals, by the key that stands in each, with those silenced apart.
 - the labels misaligned or unresolved, by key.
 - the newest line left at the door, the work labels marked after it and how many messages were said since.
-- the person's last unanswered message before this session, by id, until a new frame has named it.
+- the person's last unanswered message before this session, by id, until a label rests on it or a new frame has named it.
 - the eight newest labels about the work that are not cooled.
 
 #### What is cleaned

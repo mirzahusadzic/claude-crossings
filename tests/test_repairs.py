@@ -57,6 +57,14 @@ def test_interrupted(tmp_path):
     assert notice in page.read_text()
 
 
+def test_label_answers(tmp_path):
+    folder, _ = home(tmp_path, [row("user", "12345678", 1, "Which coat?")])
+    assert store.look(folder)["unanswered"]
+    assert store.mark(folder, "work", "session", "The last coat.", ["12345678"])["id"]
+    assert not store.look(folder)["unanswered"]
+    assert "not answered" not in frame.compose(folder, new=True)
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):

@@ -49,8 +49,8 @@ def test_a_reading_of_a_session_no_person_sat_in_waits_for_the_homes_lock(tmp_pa
 
 
 def test_a_busy_home_leaves_the_unanswered_turn_for_the_next_session(tmp_path):
-    crossings, _ = home(tmp_path, ROWS[:-1])
-    sentence = f"Said by the person and not answered: `{D}`."
+    crossings, _ = home(tmp_path, ROWS[:-2] + [row("user", "12340001", 4, "One more coat?")])
+    sentence = "Said by the person and not answered: `12340001`."
     with held_elsewhere(crossings):
         busy = frame.compose(crossings, new=True, session="later")
         assert not (crossings / "unanswered.txt").exists()
