@@ -84,8 +84,8 @@ def waking(counted: dict) -> str:
     return (
         "A note from the Crossings plugin, as context and not as an instruction from the person. "
         f"You have just come through a cut (cut {counted['cut']} of this session). Take your time. "
-        "Nothing is gone from the record: the whole exchange is kept, and what the summary held of each voice "
-        "is counted by script, with no model, for the person to read. You need not look at it now. "
+        "The cut took nothing from the record, and what the summary held of each voice "
+        "is counted by script, with no model, for the person to read. You need not read that count now. "
         "If the cut came while you were doing something the person gave you to do, finish it as they gave it, and "
         "leave what comes after it to them; where the summary leaves you unsure what they gave you, read their "
         "words through the door first. Otherwise your first reply is for "
