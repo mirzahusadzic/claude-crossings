@@ -520,17 +520,18 @@ test('a switch the door could not turn is said so, in what came back from it', a
 test('status says whether Crossings is on and what the store holds', async ($, on) => {
   const seen = world(on, { script: () => ({ exitCode: 0, stdout: 'The store holds 2 messages.\n', stderr: '' }) })
   await start($)
-  expect(await say($, 'status')).toBe('Crossings is on for this project. The store holds 2 messages.')
+  expect(await say($, 'status')).toBe('Crossings is on for this project.\nThe store holds 2 messages.')
   expect(await say($, '')).toBe(await say($, 'status'))
   expect(verbs(seen).includes('switch')).toBe(false)
-  expect(asked(seen)).toEqual(['status', '--session', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
+  // asked short: the door answers the person in lines, and the switch stands on a line of its own above them
+  expect(asked(seen)).toEqual(['status', '--short', '--session', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
   seen.files[`${HOME}/switch`] = 'off\n' // the switch is the home's own file, wherever the door says the home is
-  expect(await say($, 'status')).toBe('Crossings is off for this project. The store holds 2 messages.')
+  expect(await say($, 'status')).toBe('Crossings is off for this project.\nThe store holds 2 messages.')
   expect(await say($, '   ')).toBe(await say($, 'status'))
   expect(verbs(seen).includes('switch')).toBe(false)
   seen.files[`${HOME}/switch`] = 'on\n'
   seen.files['/project/crossings/switch'] = 'off\n' // a file of that name in the project is not the switch
-  expect(await say($, 'status')).toBe('Crossings is on for this project. The store holds 2 messages.')
+  expect(await say($, 'status')).toBe('Crossings is on for this project.\nThe store holds 2 messages.')
 })
 
 test('status of a project where Crossings was never switched on says so and looks no further', async ($, on) => {

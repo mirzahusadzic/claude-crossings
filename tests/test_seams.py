@@ -2088,6 +2088,8 @@ def test_status_of_a_home_that_holds_nothing_yet_says_so_and_a_store_with_no_tim
     told = through("status", "--cwd", str(project))[1]
     assert told.startswith(f"The store at {home_} holds nothing yet.") and " to )" not in told, told
     assert through("status", "--bare", "--cwd", str(project))[1].startswith("The store holds nothing yet.")
+    # Asked short, as the command asks it: one line, and the home's folder, since it lies outside the project.
+    assert through("status", "--short", "--cwd", str(project))[1] == f"Kept at {home_}: nothing yet.\n"
     (home_ / "said").mkdir()
     (home_ / "said" / "abcdef01.jsonl").write_text(  # a message an older make kept with no time
         json.dumps({"uuid": f"aaaaaaaa{WHOLE}", "id": "aaaaaaaa", "session": "abcdef01", "voice": "his", "text": "A."})
@@ -2097,6 +2099,8 @@ def test_status_of_a_home_that_holds_nothing_yet_says_so_and_a_store_with_no_tim
     assert through("build", "--cwd", str(project))[0] == 0
     told = through("status", "--cwd", str(project))[1]
     assert "holds 1 message of the person's and 0 of the session's (2 characters), 0 labels" in told, told
+    short = through("status", "--short", "--cwd", str(project))[1]  # no span, and no count of labels where none is
+    assert short == f"Kept at {home_}: 1 message of yours and 0 of the session's.\n", short
 
 
 def test_the_plugins_own_logs_left_wide_are_narrowed_to_their_owner_the_next_time_they_are_written(tmp_path):

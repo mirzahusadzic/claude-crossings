@@ -248,8 +248,9 @@ const registerCommand = (on: Parameters<Register>[0]) => {
       // that answer it, and that sentence is the status; anywhere else Crossings was never switched on.
       if (read === null) return { text: WAITS.test(why) ? why : 'Crossings was never switched on for this project.' }
       const isOff = read.switch === 'off' // no switch written: on
-      const out = await door($, ['status', '--session', await $.session.id()])
-      return { text: `${isOff ? 'Crossings is off for this project.' : 'Crossings is on for this project.'} ${out.text}` }
+      // Asked short, the door answers the person in lines: the switch stands on the first, above what is kept.
+      const out = await door($, ['status', '--short', '--session', await $.session.id()])
+      return { text: `${isOff ? 'Crossings is off for this project.' : 'Crossings is on for this project.'}\n${out.text}` }
     }
     // The person's frame comes with the sentence of what the session's turns set in it take, after it and apart
     // (--trade); a cut's frame, asked the same way without it, never holds that sentence.

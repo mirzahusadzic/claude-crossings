@@ -396,6 +396,24 @@ def test_status_and_look_from_a_shell_say_it_once_a_message_until_it_is_struck(t
     assert door.FLAGGED == FLAGGED
 
 
+def test_asked_short_the_persons_status_is_one_line_of_what_is_kept_and_a_line_for_each_thing_to_look_at(tmp_path):
+    """The plugin's command asks the person's status short. It is then one line of what is kept, with no count of
+    characters or of what was struck, and each sentence that needs their eye on a line of its own. The shell's
+    status stays whole, in one paragraph, and a session's is the same whether it is asked short or not."""
+    crossings, _, ids = keyed(tmp_path)
+    project = str(crossings.parent)
+    short = through("status", "--short", "--cwd", project)[1].splitlines()
+    assert short[0] == "Kept: 23 messages of yours and 3 of the session's, 2026-11-11 to 2026-11-11. 2 labels.", short
+    assert sorted(short[1:]) == sorted(FLAGGED.format(each) for each in ids), short
+    whole = through("status", "--cwd", project)[1]
+    assert whole.startswith(f"The store at {crossings.resolve()} holds 23 messages of the person's"), whole
+    assert whole.count("\n") == 1 and "1313 characters" in whole and "0 struck" in whole and "1 pasted text" in whole
+    bare = through("status", "--bare", "--cwd", project)[1]
+    assert (
+        bare.startswith("The store holds 23 ") and through("status", "--short", "--bare", "--cwd", project)[1] == bare
+    )
+
+
 def test_the_session_is_never_told_which_message_it_was(tmp_path):
     crossings, path, ids = keyed(tmp_path)
     with set_to(CLAUDE_PROJECT_DIR=str(crossings.parent), CROSSING_COPY_KEY=KEY):

@@ -236,7 +236,7 @@ A refused link is noted in the plugin's own error log, outside the home. A refus
 | `/crossings join` | In a folder below another home's folder, shares that home from this folder. |
 | `/crossings here` | In a folder below another home's folder, gives this folder a home of its own. Elsewhere, as `on`. |
 | `/crossings` | As `/crossings status`. It changes no switch. |
-| `/crossings status` | Whether Crossings is on, and what the store holds. |
+| `/crossings status` | Whether Crossings is on, what is kept, and what needs the person's eye, each on a line of its own. |
 | `/crossings status`, in a folder below another home's folder | The door's sentence that says so, with `join` and `here`. |
 | `/crossings look` | The room. |
 | `/crossings frame` | The frame as it would be made now. Where it sets the session's turns beside the person's sentences, the sentence `crossing` adds follows it. |
@@ -276,7 +276,8 @@ python3 crossing/door.py <verb> --cwd <project>
 
 From the person's own terminal or command, `status` says more than the server does. A session's shell is answered as the server is.
 
-- **Where the home lies.** The home's folder, and the path of `off.txt` where a line of it could not be read.
+- **Asked short.** The command asks it short: one line of what is kept, as "Kept: 23 messages of yours and 3 of the session's, 2026-11-11 to 2026-11-11. 2 labels.", then each sentence below on a line of its own. The terminal's `status` gives the whole account in one paragraph.
+- **Where the home lies.** The home's folder, and the path of `off.txt` where a line of it could not be read. Asked short, the folder is named only where the home lies outside the folder asked from.
 - **Newly archived.** How many messages it took in, where it brought the archive up first.
 - **A message that looks like a key.** Its id, with the strike that removes it, until it is struck.
 - **The passphrase.** That the second copy's passphrase is taken from the environment, where `CROSSING_COPY_KEY` is set.

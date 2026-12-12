@@ -129,6 +129,7 @@ What must stay true, with the code that keeps it where one place does.
 - **The module opens no file.** The module opens no file of a home itself: it reads and writes a home through `door.py`.
 - **When the module asks `home`.** It asks `door.py home` only as a session starts, after its own `/crossings` has turned the switch, and at a cut. It keeps the answer for the session: a tool call starts no process and opens no file.
 - **A cut's frame, carried whole.** The module asks for it as `frame --session` does, and carries what it gives whole. So the sentence after the frame comes only at a terminal, through the server, or with `--trade`, which `/crossings frame` gives.
+- **The command's status, in lines.** The module asks `status --short`, and the door answers the person in lines: what is kept, then each notice. The shell's `status` and the server's stay one paragraph. A new sentence of the status goes into the door's list of notices, so that both forms say it.
 
 #### Locks and the index
 

@@ -813,6 +813,7 @@ def main(argv: list[str] | None = None, served: bool = False, caller: str = "") 
     # frame's, for the person's command: the sentence after the frame of what the session's turns set in it take,
     # which the frame a cut carries, asked the same way, never holds
     parser.add_argument("--trade", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--short", action="store_true", help=argparse.SUPPRESS)  # the command's status, in lines
     # the hooks' own build, not the person's
     parser.add_argument("--by-hook", action="store_true", help=argparse.SUPPRESS)
     # the hooks module, for the person's command
@@ -1096,48 +1097,56 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
         # What is said once is said only where it can be noted as told: a home switched off is read, and nothing
         # is written to it, so those sentences wait until it is on (see store.once).
         quiet = args.bare or not on
-        print(
-            holding(folder, held, args.bare)
-            + (
-                " Of the labels: {cooled} cooled, {misaligned} misaligned, {unresolved} unresolved.".format(
-                    **held["states"]
+        # A session, and the person at a shell, are given the whole account in one sentence. The plugin's command
+        # asks it short for the person (--short): one line of what is kept, and then each thing that needs their
+        # eye on a line of its own.
+        short = args.short and not args.bare
+        if short:
+            account = keeping(folder, held, not cwd.is_relative_to(folder.resolve().parent))
+        else:
+            account = holding(folder, held, args.bare) + (
+                (
+                    " Of the labels: {cooled} cooled, {misaligned} misaligned, {unresolved} unresolved.".format(
+                        **held["states"]
+                    )
+                    if held["states"]["cooled"] or held["states"]["misaligned"] or held["states"]["unresolved"]
+                    else ""
                 )
-                if held["states"]["cooled"] or held["states"]["misaligned"] or held["states"]["unresolved"]
-                else ""
+                + (
+                    f" Of the refusals, {len(apart['standing'])} stand{'s' if len(apart['standing']) == 1 else ''} and "
+                    f"{len(apart['silenced'])} {'is' if len(apart['silenced']) == 1 else 'are'} silenced"
+                    + (f"; {elsewhere(apart)}." if elsewhere(apart) else ".")
+                    if any(apart.values())
+                    else ""
+                )
+                + (
+                    f" It also holds {held['pasted']} pasted text{'s' if held['pasted'] != 1 else ''}, kept apart from "
+                    "the person's words."
+                    if held["pasted"]
+                    else ""
+                )
+                + (
+                    " Which model wrote it is known for {labels} of the labels and {session} of the session's "
+                    "messages.".format(**held["models"])
+                    if held["models"]["labels"] or held["models"]["session"]
+                    else ""
+                )
             )
-            + (
-                f" Of the refusals, {len(apart['standing'])} stand{'s' if len(apart['standing']) == 1 else ''} and "
-                f"{len(apart['silenced'])} {'is' if len(apart['silenced']) == 1 else 'are'} silenced"
-                + (f"; {elsewhere(apart)}." if elsewhere(apart) else ".")
-                if any(apart.values())
-                else ""
-            )
-            + (
-                f" It also holds {held['pasted']} pasted text{'s' if held['pasted'] != 1 else ''}, kept apart from "
-                "the person's words."
-                if held["pasted"]
-                else ""
-            )
-            + (
-                " Which model wrote it is known for {labels} of the labels and {session} of the session's "
-                "messages.".format(**held["models"])
-                if held["models"]["labels"] or held["models"]["session"]
-                else ""
-            )
-            + (
+        notices = [
+            (
                 f" {held['unread']} line{'' if held['unread'] == 1 else 's'} of the archive could not be read and "
                 f"{'was' if held['unread'] == 1 else 'were'} passed over."
                 if held["unread"]
                 else ""
-            )
-            + (
+            ),
+            (
                 f" Crossings was off here {held['off']} time{'' if held['off'] == 1 else 's'}"
                 + (", the last still open" if held["off_now"] else "")
                 + ": nothing said while it was off is kept."
                 if held["off"]
                 else ""
-            )
-            + (
+            ),
+            (
                 f" {held['off_unread']} line{'' if held['off_unread'] == 1 else 's'} of the record of "
                 "when Crossings was off"
                 + ("" if args.bare else f" ({folder / 'off.txt'})")
@@ -1146,12 +1155,12 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 + " passed over."
                 if held["off_unread"]
                 else ""
-            )
-            + (f" Newly archived: {fresh}." if fresh else "")
-            + ("".join(" " + FLAGGED.format(each) for each in held["flagged"]) if not args.bare else "")
-            + (" " + COPY_KEY if os.environ.get("CROSSING_COPY_KEY") and not args.bare else "")
-            + (" " + LOST if held["lost"] else "")
-            + (
+            ),
+            f" Newly archived: {fresh}." if fresh else "",
+            *((" " + FLAGGED.format(each) for each in held["flagged"]) if not args.bare else ()),
+            " " + COPY_KEY if os.environ.get("CROSSING_COPY_KEY") and not args.bare else "",
+            " " + LOST if held["lost"] else "",
+            (
                 " "
                 + SHELLED.format(
                     many(len(held["shelled"]), "label") + (" was" if len(held["shelled"]) == 1 else " were"),
@@ -1159,19 +1168,21 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 )
                 if held["shelled"] and not quiet
                 else ""
-            )
-            + (" " + store.PASSING if not quiet and not ours and store.passed_note(cwd, folder, "status") else "")
-            + (
+            ),
+            " " + store.PASSING if not quiet and not ours and store.passed_note(cwd, folder, "status") else "",
+            (
                 " " + IGNORE_SAID
                 if not quiet
                 and not ours
                 and store.leaves_said(folder)
                 and store.once(folder, store.IGNORED_TOLD, "said")
                 else ""
-            )
-            + older_copy(args, cwd, folder, ours or quiet)
-            + told_once(args, folder, held, quiet)
-        )
+            ),
+            older_copy(args, cwd, folder, ours or quiet),
+            told_once(args, folder, held, quiet),
+        ]
+        lines = [account, *(each.strip() for each in notices if each)]
+        print("\n".join(lines) if short else account + "".join(notices))
         if held["shelled"] and not quiet and personal(args):
             store.shelled_told(folder, held["shelled"])  # told: the next status says only what is marked since
         if held["arrived"] and args.verb == "status" and not quiet and personal(args):
@@ -1237,6 +1248,21 @@ def holding(folder: Path, held: dict, bare: bool) -> str:
         f"{store_} holds {many(held['his'], 'message')} of the person's and {held['session']} of the session's "
         f"({many(held['characters'], 'character')}{days}), {many(held['labels'], 'label')}, "
         f"and {held['struck']} struck."
+    )
+
+
+def keeping(folder: Path, held: dict, elsewhere: bool) -> str:
+    """What the person's status says first where it is asked short, as the plugin's command asks it: one
+    line of what is kept, with the messages of each voice, the span of days and the labels; or that
+    nothing is kept yet. The home's folder is named only where it lies `elsewhere` than above the folder
+    the person asked from, where it is not looked for."""
+    kept = f"Kept at {folder}:" if elsewhere else "Kept:"
+    if not (held["his"] or held["session"] or held["pasted"] or held["labels"] or held["struck"]):
+        return f"{kept} nothing yet."
+    days = f", {store.clean(held['from'])} to {store.clean(held['to'])}" if held["from"] else ""
+    return (
+        f"{kept} {many(held['his'], 'message', grouped=True)} of yours and {held['session']:,} of the session's{days}."
+        + (f" {many(held['labels'], 'label', grouped=True)}." if held["labels"] else "")
     )
 
 
