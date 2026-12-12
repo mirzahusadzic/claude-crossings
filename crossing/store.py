@@ -3327,7 +3327,7 @@ def _parted(text: str, runs: list[str]) -> dict:
     return {"part": part + (" …" if after else ""), "whole": not start and not after}
 
 
-def find(folder: Path, words: str, voice: str | None = None, limit: int = 8) -> dict:
+def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, around: int = 0) -> dict:
     """Messages and labels that hold these words: all of them, or failing that any of them. Each message is
     given by a stretch of it around the words, and whether that stretch is the whole message (`whole`).
 
@@ -3412,6 +3412,9 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8) -> 
     resting = _resting(db, [r["uuid"] for r in out["said"]])
     for row in out["said"]:
         row["labels"], row["name"] = resting[row["uuid"]], name(db, row["uuid"])
+        if around > 0:
+            seq = db.execute("select seq from said where uuid = ?", (row["uuid"],)).fetchone()[0]
+            row["around"] = _around(db, seq, min(5, around))
         row["whole"] = bool(row["whole"])  # whether the stretch shown is the whole message, as its cut says it
     db.close()
     return out
@@ -3431,20 +3434,34 @@ def thread(folder: Path, said_id: str, around: int = 2) -> dict:
     if centre is None:
         db.close()
         return {"asked": said_id, "found": False, "said": [], "labels": []}
+    rows = _around(db, centre["seq"], around)
+    resting = _resting(db, [r["uuid"] for r in rows])
+    held = _thread_labels(db, resting)
+    for row in rows:
+        row["labels"] = resting[row["uuid"]]
+    gaps = _gaps(folder, db, rows[0]["seq"], rows[-1]["seq"])
+    db.close()
+    return {"asked": said_id, "found": True, "said": rows, "labels": held, "gaps": gaps}
+
+
+def _around(db, seq: int, around: int) -> list[dict]:
     rows = [
         dict(r)
         for r in db.execute(
             "select seq, id, uuid, voice, at, text, model from said where seq between ? and ? order by seq",
-            (centre["seq"] - around, centre["seq"] + around),
+            (seq - around, seq + around),
         )
     ]
     for row in rows:
         row["name"] = name(db, row["uuid"])
-        row["is_asked"] = row["seq"] == centre["seq"]
+        row["is_asked"] = row["seq"] == seq
         most = WHOLE if row["is_asked"] else NEAR
         if len(row["text"]) > most:
             row["text"] = row["text"][:most].rstrip() + " […]"
-    resting = _resting(db, [r["uuid"] for r in rows])
+    return rows
+
+
+def _thread_labels(db, resting: dict) -> list[dict]:
     keys = sorted({k for ks in resting.values() for k in ks})
     held = (
         [
@@ -3459,11 +3476,7 @@ def thread(folder: Path, said_id: str, around: int = 2) -> dict:
     )
     for label in held:
         label["beneath"] = _beneath(db, label["id"])
-    for row in rows:
-        row["labels"] = resting[row["uuid"]]
-    gaps = _gaps(folder, db, rows[0]["seq"], rows[-1]["seq"])
-    db.close()
-    return {"asked": said_id, "found": True, "said": rows, "labels": held, "gaps": gaps}
+    return held
 
 
 def name(db: sqlite3.Connection, whole: str) -> str:

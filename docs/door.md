@@ -89,8 +89,9 @@ What `find`, `thread`, `labels` and `look` show, and where each stops. Whatever 
 - **A word.** Each is found by its stem, and also as a plain run of letters wherever it stands. So the door never finds less than a search of the files would.
 - **A prefix or a phrase.** `word*` takes every word that begins so, and `"a phrase"` takes the phrase.
 - **One voice.** `voice` narrows it to the person's messages or the session's.
-- **How many.** Up to eight messages and eight labels.
+- **How many.** Up to eight messages and eight labels. Within 12,000 characters the answer stops at the first hit that does not fit and names those left.
 - **A message.** It is shown by a stretch around the words, with the labels resting on it.
+- **Around a hit.** `around` gives that many messages before and after each hit, none by default and five at most. Each neighbour has the same 500 characters as in `thread`.
 - **An excerpt.** Where a message is shown in part, `…` stands where it was cut. The answer then closes with "These are excerpts where … stands; the record holds each message whole, and thread <id> gives it whole and in its place."
 - **Every message whole.** The answer closes with "For any of these in its place: thread <id>."
 - **Labels with only some of the words.** Three of them are shown, each cut at 240 characters. A standing line among them is named by key, and not recited.
@@ -251,7 +252,7 @@ python3 crossing/door.py <verb> --cwd <project>
 
 | Verb | Does |
 | --- | --- |
-| `look`, `labels`, `find`, `thread` | As the tools. `thread` takes its role as `--role pair:me` or `--role pair:them`, and `find` also takes `--limit N`. |
+| `look`, `labels`, `find`, `thread` | As the tools. `thread` takes its role as `--role pair:me` or `--role pair:them`, and `find` takes `--limit N` and `--around N`. |
 | `mark --kind --whose --anchors id,id <sentence>` | Writes a label of any kind: `relation`, `work`, `next`, `refused` or `silenced`. One for the person, or a standing line, is kept in `shelled.txt` (below). |
 | `frame [--size N]` | Prints the frame. |
 | `frame --session ID` | Prints the frame a cut would give that session. At the person's own terminal, the sentence `crossing` adds follows it. |

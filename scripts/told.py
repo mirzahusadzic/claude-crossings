@@ -104,7 +104,7 @@ def answered(project: Path) -> str:
         ("look", {}),
         ("status", {}),
         ("labels", {}),
-        ("find", {"words": "hull"}),
+        ("find", {"words": "hull", "around": 1}),
         ("find", {"words": "zeppelin"}),
         ("find", {"words": "moring"}),  # a miss beside a word that is there: the nearest words are named
         ("find", {"words": ""}),

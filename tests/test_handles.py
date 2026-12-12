@@ -251,6 +251,25 @@ def test_labels_that_only_share_a_word_are_few_and_short(tmp_path):
     assert every.count("\n- W") == 8 and "to no end. [dddddddd]" in every  # every word asked for: given whole
 
 
+def test_find_gives_neighbours_and_stops_before_a_hit_that_does_not_fit(tmp_path):
+    crossings, _ = home(tmp_path)
+    project = str(crossings.parent)
+    with set_to(CLAUDE_PROJECT_DIR=project):
+        assert f"`{B}`" not in served("find", words="spring", around=True)[0]
+        answer = served("find", words="spring", around=1)[0]
+        assert answer.index(f"`{B}`") < answer.index(f"`{D}`") < answer.index(f"`{E}`")
+        assert answer == through("find", "spring", "--around", "1", "--cwd", project)[1].strip()
+    rows = [row("user", f"{i:08d}", i, "keel " + "x " * 400) for i in range(20)]
+    full, _ = home(tmp_path / "long", rows)
+    hits = store.find(full, "keel", around=10)
+    answer = door.show_find(hits)
+    assert len(answer) <= 12000 and " […]" in answer and "Not given for room:" in answer
+    assert hits["said"][-1]["name"] in answer.split("Not given for room:")[1]
+    assert len(hits["said"][-1]["around"]) == 11
+    assert len(door.show_find(store.find(full, "z" * 13000))) <= 12000
+    assert len(door.show_find(store.find(full, "keel" + " " * 13000))) <= 12000
+
+
 # --- the room -----------------------------------------------------------------------------------
 
 

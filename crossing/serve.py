@@ -119,10 +119,10 @@ TOOLS = [
     ),
     tool(
         "find",
-        "Words, to the messages and labels that hold them, each by its id. Word stems, `word*` and "
-        '"a phrase" are taken; a miss names the nearest words that are there.',
+        'Find messages and labels by word, stem, `word*` or "a phrase". A miss names the nearest words.',
         ("words",),
-        words={"type": "string", "description": "The words to look for: all of them, or failing that any."},
+        around={"type": "integer", "description": "Messages each way (default 0, at most 5)."},
+        words={"type": "string", "description": "All the words, else any word."},
         voice={
             "type": "string",
             "enum": [store.THEIR, store.OWN],  # the person's side as it is offered; `his` is still taken (see `asked`)
@@ -212,6 +212,7 @@ def asked(name: str, given: dict) -> list[str] | str:
             return "find needs words."
         return (
             ["find"]
+            + (["--around", str(max(0, min(5, given["around"])))] if type(given.get("around")) is int else [])
             + (["--voice", given["voice"]] if given.get("voice") in (*store.SIDE, store.OWN) else [])
             + ["--", given["words"]]
         )

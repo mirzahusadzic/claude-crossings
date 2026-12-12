@@ -3,7 +3,7 @@
 
   door.py look
   door.py labels [id ...] [--kind relation|work|next|refused] [--day YYYY-MM-DD]
-  door.py find <words> [--voice their|session] [--limit N]     word*  "a phrase"
+  door.py find <words> [--voice their|session] [--limit N] [--around N]     word*  "a phrase"
   door.py thread <id> [--around N | --role pair:me|pair:them]
                                            with a role, a pair in place of the messages around: the session's turn
                                            (pair:me) or the person's (pair:them), with the other's next turn in
@@ -279,6 +279,39 @@ def voiced(said: dict, named: bool) -> str:
     return VOICE[said["voice"]] + (f" ({store.clean(said['model'])})" if named and said.get("model") else "")
 
 
+def fitted(head: str, hits: list[tuple[str, str]], tail: str, most: int) -> str:
+    """Keep whole hits in order, allowing for the names of those that do not fit."""
+    answer = head + "".join(text for _, text in hits) + tail
+    if len(answer) <= most:
+        return answer
+    note = "\nNot given for room: "
+    room = most - len(head + tail + note) - sum(len(key) + 2 for key, _ in hits) + 1
+    kept = head
+    i = 0
+    while room >= len(hits[i][1]) - len(hits[i][0]) - 2:
+        key, text = hits[i]
+        room += len(key) + 2 - len(text)
+        kept += text
+        i += 1
+    note += ", ".join(key for key, _ in hits[i:]) + "."
+    return (kept + tail)[: max(0, most - len(note))] + note[:most]
+
+
+def found_message(s: dict, named: bool) -> str:
+    hit = (
+        f"- `{s['name']}` {voiced(s, named)}, {when(s['at'])}: {' '.join(store.clean(s['part']).split())}"
+        + (f" (labels: {', '.join(s['labels'])})" if s["labels"] else "")
+    )
+    if "around" not in s:
+        return hit
+    return "\n".join(
+        hit
+        if row["is_asked"]
+        else f"  `{row['name']}` {voiced(row, named)}, {when(row['at'])}: {' '.join(store.clean(row['text']).split())}"
+        for row in s["around"]
+    )
+
+
 def show_find(out: dict, named: bool = False) -> str:
     lines = [
         f'find "{store.clean(out["asked"])}"'
@@ -290,13 +323,16 @@ def show_find(out: dict, named: bool = False) -> str:
             lines[0]
             + "\nNothing in the store holds these words. That is a miss, not a no: try other words."
             + (f"\nNearest words that are there: {near}." if near else "")
-        )
+        )[:12000]
+    hits = []
+    tail = ""
     if out["labels"]:
         # Labels that hold every word are given whole. Those that merely share one word are few
         # and short, and a standing line among them is named, not recited.
         every = out["labels_all"]
         shown = out["labels"] if every else out["labels"][:3]
-        lines += ["", "Labels:" if every else "Labels (holding any of these words):"] + [
+        heading = "Labels:" if every else "Labels (holding any of these words):"
+        labels = [
             f"- {label['id']} ({label['kind']}, {store.owner(label['whose'])}{by(label, named)}): "
             f"a standing line about the two of you, not recited here; `labels {label['id']}` gives it."
             if label["kind"] == "relation" and not every
@@ -311,18 +347,17 @@ def show_find(out: dict, named: bool = False) -> str:
         ]
         if len(shown) < len(out["labels"]):
             more = len(out["labels"]) - len(shown)
-            lines.append(f"{many(more, 'more label')} hold{'s' if more == 1 else ''} one of these words.")
+            labels[-1] += f"\n{many(more, 'more label')} hold{'s' if more == 1 else ''} one of these words."
+        labels[0] = "\n" + heading + "\n" + labels[0]
+        hits.extend((row["id"], "\n" + text) for row, text in zip(shown, labels))
     if out["said"]:
-        lines += ["", "Said:"] + [
-            f"- `{s['name']}` {voiced(s, named)}, {when(s['at'])}: {' '.join(store.clean(s['part']).split())}"
-            + (f" (labels: {', '.join(s['labels'])})" if s["labels"] else "")
-            for s in out["said"]
-        ]
+        for i, row in enumerate(out["said"]):
+            hits.append((row["name"], ("\n" if i else "\n\nSaid:\n") + found_message(row, named)))
         # A message shown in part is an excerpt, and the record holds it whole: said so, so that a cut excerpt is
         # never taken for a message the record holds cut.
         whole = all(s["whole"] for s in out["said"])
-        lines += ["", "For any of these in its place: thread <id>." if whole else EXCERPTS]
-    return "\n".join(lines)
+        tail = "\n\n" + ("For any of these in its place: thread <id>." if whole else EXCERPTS)
+    return fitted(lines[0], hits, tail, 12000)
 
 
 def row_of(label: dict, whole: bool = True, named: bool = False) -> str:
@@ -744,7 +779,7 @@ def main(argv: list[str] | None = None, served: bool = False) -> int:
     # The person's side in either spelling it is taken in, as it is offered (store.offered_as), which the usage names.
     parser.add_argument("--voice", type=store.offered_as, choices=[store.THEIR, store.OWN])
     parser.add_argument("--limit", type=int, default=8)
-    parser.add_argument("--around", type=int, default=2)
+    parser.add_argument("--around", type=int)
     parser.add_argument("--role")  # thread's: one of ROLES, and any other word is answered in a sentence
     parser.add_argument("--kind", choices=["relation", "work", "next", "refused", "silenced"])
     parser.add_argument("--day")
@@ -948,7 +983,7 @@ def answer(args: argparse.Namespace, served: bool = False) -> int:
         out = store.listed(folder, args.kind, args.day, tuple(args.rest), model=facing)
         print(show_labels(out, bool(args.rest), args.bare, named))
     elif args.verb == "find":
-        print(show_find(store.find(folder, said, args.voice, args.limit), named))
+        print(show_find(store.find(folder, said, args.voice, args.limit, args.around or 0), named))
     elif args.verb == "thread" and args.role is not None:  # a pair in place of the messages around: --around is idle
         role = role_of(args.role)  # and so named in the answer, whichever spelling asked for it
         if role is None:
@@ -959,7 +994,7 @@ def answer(args: argparse.Namespace, served: bool = False) -> int:
             store.reached(folder, "thread", [out["asked"]])
         print(show_pair(out, role, named))
     elif args.verb == "thread":
-        out = store.thread(folder, said.strip("`"), args.around)
+        out = store.thread(folder, said.strip("`"), 2 if args.around is None else args.around)
         if args.touch and on and out["found"]:
             store.reached(folder, "thread", [out["asked"]])
         print(show_thread(out, named))

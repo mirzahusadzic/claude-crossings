@@ -27,8 +27,9 @@ The door to what you and the person said in this project, kept word for word und
   - `kind`: Only that kind: relation (standing, about the two of you), work, next (lines left at the door), or refused.
   - `day`: Only those of one day, as 2026-11-11.
   - `home`: This project's store (default), or the one on this computer.
-- **find**: Words, to the messages and labels that hold them, each by its id. Word stems, `word*` and "a phrase" are taken; a miss names the nearest words that are there.
-  - `words`: The words to look for: all of them, or failing that any.
+- **find**: Find messages and labels by word, stem, `word*` or "a phrase". A miss names the nearest words.
+  - `around`: Messages each way (default 0, at most 5).
+  - `words`: All the words, else any word.
   - `voice`: Only the person's messages, or only the session's.
   - `home`: This project's store (default), or the one on this computer.
 - **thread**: A message in its place, by its id: what stood before and after it, and the labels resting there. With a role, its place is a pair: a turn with the other voice's answer beneath it.
@@ -637,7 +638,7 @@ The store holds 2 messages of the person's and 2 of the session's (189 character
 1 standing line about the two of you (R1 to R1) is not listed here: labels of the kind relation.
 ````
 
-### `find` {"words": "hull"}
+### `find` {"words": "hull", "around": 1}
 
 ````text
 find "hull"
@@ -647,7 +648,9 @@ Labels:
 - W1 (work, both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
 Said:
+  `bbbbbbbb` the session, 2026-11-11 09:02 UTC: Noted: Tern, at mooring 41.| a | table || --- | --- |
 - `dddddddd` the person, 2026-11-11 09:04 UTC: We paint the [hull] grey in spring (labels: W1, N1, W3, W10)
+  `eeeeeeee` the session, 2026-11-11 09:05 UTC: Grey it is. I will remind you in March.
 
 For any of these in its place: thread <id>.
 ````
