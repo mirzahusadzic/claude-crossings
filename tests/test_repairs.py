@@ -17,7 +17,7 @@ from test_nest import SESSION, framed, nested  # noqa: E402
 from test_nest import made as tied_home  # noqa: E402
 from test_store import A, B, home, own_folder, row, started_by, sweep  # noqa: E402
 
-from crossing import door, frame, hook, layer, serve, store  # noqa: E402
+from crossing import door, frame, hook, layer, serve, store, transcript  # noqa: E402
 
 
 def test_quote_breaks(tmp_path):
@@ -373,6 +373,20 @@ def test_previous_from_another_project(tmp_path):
         )
     store.refresh(folder)
     assert store.thread(folder, "24000001")["found"] and not store.thread(folder, "24000002")["found"]
+
+
+def test_previous_asks_the_reader(tmp_path):
+    projects = tmp_path / ".claude" / "projects"
+    (projects / "one").mkdir(parents=True)
+    own = tmp_path.resolve
+    there = projects.resolve() / "one"
+    assert transcript.session_id(there / "abcdef0123.jsonl") == "abcdef01"
+    assert transcript.known(there / "abcd0001.jsonl", None, own)  # in a folder of the account's projects
+    assert transcript.known(tmp_path / "abcd0001.jsonl", tmp_path, own)  # beside the transcript that starts
+    assert not transcript.known(tmp_path / "abcd0001.jsonl", None, own)
+    assert not transcript.known(tmp_path / "abcd0001.jsonl", there, own)
+    assert not transcript.known(there / "abcd0001.txt", there, own)
+    assert not transcript.known(tmp_path / "other" / "projects" / "one" / "abcd0001.jsonl", None, own)
 
 
 def test_previous_in_joined_folder(tmp_path):

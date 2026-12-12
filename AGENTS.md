@@ -176,7 +176,7 @@ Which file holds what, and the names to look for.
 | `crossing/layer.py` | Which model is there: `there.txt`, and `calling.txt` by the call's `digest`. |
 | `crossing/off.py` | Off the record: spans, `unsaid.txt`, judging a row by its time (`closed`, `SHAPE`). |
 | `crossing/count.py` | Counting a cut, digests of a summary's runs. |
-| `crossing/transcript.py` | Every rule about what a transcript row is: who said what, pastes, models, cuts. `session`; `HARNESS_NAMES`, the names the harness is known to write. |
+| `crossing/transcript.py` | Every rule about what a transcript row is: who said what, pastes, models, cuts. `session`; `HARNESS_NAMES`, the names the harness is known to write. `known` and `session_id`: which files are this harness's transcripts, and how a session is named by one. |
 | `crossing/second.py` | The second copy: `make`, `COPYING`, its stage (`emptied`, `mark_of`). |
 | `crossing/handover.py` | A hand-over's words page, written through `record.within`; `believed`; `MOST`, the 700 characters of one message. |
 | `crossing/read.py` | Reading a message back from a transcript. |

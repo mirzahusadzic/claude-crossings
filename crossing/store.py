@@ -1477,25 +1477,18 @@ def _previous(folder: Path, path: Path, kept_off: list, cwd: Path | None = None)
     id, never permission to open an arbitrary path from a page."""
     held = markers(folder)
     current = str(path.resolve()) if path.name else ""
+    beside = path.parent.resolve() if current else None
     added = 0
     for earlier in [key for key in held if key != current and not key.endswith("#unattended")]:
-        session = Path(earlier).stem
-        if not record.nameable(session) or earlier + "#unattended" in held:
-            continue
         previous = Path(earlier)
-        # Joined folders can have separate transcript directories under the account.
-        parent = previous.parent
-        sibling = current and parent == path.parent.resolve()
-        projects = parent.parent
-        known = sibling or (
-            projects.parts[-2:] == (".claude", "projects")
-            and projects == record.own() / ".claude" / "projects"
-            and parent.resolve() == parent
-        )
-        if not (known and previous.name == f"{session}.jsonl" and _unread(previous, held[earlier]["offset"])):
+        if not record.nameable(previous.stem) or earlier + "#unattended" in held:
+            continue
+        # Which transcripts are this harness's, and how a session is named, is the reader's to say.
+        if not (transcript.known(previous, beside, record.own) and _unread(previous, held[earlier]["offset"])):
             continue
         if cwd is None or not transcript_outside(previous, cwd):
-            added += _archive(previous, folder, False, False, kept_off, record.ident(session[:8]))
+            session = record.ident(transcript.session_id(previous))
+            added += _archive(previous, folder, False, False, kept_off, session)
     if not current:
         return added
     held = markers(folder)

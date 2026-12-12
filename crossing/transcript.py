@@ -11,7 +11,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
+from typing import Callable, Iterator
 
 # Text the harness puts into a user row that the person did not type.
 # How this plugin opens the hand-over it carries across a cut (hooks/crossings.ts). The engine
@@ -121,6 +121,28 @@ def unpasted(text: str) -> tuple[str, list[str]]:
         return f"[pasted: {len(pastes[-1])} characters]"
 
     return PASTE.sub(noted, text or ""), pastes
+
+
+def session_id(path: Path) -> str:
+    """The session a transcript is of, as the archive names one: the first eight characters of its file's name."""
+    return path.stem[:8]
+
+
+def known(path: Path, beside: Path | None, own: Callable[[], Path]) -> bool:
+    """Whether a path a home's marker names is a transcript this harness wrote: a `.jsonl` file in the folder of
+    the transcript of the session that starts (`beside`), or in a folder of the account's projects, under the
+    person's own folder (`own`, asked only where it is needed). Joined folders can have separate transcript
+    directories under the account. Another harness's reader answers with its own folders."""
+    parent = path.parent
+    projects = parent.parent
+    return path.name == path.stem + ".jsonl" and (
+        (beside is not None and parent == beside)
+        or (
+            projects.parts[-2:] == (".claude", "projects")
+            and projects == own() / ".claude" / "projects"
+            and parent.resolve() == parent
+        )
+    )
 
 
 def rows(path: Path) -> Iterator[tuple[int, dict]]:
