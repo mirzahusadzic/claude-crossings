@@ -41,7 +41,7 @@ The door to what you and the person said in this project, kept word for word und
   - `sentence`: The label: short, a sentence or two. A long one may not fit in a frame.
   - `anchors`: The ids it rests on: messages, or labels.
   - `kind`: relation (the two of you), work (default), refused (rests on what was asked; its sentence is your reason) or silenced (rests on a refusal that stands no longer; its sentence says why).
-  - `whose`: Whose the labelled thing is (default: the session's).
+  - `whose`: Whose matter it holds: the person's, your own (default) or both.
   - `home`: This project's store (default), or the one on this computer.
 - **leave**: Leave a line for the session after the next cut: a few sentences on where things stand, what is open and what the work is for. It rests on the ids of messages, among them the one where the person said what for. Only the newest is carried. A label holds what the person tells and asks, and where the work stands; it is never a record of how they seem, of what works on them or of how to move them.
   - `sentence`: The line, in your own words: a few short sentences. A long one takes room from the standing lines, the work and the person's own words.

@@ -166,7 +166,7 @@ TOOLS = [
         whose={
             "type": "string",
             "enum": [store.THEIR, store.OWN, "both"],
-            "description": "Whose the labelled thing is (default: the session's).",
+            "description": "Whose matter it holds: the person's, your own (default) or both.",
         },
     ),
     tool(
