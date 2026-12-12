@@ -153,7 +153,9 @@ def test_the_same_home_seen_by_the_model_that_held_it_is_as_it_was(tmp_path):
         for made in (same, other):
             assert "You hold none of its words yet" in made and "Meet the person first" in made
             assert "Do not say you remember" in made
-            assert not any(words in made for words in ("you lived none of it", "not your memory", "you hold it as read"))
+            assert not any(
+                words in made for words in ("you lived none of it", "not your memory", "you hold it as read")
+            )
     assert "the door gives its words back" in hook.arrival() and "as read" not in hook.arrival()
 
 

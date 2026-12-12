@@ -91,7 +91,9 @@ def test_what_a_mark_is_answered_and_refused_with_is_on_the_page():
     a mark with only "marked": not the sentence that follows the first label marked past a line at the door,
     which leans a session toward leaving a new line, nor any sentence a mark is refused with. Each is on it now,
     the first as the door says it and the refusals as the store's refusing functions write them."""
-    assert f"marked W11. {door.OVERTAKEN}" in PAGE and "marked W12 at 2026-11-11 09:10 UTC\n" in PAGE  # said once a line, and not again
+    assert (
+        f"marked W11. {door.OVERTAKEN}" in PAGE and "marked W12 at 2026-11-11 09:10 UTC\n" in PAGE
+    )  # said once a line, and not again
     assert "not marked: no such message in the archive: ffffffff" in PAGE
     assert "thread of `ffffffff`: no such message in the store." in PAGE and "No such label: W99." in PAGE
     assert store.UNTEXT in PAGE and store.BUSY.format("marked") in PAGE
@@ -231,7 +233,10 @@ def test_the_page_shows_a_standing_line_and_a_label_of_the_persons_answered_from
     It holds both now, in the same worked example: a standing line of 179 characters, and a label of the person's of
     269."""
     part = PAGE.split("## What `leave` and `mark` answer where a line or a label comes in long\n\n", 1)[1]
-    assert "\n````text\nmarked R2. This label is 179 characters long: the person is shown 160 of one. at 2026-11-11 09:10 UTC\n````" in part
+    assert (
+        "\n````text\nmarked R2. This label is 179 characters long: the person is shown 160 of one. at 2026-11-11 09:10 UTC\n````"
+        in part
+    )
     assert (
         "\n````text\nmarked W3. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and "
         "a frame may have no room for it. at 2026-11-11 09:10 UTC\n````" in part

@@ -298,9 +298,8 @@ def fitted(head: str, hits: list[tuple[str, str]], tail: str, most: int) -> str:
 
 
 def found_message(s: dict, named: bool) -> str:
-    hit = (
-        f"- `{s['name']}` {voiced(s, named)}, {when(s['at'])}: {' '.join(store.clean(s['part']).split())}"
-        + (f" (labels: {', '.join(s['labels'])})" if s["labels"] else "")
+    hit = f"- `{s['name']}` {voiced(s, named)}, {when(s['at'])}: {' '.join(store.clean(s['part']).split())}" + (
+        f" (labels: {', '.join(s['labels'])})" if s["labels"] else ""
     )
     if "around" not in s:
         return hit
@@ -438,8 +437,7 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
         (
             (d["day"], 0, ""),
             f"- {store.clean(d['day']) or 'no date'}: {d['his']} of the person's, "
-            f"{d['session']} of the session's" + (f", {d['pasted']} pasted" if d["pasted"] else "")
-            + d["ends"],
+            f"{d['session']} of the session's" + (f", {d['pasted']} pasted" if d["pasted"] else "") + d["ends"],
         )
         for d in out["days"]
     ]

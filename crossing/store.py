@@ -4039,9 +4039,7 @@ def listed(
         family = _members(first)
         beneath = {r["id"]: under(r, 1) for r in rows if r["id"] in wanted and r["id"] not in first}
         below = {line["id"] for lines in beneath.values() for line in lines}
-        groups = {
-            key: [{**by_key[key], "depth": 0}, *lines] for key, lines in beneath.items() if key not in below
-        }
+        groups = {key: [{**by_key[key], "depth": 0}, *lines] for key, lines in beneath.items() if key not in below}
         for root in {first[key] for key in wanted if key in first}:
             groups[root] = [{**by_key[k], "depth": int(k != root), "run": True} for k in family[root]]
         # A stack or a family stands where its first requested member stood.

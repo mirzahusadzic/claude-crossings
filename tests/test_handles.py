@@ -439,11 +439,13 @@ def test_an_answer_in_the_previous_session_and_a_busy_home_say_nothing(tmp_path)
 
 
 def test_no_unanswered_note_for_an_answer_a_key_or_a_shared_id(tmp_path):
-    for i, rows in enumerate((
-        ROWS,
-        ROWS + [row("user", "88888888", 6, "sk-" + "x" * 50)],
-        ROWS + [row("user", D + "-twin", 6, "Another coat?")],
-    )):
+    for i, rows in enumerate(
+        (
+            ROWS,
+            ROWS + [row("user", "88888888", 6, "sk-" + "x" * 50)],
+            ROWS + [row("user", D + "-twin", 6, "Another coat?")],
+        )
+    ):
         folder, _ = home(tmp_path / str(i), rows)
         assert "not answered" not in frame.compose(folder, new=True, session="later")
     folder, _ = home(tmp_path / "refused", ROWS[:-1])

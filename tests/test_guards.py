@@ -687,7 +687,10 @@ def test_nothing_the_server_tells_a_session_names_a_path_of_this_machine_or_a_sc
         told["a new session's frame"] = frame.compose(folder, 9000, new=True)
     assert set(serve.NAMES) <= {key.split()[0] for key in told}  # every tool was asked
     assert [key for key, text in told.items() if text.startswith("The door could not answer")] == []
-    assert told["mark " + json.dumps(ASKED[8][1])].startswith("marked W1 at ") and "`b0000001`: tove" in told["a cut's frame"]
+    assert (
+        told["mark " + json.dumps(ASKED[8][1])].startswith("marked W1 at ")
+        and "`b0000001`: tove" in told["a cut's frame"]
+    )
     places = (str(tmp_path), str(tmp_path.resolve()), str(folder), str(project), "/Users/", ".py", ".jsonl")
     assert {key: [each for each in places if each in text] for key, text in told.items()} == dict.fromkeys(told, [])
 
