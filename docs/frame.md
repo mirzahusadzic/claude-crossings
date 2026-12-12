@@ -50,7 +50,8 @@ The opening tells the session what the frame is, and how it came to be. Its para
 
 - **What it is.** A frame made from the store, with a few of the person's own words. Where it sets a turn beside a sentence, it adds "some with the session's beside them".
 - **The time before the cut.** For a session that came through a cut, that time belongs to the session and the person together. The session now holds what was told of it, and not its words.
-- **Before a new session.** Where its model spoke last here, the headings are a cut's and the time belongs to the two of them. Otherwise the opening names the earlier model where known. Either way the session holds what was told of that time and can reach for the words.
+- **Before a new session.** Where its model spoke last here, the time belongs to the two of them. Otherwise the opening names the earlier model where known. Either way the session holds what was told of that time and can reach for the words.
+- **A new session's headings.** Where its model spoke last here, the standing lines are headed as in a cut's frame, and the line at the door as left "before this session began". Otherwise the line is headed as left by the session before it, and the standing lines as between the person and the sessions before it.
 - **How a line is read.** Each line is one label: its key, whose it is, a sentence or two, and in brackets the ids it rests on.
 - **How it was made.** Chosen by rules, and written in good part by the session before. What the session marks and leaves makes the next one.
 - **How it leans.** Toward carrying the work on.
@@ -70,8 +71,7 @@ Only the newest line left at the door crosses.
 - **Its length.** A line left through the door is at most 4,000 characters. So it crosses whole in a frame of the usual size.
 - **A long line.** It crosses before the standing lines, the work and the person's own words, and takes its room from them.
 - **Marked after it.** Beneath it stand "Marked after this line:" and the work labels written after it, in the order they were written. A line older than the work it speaks of is then seen as one.
-
-- **Said after it.** Where its moment is known, the frame counts the messages of both voices said since, if any. It names the first and last where neither looks like a key or shares an id.
+- **Said after it.** Beneath that, where the line's moment is known, the frame counts the messages of both voices said since, if any. It names the first and last where neither looks like a key or shares an id.
 
 #### What the frame quotes of the person
 

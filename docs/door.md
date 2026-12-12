@@ -144,7 +144,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 - **Nothing named.** Every label but the standing lines: the work, the lines at the door, refusals and silencings. The standing lines are counted by key, and listed only when asked for by kind or key.
 - **By kind.** One kind: `relation`, `work`, `next` or `refused`. The kind `refused` lists the silencings too.
 - **By day.** A label's day is the day of the newest message it rests on. A stack's is also the day of its own page.
-- **By key.** Each label is given whole, in the order asked, within 24,000 characters. The answer names the keys left out for room.
+- **By key.** Each label is given whole, in the order asked, within 24,000 characters. The answer stops at the first that does not fit, and names the keys left.
 - **A stack by key.** It comes with every line beneath it. A stack or a family comes once, at the first key asked of it.
 - **A refusal by key.** A refusal or a silencing named by its key comes with its family. That is the first refusal, then each judgment and silencing in the order of writing, each by its kind.
 - **Without keys.** The forty newest, and how many older ones there are.
@@ -162,7 +162,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 - how many standing lines stand beneath how many stacks.
 - the families of refusals, by the key that stands in each, with those silenced apart.
 - the labels misaligned or unresolved, by key.
-- the newest line left at the door, the work labels marked after it and how much was said since.
+- the newest line left at the door, the work labels marked after it and how many messages were said since.
 - the person's last unanswered message before this session, by id, until a new frame has named it.
 - the eight newest labels about the work that are not cooled.
 
