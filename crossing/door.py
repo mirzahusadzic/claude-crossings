@@ -1046,11 +1046,11 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
         # The hook after the call shows it to the person under the turn: through the server the plugin started, whose
         # hook is wired to the door's own tools alone.
         shown = served and theirs and record.from_plugin()
-        # after the key, how long it is where it is long, and then, once a line, that the line at the door is older
+        # After the key and its moment, how long it is where it is long, then, once a line, that the line is older.
         overtaken = out_kind(args) == "work" and store.overtaken(folder, out["id"])
         added = [each for each in (long_said(out_kind(args), said, shown), OVERTAKEN if overtaken else "") if each]
         answer = (
-            f"marked {out['id']}"
+            f"marked {out['id']}{stamp}"
             + (f", in place of {' and '.join(out['replaced'])}" if out["replaced"] else "")
             + ("" if args.bare else f" in {out['page']}")
             + ("." + "".join(f" {each}" for each in added) if added else "")
@@ -1066,7 +1066,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 db.close()
             if weighs:
                 answer += "\n\n" + weighs
-        print(answer + stamp)
+        print(answer)
     elif args.verb == "frame":
         size = frame.bounded(args.size) if args.size is not None else None  # a size of 0 is asked, and held
         held = store.status(folder) if served else {}

@@ -23,7 +23,9 @@ A session reaches the store through eight tools. Every tool takes `home`: `here`
 
 #### What `mark` and `leave` write
 
-`mark` and `leave` are the two tools that write. Both ask for short writing, since a frame has little room. Each answer can carry a sentence more. A successful answer ends with the recorded moment to the minute in UTC, where known.
+`mark` and `leave` are the two tools that write. Both ask for short writing, since a frame has little room.
+
+Where the moment is known, a successful answer gives it right after the key, to the minute in UTC. A further sentence may follow.
 
 - **A label's kind.** `mark` writes a `relation`, `refused` or `silenced` label, or `work` by default.
 - **Whose it is.** `mark` takes `their`, `both`, or `session` by default. A refusal is always the session's.

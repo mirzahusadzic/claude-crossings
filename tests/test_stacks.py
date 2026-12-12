@@ -800,7 +800,8 @@ def test_the_door_and_its_server_say_which_stack_the_new_one_took_the_place_of(t
     code, answer = through(
         "mark", "--kind", "relation", "--whose", "his", "--anchors", "R1,R2", AGAIN, "--touch", "--cwd", project
     )
-    assert code == 0 and answer.startswith("marked R5, in place of R4 in ") and unstamped(answer).endswith(".md")
+    answer = unstamped(answer)
+    assert code == 0 and answer.startswith("marked R5, in place of R4 in ") and answer.endswith(".md\n")
     # Two stacks, each misaligned by a rewording of its own, and one stack marked over the lines of both.
     assert stack(crossings, "work", "The hull is done.", ["W1"])["id"] == "W4"
     assert stack(crossings, "work", SPARS, ["W2", "W3"])["id"] == "W5"
@@ -831,7 +832,7 @@ def test_the_door_and_its_server_stack_lines_and_say_plainly_what_they_refuse(tm
     code, answer = through(
         "mark", "--kind", "work", "--whose", "both", "--anchors", "w2,W3", SPARS, "--touch", "--cwd", project
     )
-    assert code == 0 and answer.startswith("marked W4 in ")
+    assert code == 0 and unstamped(answer).startswith("marked W4 in ")
     assert through(
         "mark", "--kind", "work", "--anchors", "W2", "A second stack over the same line.", "--cwd", project
     ) == (1, "not marked: W2 already stands beneath W4, and a line stands beneath one stack alone\n")

@@ -47,7 +47,7 @@ def mark(project: str, kind: str, sentence: str, anchors: str = f"{D},{E}") -> s
     return said
 
 
-def test_the_stamp_ends_each_answer_and_stands_on_the_lines_heading(tmp_path):
+def test_the_stamp_follows_each_key_and_stands_on_the_lines_heading(tmp_path):
     crossings, _ = home(tmp_path)
     with started_by("cli"), set_to(CLAUDE_PROJECT_DIR=str(crossings.parent)):
         for name in ("mark", "leave"):
@@ -55,10 +55,19 @@ def test_the_stamp_ends_each_answer_and_stands_on_the_lines_heading(tmp_path):
             key = answer.split()[1].rstrip(".")
             at = store.marked_at(crossings, key)
             stamp = at.strftime("at %Y-%m-%d %H:%M UTC")
-            assert not failed and answer.endswith(stamp)
+            assert not failed and answer == f"marked {key} {stamp}"
     assert f"before this cut {stamp}\n" in frame.compose(crossings)
     (crossings / "reached.jsonl").unlink()
     assert stamp not in frame.compose(crossings)
+
+
+def test_the_moment_comes_before_the_length_of_a_label_or_a_line(tmp_path):
+    crossings, _ = home(tmp_path)
+    with started_by("cli"), set_to(CLAUDE_PROJECT_DIR=str(crossings.parent)):
+        for name, key, length in (("mark", "W2", LONG_LABEL), ("leave", "N1", LONG_LINE)):
+            answer, failed = serve.call(name, {"sentence": of(901), "anchors": [D]})
+            stamp = store.marked_at(crossings, key).strftime("at %Y-%m-%d %H:%M UTC")
+            assert not failed and answer == f"marked {key} {stamp}. {length.format('901')}"
 
 
 def test_said_after_the_line_counts_both_voices_and_names_only_safe_ends(tmp_path):

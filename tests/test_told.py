@@ -92,7 +92,8 @@ def test_what_a_mark_is_answered_and_refused_with_is_on_the_page():
     which leans a session toward leaving a new line, nor any sentence a mark is refused with. Each is on it now,
     the first as the door says it and the refusals as the store's refusing functions write them."""
     assert (
-        f"marked W11. {door.OVERTAKEN}" in PAGE and "marked W12 at 2026-11-11 09:10 UTC\n" in PAGE
+        f"marked W11 at 2026-11-11 09:10 UTC. {door.OVERTAKEN}" in PAGE
+        and "marked W12 at 2026-11-11 09:10 UTC\n" in PAGE
     )  # said once a line, and not again
     assert "not marked: no such message in the archive: ffffffff" in PAGE
     assert "thread of `ffffffff`: no such message in the store." in PAGE and "No such label: W99." in PAGE
@@ -144,7 +145,7 @@ def test_the_page_shows_the_other_answers_of_the_door():
         "Labels (holding any of these words):", "not recited here", "one of these words.",
         "No label of that kind or day.", "more, older: name a kind or a day.",
         "Not given for room:", "of the standing lines stand", "cooled beneath", "at rest here:",
-        "in place of W4", "Said after this line: 1 message.",
+        "marked W13 at 2026-11-11 09:10 UTC, in place of W4", "Said after this line: 1 message.",
         "The record weighs these, and no label rests on them:",
         "The record weighs this one, and no label rests on it:",
     ):  # fmt: skip
@@ -213,14 +214,17 @@ def test_the_page_shows_a_long_line_and_a_long_label_answered_with_their_lengths
     example as the server gives it: the line, and then the first label after it, whose length stands before the
     sentence that the line at the door is older."""
     part = PAGE.split("## What `leave` and `mark` answer where a line or a label comes in long\n\n", 1)[1]
-    assert part.startswith(told.LONG_TOLD + "\n\n### `leave`, with a line of 1,079 characters\n\n````text\nmarked N1. ")
-    assert (
-        "marked N1. This line is 1,079 characters long: it takes room from the standing lines, the work and the "
-        "person's own words. A shorter one can be left in its place. at 2026-11-11 09:10 UTC\n````" in part
+    assert part.startswith(
+        told.LONG_TOLD
+        + "\n\n### `leave`, with a line of 1,079 characters\n\n````text\nmarked N1 at 2026-11-11 09:10 UTC. "
     )
     assert (
-        "marked W2. This label is 331 characters long: a list shows 240 of one, and a frame may have no room for it. "
-        "The line at the door was left before this label: where it no longer holds, a new one can be left. at 2026-11-11 09:10 UTC\n````"
+        "marked N1 at 2026-11-11 09:10 UTC. This line is 1,079 characters long: it takes room from the standing lines, the work and the "
+        "person's own words. A shorter one can be left in its place.\n````" in part
+    )
+    assert (
+        "marked W2 at 2026-11-11 09:10 UTC. This label is 331 characters long: a list shows 240 of one, and a frame may have no room for it. "
+        "The line at the door was left before this label: where it no longer holds, a new one can be left.\n````"
         in part
     )
     for run in (*door.LONG_LABEL.split("{}"), *door.LONG_LINE.split("{}")):  # each sentence as the door writes it
@@ -234,12 +238,12 @@ def test_the_page_shows_a_standing_line_and_a_label_of_the_persons_answered_from
     269."""
     part = PAGE.split("## What `leave` and `mark` answer where a line or a label comes in long\n\n", 1)[1]
     assert (
-        "\n````text\nmarked R2. This label is 179 characters long: the person is shown 160 of one. at 2026-11-11 09:10 UTC\n````"
+        "\n````text\nmarked R2 at 2026-11-11 09:10 UTC. This label is 179 characters long: the person is shown 160 of one.\n````"
         in part
     )
     assert (
-        "\n````text\nmarked W3. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and "
-        "a frame may have no room for it. at 2026-11-11 09:10 UTC\n````" in part
+        "\n````text\nmarked W3 at 2026-11-11 09:10 UTC. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and "
+        "a frame may have no room for it.\n````" in part
     )
     for run in (*door.LONG_SHOWN.split("{}"), *door.LONG_SHOWN_LISTED.split("{}")):
         assert run in PAGE, run

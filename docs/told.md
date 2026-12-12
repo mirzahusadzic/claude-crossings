@@ -916,7 +916,7 @@ For any of these in its place: thread <id>.
 ### `mark` {"sentence": "The paint is to be bought before spring.", "anchors": ["dddddddd"]}
 
 ````text
-marked W11. The line at the door was left before this label: where it no longer holds, a new one can be left. at 2026-11-11 09:10 UTC
+marked W11 at 2026-11-11 09:10 UTC. The line at the door was left before this label: where it no longer holds, a new one can be left.
 ````
 
 ### `mark` {"sentence": "The brushes are bought.", "anchors": ["dddddddd"]}
@@ -940,7 +940,7 @@ not marked: no such message in the archive: ffffffff
 ### `mark` {"sentence": "The paint comes before the mast.", "anchors": ["W2", "W3"]}
 
 ````text
-marked W13, in place of W4 at 2026-11-11 09:10 UTC
+marked W13 at 2026-11-11 09:10 UTC, in place of W4
 ````
 
 ## Other answers of the door
@@ -1102,15 +1102,15 @@ Not given for room: R1, R2.
 ### What `leave` names where no label rests on a message
 
 ````text
-marked N1
+marked N1 at 2026-11-11 09:10 UTC
 
-The record weighs these, and no label rests on them: `22222222`, `11111111`; `thread` gives each in its place. at 2026-11-11 09:10 UTC
+The record weighs these, and no label rests on them: `22222222`, `11111111`; `thread` gives each in its place.
 ````
 
 ````text
-marked N2
+marked N2 at 2026-11-11 09:10 UTC
 
-The record weighs this one, and no label rests on it: `22222222`; `thread` gives it in its place. at 2026-11-11 09:10 UTC
+The record weighs this one, and no label rests on it: `22222222`; `thread` gives it in its place.
 ````
 
 ## What `find` answers where it shows a message in part
@@ -1131,25 +1131,25 @@ Through the server the plugin started, whose hook after the call shows the perso
 ### `leave`, with a line of 1,079 characters
 
 ````text
-marked N1. This line is 1,079 characters long: it takes room from the standing lines, the work and the person's own words. A shorter one can be left in its place. at 2026-11-11 09:10 UTC
+marked N1 at 2026-11-11 09:10 UTC. This line is 1,079 characters long: it takes room from the standing lines, the work and the person's own words. A shorter one can be left in its place.
 ````
 
 ### `mark`, with a label of 331 characters
 
 ````text
-marked W2. This label is 331 characters long: a list shows 240 of one, and a frame may have no room for it. The line at the door was left before this label: where it no longer holds, a new one can be left. at 2026-11-11 09:10 UTC
+marked W2 at 2026-11-11 09:10 UTC. This label is 331 characters long: a list shows 240 of one, and a frame may have no room for it. The line at the door was left before this label: where it no longer holds, a new one can be left.
 ````
 
 ### `mark`, with a standing line of 179 characters
 
 ````text
-marked R2. This label is 179 characters long: the person is shown 160 of one. at 2026-11-11 09:10 UTC
+marked R2 at 2026-11-11 09:10 UTC. This label is 179 characters long: the person is shown 160 of one.
 ````
 
 ### `mark`, with a label of the person's of 269 characters
 
 ````text
-marked W3. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and a frame may have no room for it. at 2026-11-11 09:10 UTC
+marked W3 at 2026-11-11 09:10 UTC. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and a frame may have no room for it.
 ````
 
 ## What `look`, `labels` and `status` say of a refusal put to rest for another model alone: it stands for the model that asks, the one of the session that spoke last

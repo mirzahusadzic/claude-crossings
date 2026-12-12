@@ -62,12 +62,12 @@ atexit.register(sweep, DATA)
 
 
 def unstamped(answer: str) -> str:
-    """Check the variable UTC ending before comparing the fixed part of a mark or leave."""
+    """Check the UTC moment after the key before comparing the rest of a mark or leave."""
     if not answer.startswith("marked "):
         return answer
-    found = re.search(r" at \d{4}-\d\d-\d\d \d\d:\d\d UTC$", answer)
+    found = re.match(r"(marked [RWNXS]\d+) at \d{4}-\d\d-\d\d \d\d:\d\d UTC\b", answer)
     assert found, answer
-    return answer[: found.start()]
+    return found[1] + answer[found.end() :]
 
 
 def in_person(test):
