@@ -341,7 +341,7 @@ def runs(said: list[dict]) -> list[dict]:
 def show_find(out: dict, named: bool = False) -> str:
     lines = [
         f'find "{store.clean(out["asked"])}"'
-        + ("" if out["all_words"] else " (no message holds all of these words; any of them)")
+        + ("" if out["all_words"] else " (no message holds all of these words; these hold some of them)")
     ]
     if not (out["labels"] or out.get("older") or out["said"]):
         near = ", ".join(f"{store.clean(word)} ({n})" for word, n in out["nearest"])

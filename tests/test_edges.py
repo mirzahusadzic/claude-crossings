@@ -334,7 +334,7 @@ def test_a_label_that_holds_the_words_does_not_hide_the_messages_that_hold_some(
     assert [label["id"] for label in out["labels"]] == ["R1"] and out["labels_all"] is True
     assert sorted(s["id"] for s in out["said"]) == sorted([A, B]) and out["all_words"] is False
     code, said = through("find", "lies mooring", "--cwd", str(crossings.parent))
-    assert "(no message holds all of these words; any of them)" in said and f"- `{A}` the person" in said
+    assert "(no message holds all of these words; these hold some of them)" in said and f"- `{A}` the person" in said
     assert "\nLabels:\n- R1 " in said
     some = through("find", "Tern zeppelin", "--cwd", str(crossings.parent))[1]  # no label holds both either
     assert "Labels (holding any of these words):\n- R1 " in some and f"- `{A}` the person" in some

@@ -799,14 +799,14 @@ For any of these in its place: thread <id>.
 ### `find` {"words": "zeppelin"}
 
 ````text
-find "zeppelin" (no message holds all of these words; any of them)
+find "zeppelin" (no message holds all of these words; these hold some of them)
 Nothing in the store holds these words. That is a miss, not a no: try other words.
 ````
 
 ### `find` {"words": "moring"}
 
 ````text
-find "moring" (no message holds all of these words; any of them)
+find "moring" (no message holds all of these words; these hold some of them)
 Nothing in the store holds these words. That is a miss, not a no: try other words.
 Nearest words that are there: mooring (2).
 ````
@@ -984,7 +984,7 @@ marked W13 at 2026-11-11 09:10 UTC, in place of W4
 ### Where labels hold only some of the words
 
 ````text
-find "yard keel" (no message holds all of these words; any of them)
+find "yard keel" (no message holds all of these words; these hold some of them)
 1 older line at the door holds these words; the newest is N2.
 
 Labels (holding any of these words):
