@@ -53,6 +53,7 @@ import os
 import re
 import secrets
 import sqlite3
+import stat
 import sys
 import threading
 import time
@@ -1465,17 +1466,19 @@ def archive(path: Path, folder: Path, whole: bool = False, taken: bool = False, 
 
 
 def _previous(folder: Path, path: Path, kept_off: list) -> int:
-    """Finish the last attended transcript and remember this start, even before its first row.
-    A marker supplies an id, never permission to open an arbitrary path from a page."""
+    """Finish every attended transcript the home knows that is not as long as its marker says, and
+    remember this start, even before its first row. A session killed before any hook ran is caught
+    up at the next start, whichever session was archived after it. A transcript as long as its
+    marker says is not opened. A marker supplies an id, never permission to open an arbitrary path
+    from a page."""
     held = markers(folder)
     current = str(path.resolve()) if path.name else ""
-    last = next((key for key in reversed(held) if not key.endswith("#unattended")), "")
-    if current == last:
-        return 0
     added = 0
-    session = Path(last).stem
-    if record.nameable(session) and last + "#unattended" not in held:
-        previous = Path(last)
+    for earlier in [key for key in held if key != current and not key.endswith("#unattended")]:
+        session = Path(earlier).stem
+        if not record.nameable(session) or earlier + "#unattended" in held:
+            continue
+        previous = Path(earlier)
         # Joined folders can have separate transcript directories under the account.
         parent = previous.parent
         sibling = current and parent == path.parent.resolve()
@@ -1485,14 +1488,24 @@ def _previous(folder: Path, path: Path, kept_off: list) -> int:
             and projects == record.own() / ".claude" / "projects"
             and parent.resolve() == parent
         )
-        if known and previous.name == f"{session}.jsonl" and not previous.is_symlink() and previous.is_file():
-            added = _archive(previous, folder, False, False, kept_off, record.ident(session[:8]))
+        if known and previous.name == f"{session}.jsonl" and _unread(previous, held[earlier]["offset"]):
+            added += _archive(previous, folder, False, False, kept_off, record.ident(session[:8]))
     if not current:
         return added
     held = markers(folder)
-    held[current] = held.pop(current, {"offset": 0, "check": hashlib.sha256(b"").hexdigest()})
-    _write_markers(folder, held)
+    if current != next((key for key in reversed(held) if not key.endswith("#unattended")), ""):
+        held[current] = held.pop(current, {"offset": 0, "check": hashlib.sha256(b"").hexdigest()})
+        _write_markers(folder, held)
     return added
+
+
+def _unread(path: Path, offset: int) -> bool:
+    """Whether a transcript that still stands, and is no link, is of another length than its marker read to."""
+    try:
+        held = path.lstat()
+    except OSError:
+        return False
+    return stat.S_ISREG(held.st_mode) and held.st_size != offset
 
 
 def its_time(row: dict) -> str:

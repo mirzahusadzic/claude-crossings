@@ -313,6 +313,41 @@ def test_previous_session_tail(tmp_path):
         assert store.status(folder)["his"] == 4
 
 
+def test_previous_session_behind_another(tmp_path):
+    folder, path = home(tmp_path)
+    later = tmp_path / "later-one.jsonl"
+    rollout = str(tmp_path / "elsewhere" / "rollout-1.jsonl")
+
+    def add(target, uid):
+        with target.open("a") as out:
+            print(json.dumps(row("user", uid, 9, "A last prompt.")), file=out)
+
+    with started_by("cli"):
+        hook.catch_up(later, folder)
+        add(later, "23000001")
+        store.archive(later, folder)  # another session of this project is archived after the first
+        add(path, "23000002")  # and the first is killed with a prompt no hook read
+        hook.catch_up(tmp_path / "later-two.jsonl", folder)
+        assert store.thread(folder, "23000002")["found"]
+        held = store.markers(folder)
+        for name in (rollout, str(tmp_path / "bad.name.jsonl"), str(tmp_path / "notes.txt")):
+            held[name] = {"offset": 0, "check": ""}  # another host's, one no id names, one that is no transcript
+        store._write_markers(folder, held)
+        add(path, "23000003")
+        hook.catch_up(tmp_path / "later-three.jsonl", folder)
+        assert store.thread(folder, "23000003")["found"]
+        assert store.markers(folder)[rollout] == {"offset": 0, "check": ""}
+        with patch.object(store, "_archive", wraps=store._archive) as read:
+            hook.catch_up(tmp_path / "later-four.jsonl", folder)
+            hook.catch_up(tmp_path / "later-four.jsonl", folder)
+        assert not read.called  # a transcript as long as its marker says is not opened
+        assert list(store.markers(folder))[-1] == str((tmp_path / "later-four.jsonl").resolve())
+    link = tmp_path / "link.jsonl"
+    link.symlink_to(path)
+    assert not store._unread(link, 0) and not store._unread(tmp_path / "gone.jsonl", 0)
+    assert store._unread(path, 0) and not store._unread(path, path.stat().st_size)
+
+
 def test_previous_in_joined_folder(tmp_path):
     folder, _ = home(tmp_path)
     projects = tmp_path / ".claude" / "projects"
