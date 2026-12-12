@@ -230,12 +230,16 @@ The session's turn right after a refused ask is written by its ids alone, with n
 
 #### The room the turns take
 
-The turns are paid from the line at the door's own allowance, as the tail of that line. Room for them is reserved before the standing lines are fitted, as much as a line at the door that long would take. A refusal never gives way to a turn.
+Only the turns of the line at the door have room reserved for them before the standing lines are fitted. They count as the tail of that line, within its allowance. A refusal never gives way to a turn.
 
-A turn can still be let go where such a line would have stayed whole:
+A turn of the line at the door can still be let go where a line that long would have stayed whole:
 
 - **A frame too long once packed.** The turn goes before any sentence the line rests on, as [the order above](#when-a-packed-frame-is-too-long) says.
 - **No room for its sentence.** A turn stands only beneath a quoted sentence. Where the room for the person's words ends before that sentence, the turn is not set.
+
+A standing line's turns are tried after the refusals are fitted, the newest line first. They and any sentences quoted for them alone must fit what remains of the same allowance. Where there is no line at the door, the allowance is that of an empty line.
+
+Only work rows added after the person's words were chosen can give way to a standing line's turn, the last added first. If the turn still does not fit, those rows come back.
 
 A frame left with no turn is made again as one with none, so the reserved room goes back to the rest. Near a full frame, a few dozen characters decide whether a turn crosses. Nothing says that one was let go.
 

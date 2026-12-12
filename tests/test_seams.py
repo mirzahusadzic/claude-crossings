@@ -1984,6 +1984,14 @@ def test_a_threads_message_marks_each_of_its_own_lines_so_none_is_taken_for_one_
     assert not [line for line in out if line.lstrip().startswith(("## ", "- R99", "Labels resting here"))], out
 
 
+def test_the_frame_page_distinguishes_the_room_for_each_kind_of_turn():
+    page = (ROOT / "docs" / "frame.md").read_text(encoding="utf-8")
+    room = page.split("#### The room the turns take", 1)[1].split("####", 1)[0]
+    assert "Only the turns of the line at the door have room reserved" in room
+    assert "A standing line's turns are tried after the refusals are fitted" in room
+    assert "Only work rows added after the person's words were chosen" in room
+
+
 def test_the_label_page_docs_say_what_a_mark_refuses_and_what_it_does_not(tmp_path):
     """The docs of a label's sentence say what the code does: a mark bounds its length alone, and a
     sentence of two is marked; a row written by hand is read as it stands."""
