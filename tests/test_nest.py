@@ -957,13 +957,23 @@ def test_each_turn_is_laid_once_for_a_frame_however_often_the_frame_is_laid_agai
             cleaned.append(text)
         return real(text, lines)
 
+    nested_line = frame._nested
+
+    def counted(*args):
+        # The person's quotes now use the same cleaner. Count just the turn beside them.
+        store.clean = clean
+        try:
+            return nested_line(*args)
+        finally:
+            store.clean = real
+
     def laid(crossings: Path, size: int) -> str:
         cleaned.clear()
-        store.clean = clean
+        frame._nested = counted
         try:
             return frame.compose(crossings, size, session=SESSION)
         finally:
-            store.clean = real
+            frame._nested = nested_line
 
     for count in (4, 8):
         marks = [

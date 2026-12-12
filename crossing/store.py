@@ -1591,6 +1591,11 @@ def clean(text: object, lines: bool = False) -> str:
     return "".join(ch for ch in str(text) if ch in kept or unicodedata.category(ch) not in ("Cc", "Cf", "Zl", "Zp"))
 
 
+def one_line(text: str) -> str:
+    """Keep words on either side of a break apart, even where clean would remove the break."""
+    return " ".join(clean(" ".join(text.splitlines()), lines=True).split())
+
+
 def models(folder: Path) -> dict[tuple[str, str], str]:
     """Which model wrote each label, from the home's `models.txt`, by the label's key and the
     digest of its sentence (`W2@1a2b3c claude-…`). The pages are left as they were: a label with
@@ -4595,7 +4600,7 @@ def worded(folder: Path, ids: set[str]) -> dict[str, str]:
         if len(by_uuid) != 1:
             continue  # an id two messages share is no one message: neither is given
         row = _voices(next(iter(by_uuid.values())))[0]
-        text = re.sub(r"\s*\n\s*", " ", row["text"]).strip()
+        text = one_line(row["text"])
         if len(text) > SAID_MOST:
             text = text[:SAID_MOST].rstrip() + " […]"
         found[name] = f"- `{name}`, {'the person' if theirs(row['voice']) else 'the session'}: {text}"

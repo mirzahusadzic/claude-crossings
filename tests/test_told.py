@@ -202,7 +202,7 @@ def test_the_page_holds_a_frame_where_a_standing_line_and_a_stack_set_the_sessio
     lines = part.split("````", 2)[1].split("\n")  # the frame and the sentence after it, as fenced on the page
     at = lines.index("- `dddddddd`: We paint the hull grey in spring")
     assert lines[at + 1] == "     · after it, the session (R2): `eeeeeeee` Grey it is. I will remind you in March."
-    at = lines.index("- `aaaaaaaa`: My boat is called Tern.Its mooring is number 41, by the café.")
+    at = lines.index("- `aaaaaaaa`: My boat is called Tern. Its mooring is number 41, by the café.")
     assert lines[at + 1].startswith("     · after it, the session (R4): `bbbbbbbb` Noted: Tern, at mooring 41.")
     assert not any("(R1" in line or "(R3" in line for line in lines if line.startswith(frame.NESTED))
     assert any(line.startswith("Not part of the frame: ") for line in lines)

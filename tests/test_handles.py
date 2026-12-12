@@ -778,9 +778,9 @@ def test_a_frame_whose_work_labels_all_fit_is_as_it_was_and_the_standing_lines_s
 # The frames of that pin, by the first 16 characters of their digest, as the frame made them before a work label that
 # does not fit was passed over.
 DIGESTS = {
-    "usual": "9543d1bc38c4ff58",
-    "most": "9543d1bc38c4ff58",
-    "packed": "1b1d12fb860c91dd",
+    "usual": "36afbb2a27b64e25",
+    "most": "36afbb2a27b64e25",
+    "packed": "33215a1d2276bdb3",
     "new": "7a7e7545d97a744f",
     "stopped": "1b90e46c2ced5c5b",
 }

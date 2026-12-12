@@ -366,7 +366,7 @@ def _traded(folder: Path, on: dict, size: int | None, model: str, session: str) 
 def quoted(said: dict) -> str:
     """One message of the person's as the frame quotes it, by its own rule: its id, and its words on one line,
     cut at WORDS characters."""
-    text = " ".join(store.clean(said["text"]).split())
+    text = store.one_line(said["text"])
     return f"- `{said['id']}`: " + (text if len(text) <= WORDS else text[:WORDS].rstrip() + " […]")
 
 
@@ -475,7 +475,7 @@ def _nested(tie: dict, again: bool, model: str) -> str:
         parts, left, cut = [], WORDS, False
         for each, said_id in zip(messages, shown):
             # on one line, a line break read as a space (store.clean drops every other character that is no text)
-            text = "" if cut or each["id"] in tie["hidden"] else " ".join(store.clean(each["text"], lines=True).split())
+            text = "" if cut or each["id"] in tie["hidden"] else store.one_line(each["text"])
             if len(text) > left:  # the cut: these words end it, and after them the ids stand alone
                 text, cut = (text[:left].rstrip() + " […]").lstrip(), True
             left -= min(left, len(text))

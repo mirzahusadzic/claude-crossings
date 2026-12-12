@@ -500,12 +500,12 @@ What is said is kept by itself; labels and the line at the door are yours to wri
      · after it, the session (R2): `eeeeeeee` Grey it is. I will remind you in March.
      ↳ N1: the line at the door
      ↳ W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
-- `aaaaaaaa`: My boat is called Tern.Its mooring is number 41, by the café.
+- `aaaaaaaa`: My boat is called Tern. Its mooring is number 41, by the café.
      · after it, the session (R4): `bbbbbbbb` Noted: Tern, at mooring 41. | a | table | | --- | --- |
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 6 labels.
 
-Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, take 301 characters of it; the labels it would carry without them: none; the person's sentences it would quote without them: none.
+Not part of the frame: the session's turns beside the person's sentences, with any sentence quoted for them, take 302 characters of it; the labels it would carry without them: none; the person's sentences it would quote without them: none.
 
 ````
 
@@ -753,7 +753,7 @@ Labels:
 - W1 (work, both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
 Said:
-  `bbbbbbbb` the session, 2026-11-11 09:02 UTC: Noted: Tern, at mooring 41.| a | table || --- | --- |
+  `bbbbbbbb` the session, 2026-11-11 09:02 UTC: Noted: Tern, at mooring 41. | a | table | | --- | --- |
 - `dddddddd` the person, 2026-11-11 09:04 UTC: We paint the [hull] grey in spring (labels: W1, N1, W3, W10)
   `eeeeeeee` the session, 2026-11-11 09:05 UTC: Grey it is. I will remind you in March.
 

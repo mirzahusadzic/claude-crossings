@@ -141,7 +141,7 @@ A line that is not what such a line must be is passed over, and nothing stops fo
 
 ### Messages
 
-Each line of `said/<session>.jsonl` is one message. The archive takes from a transcript the person's text, typed at the prompt or sent while a turn ran, and the session's text blocks. It takes nothing else (see Privacy for what it never takes).
+Each line of `said/<session>.jsonl` is one message. In a one-line quote, a space stands for a run of line breaks. The archive takes from a transcript the person's text, typed at the prompt or sent while a turn ran, and the session's text blocks. It takes nothing else (see Privacy for what it never takes).
 
 | Field | Holds |
 | --- | --- |

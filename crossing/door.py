@@ -298,7 +298,7 @@ def fitted(head: str, hits: list[tuple[str, str]], tail: str, most: int) -> str:
 
 
 def found_message(s: dict, named: bool) -> str:
-    hit = f"- `{s['name']}` {voiced(s, named)}, {when(s['at'])}: {' '.join(store.clean(s['part']).split())}" + (
+    hit = f"- `{s['name']}` {voiced(s, named)}, {when(s['at'])}: {store.one_line(s['part'])}" + (
         f" (labels: {', '.join(s['labels'])})" if s["labels"] else ""
     )
     if "around" not in s:
@@ -306,7 +306,7 @@ def found_message(s: dict, named: bool) -> str:
     return "\n".join(
         hit
         if row["is_asked"]
-        else f"  `{row['name']}` {voiced(row, named)}, {when(row['at'])}: {' '.join(store.clean(row['text']).split())}"
+        else f"  `{row['name']}` {voiced(row, named)}, {when(row['at'])}: {store.one_line(row['text'])}"
         for row in s["around"]
     )
 
