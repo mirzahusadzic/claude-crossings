@@ -414,9 +414,8 @@ def handing(event: dict, folder: Path, path: Path) -> str | None:
         return
     model = layer.current(folder, named(event, path))
     if model:
-        # The server sees the updated arguments, but neither a session id nor a tool use id.
-        # Only the digest crosses through calling.txt. No argument can supply a model.
-        updated = {**given, "_crossings_call": secrets.token_hex(16)}
+        # The harness may send either input. Only their digests and the model go into calling.txt.
+        updated = {**given, layer.TOKEN: secrets.token_hex(16)}
         layer.hand(folder, "mark", updated, model)
         return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": updated}})
     return None

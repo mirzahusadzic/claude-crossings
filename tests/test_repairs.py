@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import tempfile
@@ -121,6 +122,38 @@ def test_same_call_two_models(tmp_path):
         for call in reversed(calls):
             assert not serve.call("mark", call)[1]
         assert [r["model"] for r in store.listed(folder, ids=("W2", "W3"))["labels"]] == ["model-south", "model-north"]
+
+
+def test_mark_with_and_without_updated_input(tmp_path):
+    folder, _ = home(tmp_path)
+    given = {"sentence": "A second coat.", "anchors": [A]}
+    before = {"hook_event_name": "PreToolUse", "tool_name": "door__mark", "tool_input": given, "session_id": "west"}
+    calling = folder / layer.CALLING
+    log = tmp_path / "errors.log"
+    with (
+        started_by("cli"),
+        patch.dict("os.environ", CLAUDE_PROJECT_DIR=str(folder.parent), CLAUDE_PLUGIN_DATA=str(tmp_path)),
+        patch.object(serve, "asked", wraps=serve.asked) as asked,
+    ):
+        for index, apply in enumerate((False, True), 2):
+            model = f"model-{index}"
+            layer.arrive(folder, "west", model)
+            updated = json.loads(hook.run(before))["hookSpecificOutput"]["updatedInput"]
+            token = updated["_crossings_call"]
+            assert token and token not in calling.read_text()
+            message, failed = serve.call("mark", updated if apply else given)
+            assert not failed and message.startswith(f"marked W{index} ") and token not in message
+            assert asked.call_args.args == ("mark", given) and "_crossings_call" not in given
+            assert store.listed(folder, ids=(f"W{index}",))["labels"][0]["model"] == model
+            assert calling.read_text() == ""
+            assert all(token not in page.read_text() for page in store.pages(folder))
+            after = dict(before, hook_event_name="PostToolUse", tool_input=updated, tool_response=message)
+            with (
+                patch.object(sys, "stdin", io.StringIO(json.dumps(after))),
+                patch.object(hook, "signed", side_effect=OSError("made-up fault")),
+            ):
+                assert hook.main() == 0
+            assert "made-up fault" in log.read_text() and token not in log.read_text()
 
 
 def test_busy_calling(tmp_path):

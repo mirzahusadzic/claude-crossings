@@ -258,12 +258,12 @@ def asked(name: str, given: dict) -> list[str] | str:
     return [name]  # look, status
 
 
-def handed(name: str, given: dict) -> list[str]:
+def handed(name: str, given: dict, key: str = "") -> list[str]:
     """The model behind a call of `mark`, as the hook before the call handed it over in the
     project's home (see crossing/layer.py), for the door to scope the stack to: this server is
     told neither the session nor the model. Nothing where none was handed over."""
     folder = store.kept(project()) if name == "mark" else None
-    model = layer.handed(folder, name, given) if folder is not None else ""
+    model = layer.handed(folder, name, given, key) if folder is not None else ""
     return [f"--model={model}"] if model else []
 
 
@@ -280,6 +280,11 @@ def call(name: str, given: dict) -> tuple[str, bool]:
     harness hands every server it starts as it hands its hooks (see record.attended)."""
     if not record.attended():
         return UNATTENDED, True
+    key = ""
+    if layer.TOKEN in given:
+        given = given.copy()
+        token = given.pop(layer.TOKEN)
+        key = layer.digest(name, {**given, layer.TOKEN: token})
     ours = given.get("home") == "ours"
     stray = record.astray(project())
     if stray:
@@ -290,7 +295,7 @@ def call(name: str, given: dict) -> tuple[str, bool]:
     if isinstance(argv, str):
         return argv, True
     try:
-        model = handed(name, given)
+        model = handed(name, given, key)
         home = store.kept(project()) if name == "look" and not ours else None
         caller = layer.handed(home, name, given) if home and store.active(home) else ""
     except TimeoutError:

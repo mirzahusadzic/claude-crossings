@@ -675,7 +675,9 @@ def test_the_door_and_its_server_refuse_a_reframing_by_the_model_that_is_there(t
     }
     with set_to(CLAUDE_PROJECT_DIR=project), started_by("cli"):
         updated = json.loads(hook.run(event))["hookSpecificOutput"]["updatedInput"]
-        assert (crossings / layer.CALLING).read_text(encoding="utf-8") == f"{layer.digest('mark', updated)} {M2}\n"
+        assert (crossings / layer.CALLING).read_text(encoding="utf-8") == (
+            f"{layer.digest('mark', updated)}:{layer.digest('mark', given)} {M2}\n"
+        )
         assert said("mark", **updated) == (
             "not marked: R3 was written by another model, model-one, and a stack stands over "
             "the person's lines, its own model's and those of no known model alone",
