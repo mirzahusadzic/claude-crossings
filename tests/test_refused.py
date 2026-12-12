@@ -162,6 +162,18 @@ def test_a_refusal_is_marked_as_X1_and_listed_by_its_kind_and_counted_by_look_an
     assert "refusal" not in door.show_look({**looked, "refusals": {"standing": [], "silenced": []}}, bare=True)
 
 
+def test_the_legend_names_X_only_in_a_frame_where_a_refusal_stands(tmp_path):
+    legend = "N for a line left at the door, X for a refusal), whose it is"
+    with kept_home(tmp_path, b(1)):
+        assert store.mark(tmp_path, "work", "session", "The mooring is paid.", [b(1)], day=DAY)["written"]
+        plain = frame.compose(tmp_path)
+        assert legend not in plain and "N for a line left at the door), whose it is" in plain
+        refuse(tmp_path, BRANCH, b(1))
+        told = frame.compose(tmp_path)
+        assert legend in told and told.replace(", X for a refusal", "", 1).startswith(plain.split("\n\n## ")[0])
+        assert legend in frame.compose(tmp_path, new=True)
+
+
 def test_a_judgment_by_the_first_refusals_key_and_one_by_a_later_judgments_key_are_one_family(tmp_path):
     with kept_home(tmp_path, b(1), b(2), b(3)):
         assert refuse(tmp_path, BRANCH, b(1))["id"] == "X1"

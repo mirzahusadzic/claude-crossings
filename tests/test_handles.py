@@ -777,12 +777,13 @@ def test_a_frame_whose_work_labels_all_fit_is_as_it_was_and_standing_lines_pass_
 
 
 # The frames of that pin, by the first 16 characters of their digest, as the frame made them before a work label that
-# does not fit was passed over.
+# does not fit was passed over. The four that carry a refusal are pinned with ", X for a refusal" in their legend,
+# and are as they were without those words.
 DIGESTS = {
-    "usual": "36afbb2a27b64e25",
-    "most": "36afbb2a27b64e25",
-    "packed": "33215a1d2276bdb3",
-    "new": "a2905cc4909e9978",
+    "usual": "1e98d5f0eb7a624d",
+    "most": "1e98d5f0eb7a624d",
+    "packed": "e4a90e3c6caf40aa",
+    "new": "5f9ad0d89661cd80",
     "stopped": "1b90e46c2ced5c5b",
 }
 

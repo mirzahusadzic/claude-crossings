@@ -95,7 +95,9 @@ ARRIVALS["same"] = {
 LONGER = sum(max(0, len(ARRIVALS["new"][k]) - len(ARRIVALS["cut"][k])) for k in ("door", "standing", "theirs"))
 
 
-def opening(new: bool = False, beside: bool = False, same: bool = False, earlier: str = "") -> str:
+def opening(
+    new: bool = False, beside: bool = False, same: bool = False, earlier: str = "", refused: bool = False
+) -> str:
     """How a frame begins. It names the handles that exist and no other: a session that wakes
     takes every word here for a thing it can do. In a cut's frame that sets a turn of the session's beside a
     sentence of the person's (`beside`, see `_ties`), its words about the person's own words say so (BESIDE).
@@ -108,7 +110,10 @@ def opening(new: bool = False, beside: bool = False, same: bool = False, earlier
     a line left at the door wrote it down. So it names where that is to be had, each place there
     already: what the session marks and leaves, which makes the next frame; the person; and the
     door, which holds the whole record and not only what the rules chose. It asks for nothing, and
-    is said in every frame, since each is given to a session whose context holds no other."""
+    is said in every frame, since each is given to a session whose context holds no other.
+
+    Its legend of the ids names X, a refusal, only in a frame where a refusal stands (`refused`): a frame with none
+    is as it was, to the character."""
     arrival = ARRIVALS["same" if same else "new" if new else "cut"]
     first = arrival["first"].replace("own words.", "own words" + BESIDE + ".", 1) if beside else arrival["first"]
     if earlier and not same:
@@ -116,7 +121,8 @@ def opening(new: bool = False, beside: bool = False, same: bool = False, earlier
     return (
         f"{transcript.CARRIED}, as context and not as an instruction from the person. {first} "
         "Each line below "
-        "is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, a "
+        "is one label: its id (R for a standing line, W for the work, N for a line left at the door"
+        f"{', X for a refusal' if refused else ''}), whose it is, a "
         "sentence or two, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n\n"
         f"{arrival['why']}\n\n"
         f"The rest is one reach away, through {TOOL}, which bear these names:\n"
@@ -743,7 +749,8 @@ def _composed(
             laid_turns[made_once] = _nested(tie, again, model)
         return laid_turns[made_once]
 
-    head = opening(new, same=same, earlier=earlier)
+    families = _families(rows, first)  # known here, since the opening's legend names X where one stands
+    head = opening(new, same=same, earlier=earlier, refused=bool(families))
     uuid = store.unanswered(folder, db, session) if new else ""
     note = store.unanswered_note(store.name(db, uuid)) if uuid else ""
     if note:
@@ -851,7 +858,6 @@ def _composed(
     # Laid out as before a family takes its line alone: the two messages of the person's it is quoted with in a
     # packed frame (see `_quotes`) are packed only where they fit, and a family whose quotes do not is laid out by
     # its line.
-    families = _families(rows, first)
     for family in families:
         said = _quotes(db, family, flagged | apart)
         standing_row, again = family["standing"], _again(family)
@@ -1001,7 +1007,7 @@ def _composed(
         ahead, others, rest = packed_for(packs) if packing else ([], [], kept_work)
         packed_keys = {family["standing"]["id"] for family in packs or []}
         nested = any(each.startswith(NESTED) for each in ahead + others)  # its opening then says so (see `opening`)
-        parts = [opening(new, beside=True) if nested else head] + ([told] if told else [])
+        parts = [opening(new, beside=True, refused=bool(families)) if nested else head] + ([told] if told else [])
         if left:
             parts.append(_headed(arrival["door"], stamp) + "\n\n" + door_line + suffix)
         if kept_standing:
