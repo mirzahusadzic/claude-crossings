@@ -159,6 +159,15 @@ def test_the_same_home_seen_by_the_model_that_held_it_is_as_it_was(tmp_path):
     assert "the door gives its words back" in hook.arrival() and "as read" not in hook.arrival()
 
 
+def test_a_new_session_on_the_last_model_gets_the_heading_and_the_moment_the_line_was_left(tmp_path):
+    crossings, _ = held(tmp_path)
+    assert store.mark(crossings, "next", "session", "The chain first.", ["10000002"], day=DAY, model=M1)["id"] == "N1"
+    heading = "## Left at the door before this session began"
+    assert f"{heading}\n\n- N1 " in frame.compose(crossings, new=True, model=M1)
+    (crossings / "reached.jsonl").write_text('{"at":"2026-11-11T09:12:34Z","verb":"mark","ids":["N1"]}\n')
+    assert f"{heading} at 2026-11-11 09:12 UTC\n\n- N1 " in frame.compose(crossings, new=True, model=M1)
+
+
 def test_a_stack_by_another_model_over_the_persons_lines_lets_them_cross_as_themselves(tmp_path):
     crossings, _ = held(tmp_path)
     assert store.mark(crossings, "relation", "his", CARE, ["R1", "R2"], day=DAY, model=M1)["id"] == "R4"

@@ -87,7 +87,7 @@ ARRIVALS["same"] = {
     "of you, where the work stands, and a few of the person's own words. The time before this session began belongs "
     "to the two of you. You hold none of its words yet, only what was told of it, and the door gives the words back. "
     "A label can be mistaken; the record decides.",
-    "door": "## Left at the door by the session before this session began",
+    "door": "## Left at the door before this session began",
     "last": ARRIVALS["new"]["last"],
 }
 # What the headings and the closing line of a new session's frame take beyond a cut's: room
