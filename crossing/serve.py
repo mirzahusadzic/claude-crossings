@@ -56,9 +56,8 @@ KEPT = (
     "It may judge the refusal again, with another refused label that rests on the refusal's id. Each rests also "
     "on the message where its reason was said. A label of the kind silenced, resting on a refusal's id and on "
     "such a message, puts the refusal to rest: it is carried no more and stays in the record. "
-    "The person is shown a line you leave, "
-    "and a label about the two of you or one that speaks for "
-    "them, as you write it. "
+    "The person is shown the beginning of a line you leave, and of a label about the two of you or one that "
+    "speaks for them, as you write it. "
 )
 BARE = (
     "Nothing is archived here by itself: this harness has no hook that feeds the store, so it holds what was "
