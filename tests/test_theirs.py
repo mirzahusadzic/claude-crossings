@@ -251,7 +251,7 @@ def test_pin_a_home_is_written_byte_for_byte_as_the_make_before_wrote_it(tmp_pat
     assert files["said"] == {"session-.jsonl": ARCHIVE.encode("utf-8")}
     today = datetime.date.today().isoformat()
     head = (
-        "Each row is one sentence about a stretch of the record and the ids it rests on: messages, or other labels, "
+        "Each row is a sentence or two about a stretch of the record and the ids it rests on: messages, or other labels, "
         "each with a mark of its sentence as it stood. Strike any row; the store follows at its next build.\n\n"
         "| # | Label | Whose | Anchors |\n| --- | --- | --- | --- |\n"
     )

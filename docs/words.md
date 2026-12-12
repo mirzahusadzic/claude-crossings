@@ -46,7 +46,7 @@ The person's own hand on what is kept.
 
 What a session writes as the work goes, and how each label stands.
 
-- **A label, and what it rests on.** One sentence about a stretch of the record, resting on the ids of the messages it is about: its anchors. It is a row of a page in `labels/`, named by its key, its kind's letter and a number, as `W14` ([labels](store.md#labels)).
+- **A label, and what it rests on.** A sentence or two about a stretch of the record, resting on the ids of the messages it is about: its anchors. It is a row of a page in `labels/`, named by its key, its kind's letter and a number, as `W14` ([labels](store.md#labels)).
 - **A standing line.** A label of the kind `relation`, its key `R`, about the person and the session. A frame holds the standing lines whole while they fit, up to 80% of it ([what a frame holds](frame.md#what-a-frame-holds)).
 - **A work label.** A label about the work, its key `W`. It is the kind `mark` writes by default ([what `mark` and `leave` write](door.md#what-mark-and-leave-write)).
 - **The line at the door.** The line a session leaves with `leave` for the session that wakes after the next cut, its key `N`. Only the newest crosses, whole where the room allows and 300 characters at the least ([the line at the door](frame.md#the-line-at-the-door)).

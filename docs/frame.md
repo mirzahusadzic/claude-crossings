@@ -51,7 +51,7 @@ The opening tells the session what the frame is, and how it came to be. Its para
 - **What it is.** A frame made from the store, with a few of the person's own words. Where it sets a turn beside a sentence, it adds "some with the session's beside them".
 - **The time before the cut.** For a session that came through a cut, that time belongs to the session and the person together. The session now holds what was told of it, and not its words.
 - **Before a new session.** Where its model spoke last here, the headings are a cut's and the time belongs to the two of them. Otherwise the opening names the earlier model where known. Either way the session holds what was told of that time and can reach for the words.
-- **How a line is read.** Each line is one label: its key, whose it is, one sentence, and in brackets the ids it rests on.
+- **How a line is read.** Each line is one label: its key, whose it is, a sentence or two, and in brackets the ids it rests on.
 - **How it was made.** Chosen by rules, and written in good part by the session before. What the session marks and leaves makes the next one.
 - **How it leans.** Toward carrying the work on.
 - **What the work is for.** It is in the frame only where someone wrote it down. The person is the one to say, and the whole record is behind the door.

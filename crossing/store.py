@@ -6,7 +6,7 @@ a folder outside it; or the one on this computer that is the person's and the se
   said/<session>.jsonl   the archive: every message of either voice, word for word, under its id.
                          The harness deletes transcripts after a month by default, so this is the
                          record that is kept.
-  hand-over.md, labels/  the label pages: one sentence about a stretch, and the ids it rests on,
+  hand-over.md, labels/  the label pages: a sentence or two about a stretch, and the ids it rests on,
                          which are messages or, for a stack, other labels of its kind.
   models.txt             which model wrote a label, by its key and its sentence's digest, beside
                          the pages so that they read as they always did. A message of the session's
@@ -4145,7 +4145,10 @@ def mark(
     if not text or not given:
         return {"written": False, "why": "a label needs a sentence and at least one anchor"}
     if len(text) > LONGEST:
-        return {"written": False, "why": f"a label is one sentence, and this one is longer than {LONGEST:,} characters"}
+        return {
+            "written": False,
+            "why": f"a label is a sentence or two, and this one is longer than {LONGEST:,} characters",
+        }
     day = record.ident(day or datetime.date.today().isoformat())  # the page's name
     letter = LETTER.get(kind, "W")
     if not folder.is_dir():  # a home not made yet holds nothing to rest on: refused as it stands, and none is made
@@ -4309,7 +4312,7 @@ def _marked(
     page.parent.mkdir(parents=True, exist_ok=True)
     if not page.exists():
         page.write_text(
-            f"# Labels marked on {day}\n\nEach row is one sentence about a stretch of the record and "
+            f"# Labels marked on {day}\n\nEach row is a sentence or two about a stretch of the record and "
             "the ids it rests on: messages, or other labels, each with a mark of its sentence as it stood. "
             "Strike any row; the store follows at its next build.\n\n"
             "| # | Label | Whose | Anchors |\n| --- | --- | --- | --- |\n",

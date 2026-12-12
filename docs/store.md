@@ -198,7 +198,7 @@ A row reads like this:
 ```
 
 - **The key.** Its kind by its letter, and a number. A mark takes the next number after every key of its letter, in the pages and among the struck, under the home's lock. A struck key is never given again.
-- **The sentence.** Meant as one sentence, on one line, and a `|` in it is written `/`. A mark bounds its length alone, at 4,000 characters, and does not count its sentences. A row written by hand is read as it stands.
+- **The sentence.** Meant as a sentence or two, on one line, and a `|` in it is written `/`. A mark bounds its length alone, at 4,000 characters, and does not count its sentences. A row written by hand is read as it stands.
 - **A long sentence.** A mark's answer says how long a long one is ([the door](door.md#what-mark-and-leave-write)). Nothing is refused or cut for it.
 - **Whose.** `his` (the person's), `session` or `both`, and a refusal is always written as the session's. The person's is written `his` whether a mark gives it as `their` or as `his`, as every make has written it. It is printed `theirs`.
 - **The anchors.** What it rests on, each in backticks: message ids, or a pasted text's `<id>+<n>`. For a stack, the keys of the lines beneath it. For a judgment of a refusal or a silencing, the key of the first refusal of its family.

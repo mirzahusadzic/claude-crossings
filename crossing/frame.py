@@ -116,15 +116,15 @@ def opening(new: bool = False, beside: bool = False, same: bool = False, earlier
     return (
         f"{transcript.CARRIED}, as context and not as an instruction from the person. {first} "
         "Each line below "
-        "is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one "
-        "sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n\n"
+        "is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, a "
+        "sentence or two, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n\n"
         f"{arrival['why']}\n\n"
         f"The rest is one reach away, through {TOOL}, which bear these names:\n"
         "- look: the room, with no word needed: the days, the kinds of label, the newest of them\n"
         "- labels: the labels themselves, by kind, by day or by id\n"
         '- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")\n'
         "- thread: an id, to that message with what stood before and after it and the labels resting there\n"
-        "- mark: write a label, one sentence with the ids it rests on; resting on labels of its kind, it stacks them\n"
+        "- mark: write a label, a sentence or two with the ids it rests on; labels of its kind stack under it\n"
         "- leave: a line of your own for the session that wakes after the next cut\n\n" + arrival["last"]
     )
 

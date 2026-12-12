@@ -87,12 +87,12 @@ ONE_ENDED = ["a1000003", "a1000006", "a1000008", "a1000012", "a1000016"]  # the 
 # it with the person's rows printed `(theirs)`, the fixtures' own rows saying `Day n` for `On day n`, so that every
 # row is as long as it was.
 BEFORE = {
-    ("small", 9000): (3179, "4b2a2bb8c079d106823ac7c3c43c3265dae5e0b20291c646439e77f7bb68cd1b"),
-    ("full", 9000): (8919, "1807cfac5343af9840244e11e7d634c3c5b4ed129174aeb344d6a8eecff9d976"),
-    ("full", 9500): (9401, "69a569e2313b5de6a1b2d5ea9da634d63455bf9dc425dead583267ac53d5f525"),
-    ("one", 9000): (8950, "539e65fb84a611ee245450227a3b6b8c8609cc0284964384ede2f907f60d2b2b"),
-    ("one", 9500): (9440, "7545e6e65c4b654d5a6c741e07db80d7ed87e984a3134494136e566e68108177"),
-    ("small one", 9000): (3099, "981978e40ec8764803a2398b9e587b87a0a309573170247e17da8210a5e56669"),
+    ("small", 9000): (3177, "53d03c0745ddd1ad894a075b0fb03dde02051c2d26ed85e5c842cfd7ef3ebba0"),
+    ("full", 9000): (8917, "8c6aa006470531dc95d9010852669fdc69fb4209034e537f179312028792371e"),
+    ("full", 9500): (9399, "e58795db19c5651ef7d98ae709064d9a62f88f80207d5422d47cb99500aebe15"),
+    ("one", 9000): (8948, "124d3f71f1760fbaee01124cbdeebfa52f6d0edc926a69416ef3bd6b1591e8cb"),
+    ("one", 9500): (9438, "1ce657111041385fec34a505f8fa46c7a7952845ddae51b692918c6d22deac5e"),
+    ("small one", 9000): (3097, "fddb7bd1b742f7df2bc2bb5a957b21fee6ad273932ddfe56644a2d37b22cb572"),
 }
 
 
@@ -729,17 +729,17 @@ FULL = (
 # The frames 9719e2f makes of the homes below, for the session that was cut, where no standing line sets a turn: as it
 # made them with the person's rows printed `(theirs)` and the fixtures' own rows saying `Day n` (see BEFORE).
 NOTHING = {
-    "his": (2521, "3a1c7bad9d16a5f44ad67a4aa48a7bd3dd232aaca7b84cee5a09b5143922e6b9"),
-    "his beneath": (2443, "65c868ea6e4df231b610816651cc37cee8cf89a854e5ae579da93d1db3bdafc8"),
-    "his stack": (2442, "7e69dfa7244f8b9d7fe8151c72b45d271cb6f223274fee055d210c750388a86e"),
-    "together": (2455, "92405d905cf4f61b791544f48f28a862b55320b447d589f15a47c7ae3d2a1383"),
-    "unresolved": (2520, "21b3e1c1f268057885516310379161bc020d8262727a8d774ee85d32cf666056"),
-    "flagged": (2522, "2e9c03f258a951ff89791d55317a73f2f6548918806c01ff154049648edf61d5"),
-    "not carried": (8956, "d7a367db615a4b2701b88c74222bb3ed114972ca5f8bf7bc504bbc605efca242"),
-    "least": (2259, "5a64607d71ed3e4ff040a07785fde59409cad6409b4838c62e7495bad66b5fe3"),
-    "new": (2536, "1b6c78de11f2d01131354955b2701f5859fcb64d00000ccd39557530f08e4b3a"),
-    "none": (2347, "7d756a1067c7294f842ea189f2707fc00151be4451a23de9ca8017146a2a0371"),
-    "long": (9083, "892793804f9821431317313999d99b19e52ec2c2225c7aa1b58f04a3623a8df9"),
+    "his": (2519, "5ccf909b041cca670fdfe30a64ea78256d55987b2d00da996cf442c54f531c34"),
+    "his beneath": (2441, "4386254b95affa658f1640448e0e19dee0748e9e8c3410db19d47a5e906ec724"),
+    "his stack": (2440, "3d5f53f37a727f412d26582d03a1d49156ed3d0c5e4e22046981309abb02bde9"),
+    "together": (2453, "f8d14e0c2a770cf97614fa827f799434d84be519247c9bb3f8e0be26eefc5408"),
+    "unresolved": (2518, "34accea1da2cc0336db8457679489b1d4d605d22d98f792cda27f22964ba1f42"),
+    "flagged": (2520, "2d8e42ce2d1886fd6d49edfc3ed3e4de96fdeb2df7f49da71973af42991c12e1"),
+    "not carried": (8954, "c7624d92b45eebfe40a1cce1d33463fe704607ecf4bd01d63c06425549dccf6c"),
+    "least": (2257, "363cbde5dcb21e11f7d25821038d9dbd71ed95c876b5167bad56f5193a825157"),
+    "new": (2534, "de3f35a0148622561057e622eceea4e0a9b883f3674b001401a696204716ce58"),
+    "none": (2345, "ed243737aa04867d435bc6965ab15b2b7e0706871ae572058ca004e8a773cc24"),
+    "long": (9081, "8faa692efd6b61a99a14127d549e2ca81eddcfe5e47a425efeda181604c08b3d"),
 }
 
 
@@ -940,8 +940,8 @@ def test_standing_turns_are_tried_the_newest_line_first_within_the_allowance_als
 
 # The frames c542766 made of the homes of the test below: four and eight standing lines, each on a sentence and its answer.
 LAID = {
-    4: (4083, "3ac41285cd1f395fc4fb32184283d6aaa6e93b8ed332c7bfa000f623879ef49e"),
-    8: (6150, "b508e8e1227f1d0b81b02468b387eab4a93092b9ee6e3b728cb3965726a23358"),
+    4: (4081, "c019903b6bd0f769b33fa05d8f6be3f2e74b966b73b300b6d9f36b49b993640f"),
+    8: (6148, "aeccb65d4c10e6ad4d0441ec077c8bb7d874a4eb62970bd021255f6ba0b60eb9"),
 }
 
 

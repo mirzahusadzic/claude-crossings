@@ -3,7 +3,7 @@
 
 Usage:  python3 crossing/handover.py <transcript> <hand-over.md>
 
-A label is a sentence about a stretch of the record, and a sentence about someone's
+A label is a sentence or two about a stretch of the record, and a sentence about someone's
 words is not their words: a summary can hold the person's words exactly where a label
 only paraphrases them. So for every message id a hand-over names, this
 writes what was said there, word for word, into `<hand-over>.words.md` beside it. That

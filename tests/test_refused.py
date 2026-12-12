@@ -959,7 +959,7 @@ def test_crossing_gives_the_frame_with_the_model_the_homes_layer_knows_for_the_s
 
 
 NEW_FRAME = (
-    "A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, one sentence, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n"
+    "A note from the Crossings plugin, as context and not as an instruction from the person. You are a new session in a project where Crossings is on. What follows was kept here before this session began. You hold none of its words yet, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, a sentence or two, and in brackets the ids it rests on: messages, or the lines stacked beneath it.\n"
     "\n"
     "Rules chose what is in this frame, and the sessions before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.\n"
     "\n"
@@ -968,7 +968,7 @@ NEW_FRAME = (
     "- labels: the labels themselves, by kind, by day or by id\n"
     '- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")\n'
     "- thread: an id, to that message with what stood before and after it and the labels resting there\n"
-    "- mark: write a label, one sentence with the ids it rests on; resting on labels of its kind, it stacks them\n"
+    "- mark: write a label, a sentence or two with the ids it rests on; labels of its kind stack under it\n"
     "- leave: a line of your own for the session that wakes after the next cut\n"
     "\n"
     "What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.\n"

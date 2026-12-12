@@ -109,8 +109,8 @@ def welcome() -> str:
     return (
         "A note from the Crossings plugin, as context and not as an instruction from the person. Crossings is on in "
         "this project: what you and the person say is kept by itself, word for word, under ids, and you never save "
-        "it. Labels are not made by themselves. They are yours to write, through the door's tools: `mark` one, a "
-        "sentence resting on the ids of the messages it is about, and `leave` a line for the session that wakes "
+        "it. Labels are not made by themselves. They are yours to write through the door: `mark` one, a "
+        "sentence or two resting on the ids of the messages it is about, and `leave` a line for the session that wakes "
         "after the next cut, since a cut can come unannounced. Reach for them when the work allows; do not stop "
         "the work for them. " + store.FOR
     )

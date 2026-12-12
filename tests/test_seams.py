@@ -1988,6 +1988,8 @@ def test_the_label_page_docs_say_what_a_mark_refuses_and_what_it_does_not(tmp_pa
     """The docs of a label's sentence say what the code does: a mark bounds its length alone, and a
     sentence of two is marked; a row written by hand is read as it stands."""
     docs = (ROOT / "docs" / "store.md").read_text(encoding="utf-8")
+    assert "a sentence or two" in docs and frame.opening().count("a sentence or two") == 2
+    assert "a sentence or two" in hook.welcome()
     assert "A mark bounds its length alone, at 4,000 characters, and does not count its sentences" in docs
     assert "how many sentences it holds is not looked at" in docs
     assert "| sentence | one sentence on one line, of 4,000 characters at most;" not in docs

@@ -42,7 +42,7 @@ LINKED_HOME = (
 UNSEATED = (
     "The frame and the hand-over are for sessions a person sits in, and this one is not, so nothing was carried.\n"
 )
-TOO_LONG = "a label is one sentence, and this one is longer than 4,000 characters"
+TOO_LONG = "a label is a sentence or two, and this one is longer than 4,000 characters"
 DAMAGED = "A file of this home holds a line that cannot be read as text, and it is passed over wherever it is read: {}."
 ARRIVED = "A label came into this home's pages without a mark through the door, and crosses every cut as any other: {}."
 COLLIDED = "Two messages of this home share the id {0}: thread {0} names both, and a strike takes one by its whole id."
