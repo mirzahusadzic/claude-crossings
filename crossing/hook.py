@@ -501,6 +501,8 @@ def run(event: dict) -> str | None:
         # For the person, under the turn; the session is not handed it.
         return json.dumps({"systemMessage": line}, ensure_ascii=False) if line else None
     if name == "SessionStart":
+        if person and not event.get("agent_id"):
+            catch_up(path, cwd, folder)
         notes = []
         if event.get("source") == "compact" and person and not event.get("agent_id"):  # for a session a person sits in
             # The harness asks for this note before it hands over the summary (PostCompact), so
@@ -531,6 +533,14 @@ def passing(cwd: Path, folder: Path) -> str | None:
     """What the person is shown under the turn, once, as a session starts: see `passed_over`."""
     said = store.passed_note(cwd, folder, "hook")
     return f"Crossings · {said}" if said else None
+
+
+def catch_up(path: Path, cwd: Path, folder: Path) -> None:
+    """Either start hook can run first. The second sees the current marker already last."""
+    if path.name and (path.suffix != ".jsonl" or not record.nameable(path.stem)):
+        return
+    if store.archive(path, folder, cwd=cwd, starting=True):
+        store.refresh(folder)
 
 
 def carried(event: dict) -> str | None:
@@ -566,6 +576,7 @@ def carried(event: dict) -> str | None:
         return None
     record.sound(folder)
     path = Path(event.get("transcript_path") or "")
+    catch_up(path, cwd, folder)
     if path.is_file():
         store.archive(path, folder, cwd=cwd)  # up to the cut, so the frame is made from all that was said
     store.refresh(folder)  # added to, or made whole where a page or a label changed by any other way

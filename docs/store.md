@@ -408,6 +408,7 @@ A transcript only grows, so each archive reads only what was added since the las
 - **A last line not yet whole.** A last line with no line feed yet is read once it is whole.
 - **The marker's move.** The marker moves only after what it steps over is in the archive.
 - **A new row to count.** The archive reads the transcript whole to count each run once without keeping row ids in the counts.
+- **A session's start.** The home remembers the session even before its first prompt. It reads on from the last known session's marker if that transcript still stands beside this one or in the account's harness project folders. It looks for no other id.
 - **A session's end.** It reads its transcript whole, so nothing a marker stepped over is lost.
 - **A session no person sits in.** Its hooks keep a marker of their own, under the transcript's path with `#unattended` after it.
 

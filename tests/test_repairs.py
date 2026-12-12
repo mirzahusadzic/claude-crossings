@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import through  # noqa: E402
-from test_store import A, B, home, row, started_by, sweep  # noqa: E402
+from test_store import A, B, home, own_folder, row, started_by, sweep  # noqa: E402
 
 from crossing import door, frame, hook, layer, serve, store  # noqa: E402
 
@@ -250,6 +250,57 @@ def test_transcript_places(tmp_path):
     assert code == 0 and "5 rows" in answer and "outside" in answer, answer
     assert store.status(folder)["his"] == 3
     assert not (tmp_path / "deeper").exists()
+
+
+def test_previous_session_tail(tmp_path):
+    folder, path = home(tmp_path)
+
+    def start(name):
+        hook.run(
+            {
+                "hook_event_name": "SessionStart",
+                "source": "startup",
+                "cwd": str(folder.parent),
+                "session_id": name,
+                "transcript_path": str(tmp_path / (name + ".jsonl")),
+            }
+        )
+
+    def add(target, uid):
+        with target.open("a") as out:
+            print(json.dumps(row("user", uid, 9, "A last prompt.")), file=out)
+
+    add(path, "20000000")
+    add(tmp_path / "unknown.jsonl", "20000001")
+    with started_by("cli"):
+        hook.catch_up(tmp_path / "bad.name.jsonl", folder.parent, folder)
+        assert not store.thread(folder, "20000000")["found"]
+        start("empty-one")
+        assert store.thread(folder, "20000000")["found"]
+        assert not store.thread(folder, "20000001")["found"]
+        add(tmp_path / "empty-one.jsonl", "20000002")
+        start("empty-two")
+        assert store.thread(folder, "20000002")["found"]
+        start("empty-three")
+        start("empty-three")
+        assert store.status(folder)["his"] == 4
+
+
+def test_previous_in_joined_folder(tmp_path):
+    folder, _ = home(tmp_path)
+    projects = tmp_path / ".claude" / "projects"
+    one = projects / "one" / "abcd0001.jsonl"
+    one.parent.mkdir(parents=True)
+    other = projects / "other" / "abcd0002.jsonl"
+    other.parent.mkdir()
+    with started_by("cli"), own_folder(tmp_path.resolve()):
+        hook.catch_up(one, folder.parent, folder)
+        one.write_text(json.dumps(row("user", "22000001", 8, "A last coat.")) + "\n")
+        hook.catch_up(other, folder.parent, folder)
+        assert store.thread(folder, "22000001")["found"]
+        other.write_text(json.dumps(row("user", "22000002", 9, "Still here.")) + "\n")
+        hook.run({"hook_event_name": "SessionStart", "cwd": str(folder.parent), "session_id": "abcd0003"})
+        assert store.thread(folder, "22000002")["found"]
 
 
 if __name__ == "__main__":

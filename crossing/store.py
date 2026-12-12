@@ -1192,7 +1192,13 @@ def _moved(folder: Path, key: str, path: Path, offset: int, at: str = "") -> Non
     itself and put in its place, so that a marker file is never left half written."""
     with open(path, "rb") as handle:
         check = _check(handle, offset)
-    held = {**markers(folder), key: {"offset": offset, "check": check, **({"at": at} if at else {})}}
+    held = markers(folder)
+    held.pop(key, None)
+    held[key] = {"offset": offset, "check": check, **({"at": at} if at else {})}
+    _write_markers(folder, held)
+
+
+def _write_markers(folder: Path, held: dict) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     fresh = within(folder, MARKERS + ".new")
     fresh.write_text(
@@ -1410,6 +1416,7 @@ def archive(
     taken: bool = False,
     cwd: Path | None = None,
     report: dict | None = None,
+    starting: bool = False,
 ) -> int:
     """Append to the archive what the transcript at `path` holds and the archive does not.
 
@@ -1440,7 +1447,7 @@ def archive(
 
     A message of the person's that looks like it holds a key or a password (see SECRETS) is kept
     as any other, and its id, and nothing of it, is noted in `flagged.txt`."""
-    session = record.ident(path.stem[:8])
+    session = "" if starting else record.ident(path.stem[:8])
     folder.mkdir(parents=True, exist_ok=True)
     held = _locked(folder)
     if held is None:
@@ -1456,9 +1463,42 @@ def archive(
         except OSError:
             return 0
         top = (place(cwd)[1] or record.located(cwd)[1]) if cwd is not None else None
+        if starting:
+            return _previous(folder, path, top, kept_off)
         return _archive(path, folder, whole, taken, kept_off, session, top, report)
     finally:
         _unlocked(folder, held)
+
+
+def _previous(folder: Path, path: Path, top: Path | None, kept_off: list) -> int:
+    """Finish the last attended transcript and remember this start, even before its first row.
+    A marker supplies an id, never permission to open an arbitrary path from a page."""
+    held = markers(folder)
+    current = str(path.resolve()) if path.name else ""
+    last = next((key for key in reversed(held) if not key.endswith("#unattended")), "")
+    if current == last:
+        return 0
+    added = 0
+    session = Path(last).stem
+    if record.nameable(session) and last + "#unattended" not in held:
+        previous = Path(last)
+        # Joined folders can have separate transcript directories under the account.
+        parent = previous.parent
+        sibling = current and parent == path.parent.resolve()
+        projects = parent.parent
+        known = sibling or (
+            projects.parts[-2:] == (".claude", "projects")
+            and projects == record.own() / ".claude" / "projects"
+            and parent.resolve() == parent
+        )
+        if known and previous.name == f"{session}.jsonl" and not previous.is_symlink() and previous.is_file():
+            added = _archive(previous, folder, False, False, kept_off, record.ident(session[:8]), top, None)
+    if not current:
+        return added
+    held = markers(folder)
+    held[current] = held.pop(current, {"offset": 0, "check": hashlib.sha256(b"").hexdigest()})
+    _write_markers(folder, held)
+    return added
 
 
 def its_time(row: dict) -> str:

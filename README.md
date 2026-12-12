@@ -92,7 +92,7 @@ A project with a `crossings/` folder of its own keeps its home there, beside the
 
 Where a folder holds files this computer has no record of switching on, `/crossings on` names what it holds and leaves it, and `adopt` takes it. Its plain files are left as they are ([Settings](docs/settings.md)). A session started in a folder below another home's keeps nothing of it until you answer once for that folder, with `join` or `here`.
 
-Switching on in a running session takes that session in from its first message. An earlier session is brought in by hand, one transcript at a time:
+Switching on in a running session takes that session in from its first message. A new session also catches up on the last session the home knew, if its transcript is still there. Other earlier sessions are brought in by hand, one transcript at a time:
 
 ```sh
 python3 crossing/door.py build --transcript <the session's transcript file> --cwd <the project>
