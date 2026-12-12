@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from test_store import A, B, home, row, sweep  # noqa: E402
+from test_store import A, B, home, row, started_by, sweep  # noqa: E402
 
-from crossing import door, frame, store  # noqa: E402
+from crossing import door, frame, hook, layer, serve, store  # noqa: E402
 
 
 def test_quote_breaks(tmp_path):
@@ -101,6 +101,34 @@ def test_shared_names_made_once(tmp_path):
     with patch.object(store, "_beginning", wraps=store._beginning) as names:
         assert len(store.listed(folder, limit=50)["labels"]) == 50
         assert names.call_count == 1
+
+
+def test_same_call_two_models(tmp_path):
+    folder, _ = home(tmp_path)
+    given = {"sentence": "A label.", "anchors": [A]}
+    calls = []
+    with started_by("cli"), patch.dict("os.environ", CLAUDE_PROJECT_DIR=str(folder.parent)):
+        for session in ("north", "south"):
+            layer.arrive(folder, session, "model-" + session)
+            answer = hook.run(
+                {"hook_event_name": "PreToolUse", "tool_name": "door__mark", "tool_input": given, "session_id": session}
+            )
+            calls.append(json.loads(answer)["hookSpecificOutput"]["updatedInput"])
+        assert calls[0] != calls[1]
+        for call in reversed(calls):
+            assert not serve.call("mark", call)[1]
+        assert [r["model"] for r in store.listed(folder, ids=("W2", "W3"))["labels"]] == ["model-south", "model-north"]
+
+
+def test_busy_calling(tmp_path):
+    folder, _ = home(tmp_path)
+    with patch.object(store, "_locked", return_value=None):
+        try:
+            layer.hand(folder, "mark", {}, "made-up")
+        except OSError:
+            assert not (folder / layer.CALLING).exists()
+        else:
+            raise AssertionError("wrote without the lock")
 
 
 if __name__ == "__main__":

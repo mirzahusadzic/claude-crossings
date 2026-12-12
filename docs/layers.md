@@ -55,7 +55,7 @@ The hooks keep which model each session runs, as the harness tells them. Where t
 | a message of the session's own is newer than what the hooks were told | The model is that message's. |
 | no model can be told | No layering for that call or that frame: everything is read as before. |
 
-Two calls the same, from two sessions at the same moment, are the one case `calling.txt` cannot tell apart.
+The hook gives each `mark` a fresh random value before it takes the digest. Two sessions can send the same label at once and each keeps its own model.
 
 ---
 

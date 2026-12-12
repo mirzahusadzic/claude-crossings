@@ -823,7 +823,7 @@ def test_the_hook_before_a_mark_learns_the_model_without_reading_the_archive_who
     }
     layer.arrive(crossings, "abcdef01", "made-up-model")
     with reading_the_archive(crossings) as (read, parsed):
-        assert hook.run(event) is None
+        assert "updatedInput" in hook.run(event)
     assert parsed[0] == 10, parsed[0]  # the ten lines added, and none of the thousands before them
     assert (crossings / layer.CALLING).read_text(encoding="utf-8").split()[1] == "made-up-model"
 

@@ -93,13 +93,20 @@ def hand(folder: Path, name: str, given: dict, model: str) -> None:
     model = named(model)
     if not model:
         return
-    record.add(within(folder, CALLING), f"{digest(name, given)} {model}\n")
+    with store.locked(folder):
+        record.add(within(folder, CALLING), f"{digest(name, given)} {model}\n")
 
 
 def handed(folder: Path, name: str, given: dict) -> str:
     """The model the hook before this call named for it, or nothing; its line is taken out, so that
-    no later call is read by it. Two calls the same, from two sessions at the same moment, are the
-    one case this cannot tell apart."""
+    no later call is read by it. The hook gives each mark its own random input before hashing."""
+    if not within(folder, CALLING).is_file():
+        return ""
+    with store.locked(folder):
+        return _taken(folder, name, given)
+
+
+def _taken(folder: Path, name: str, given: dict) -> str:
     lines = _lines(folder, CALLING)
     wanted = digest(name, given)
     at = next((n for n in range(len(lines) - 1, -1, -1) if lines[n].split()[:1] == [wanted]), None)

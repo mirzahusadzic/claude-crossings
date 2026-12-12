@@ -1223,6 +1223,18 @@ def _locked(folder: Path):
     return held
 
 
+@contextlib.contextmanager
+def locked(folder: Path):
+    """Hold the home for a read and its matching write, or raise without changing it."""
+    held = _locked(folder)
+    if held is None:
+        raise OSError(f"the home was held by another act for {WAIT:.0f} seconds")
+    try:
+        yield
+    finally:
+        _unlocked(folder, held)
+
+
 def _unlocked(folder: Path, held) -> None:
     _locks_here().discard(_lock_name(folder))
     _let_go(within(folder, LOCK), held)

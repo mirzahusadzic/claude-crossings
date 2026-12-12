@@ -40,6 +40,7 @@ import contextlib
 import json
 import os
 import re
+import secrets
 import subprocess
 import sys
 import time
@@ -399,7 +400,7 @@ def retelling(counted: dict, folder: Path, session_id: str, key: bytes | None) -
     return retold().format(counted["cut"])
 
 
-def handing(event: dict, folder: Path, path: Path) -> None:
+def handing(event: dict, folder: Path, path: Path) -> str | None:
     """Hand the server the model for a mark or the session for a look, by the call's digest.
     A subagent's call is given neither."""
     tool = str(event.get("tool_name") or "")
@@ -413,7 +414,12 @@ def handing(event: dict, folder: Path, path: Path) -> None:
         return
     model = layer.current(folder, named(event, path))
     if model:
-        layer.hand(folder, "mark", given, model)
+        # The server sees the updated arguments, but neither a session id nor a tool use id.
+        # Only the digest crosses through calling.txt. No argument can supply a model.
+        updated = {**given, "_crossings_call": secrets.token_hex(16)}
+        layer.hand(folder, "mark", updated, model)
+        return json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": updated}})
+    return None
 
 
 attended = record.attended  # whether a person sits in the session: the rule is record's, for the door too
@@ -457,7 +463,7 @@ def run(event: dict) -> str | None:
         if person and path.is_file() and store.archive(path, folder):
             store.refresh(folder)
         if person:
-            handing(event, folder, path)
+            return handing(event, folder, path)
         return None
     if name == "PostToolUse":  # wired to the door's mark and leave alone
         signed(event, folder, path)
