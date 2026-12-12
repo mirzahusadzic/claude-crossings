@@ -369,7 +369,7 @@ A `store.db` that is missing, of another make, or no database at all is read as 
 
 #### Adding to the index
 
-An archive adds what it keeps to the index in one transaction, and so do a plain mark and a signing. The result is the database a whole build would make from the same files.
+An archive adds what it keeps to the index in one transaction, and so do a mark and a signing. The result is the database a whole build would make from the same files.
 
 For this the index keeps each file's size, and when it last changed. For a page of the archive it also keeps its count of lines, and a digest of its last 4,096 bytes. The index is made whole wherever an addition cannot be trusted:
 
@@ -380,12 +380,12 @@ For this the index keeps each file's size, and when it last changed. For a page 
 - a new message is one the index holds already.
 - a new message would stand before the index's newest in time.
 - a new message is one a label rests on, whose state would change.
-- a mark makes a stack, or is not the last label of the last page.
+- a mark replaces a stack, or is not the last label of the last page.
 - the addition fails.
 
 An archive that finds a page changed by other means than its own appends marks the index as of no make. So what it appends next is not taken for growth.
 
-A page made longer by hand more than 4,096 bytes before its old end may not be seen. `door.py build` makes the index whole, and so do a stack, a strike and `layer`. A whole build waits up to five seconds for an addition under way before it takes the old one's place.
+A page made longer by hand more than 4,096 bytes before its old end may not be seen. `door.py build` makes the index whole, and so do a strike and `layer`. A whole build waits up to five seconds for an addition under way before it takes the old one's place.
 
 ---
 

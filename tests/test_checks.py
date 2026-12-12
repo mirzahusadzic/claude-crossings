@@ -757,7 +757,7 @@ def test_a_mark_is_added_to_the_index_and_gives_the_database_a_whole_build_gives
         assert store.sign(crossings, "W2", "Label 3 about the hull.", "made-up-model")
         assert builds == []  # each was added, as an archive adds messages
         stacked = store.mark(crossings, "work", "both", "Over both.", ["W1", "W2"], day="2026-03-01")
-        assert stacked["written"] and builds == [crossings]  # a stack changes the states of its lines: made whole
+        assert stacked["written"] and builds == []  # the stack changes its lines in the same transaction
     finally:
         store.build = real
     same_as_whole(project, crossings, ["00000001", "00000004"])

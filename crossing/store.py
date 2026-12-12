@@ -1883,8 +1883,8 @@ def _restood(folder: Path, db: sqlite3.Connection, before: dict) -> None:
 
 def _label_added(folder: Path, before: dict, key: str) -> bool:
     """Add a label just marked to the index, as archiving adds messages: where the index stood for
-    the plain files as they were before the mark (see `_current`), the label is a plain one (no
-    stack, taking no stack's place, named beneath none), and it is the last label of the last page,
+    the plain files as they were before the mark (see `_current`), the label takes no stack's
+    place and is named beneath none, and it is the last label of the last page,
     so that a whole build numbers it as it is numbered here. Its row, its full-text row and its
     anchors go in, with the record of the page and of `models.txt` as they now stand, in one
     transaction. Gives whether it was added; where it was not, the caller makes the index whole."""
@@ -1892,12 +1892,12 @@ def _label_added(folder: Path, before: dict, key: str) -> bool:
     if db is None:
         return False
     try:
-        kept = [label for label in labels(folder) if label["id"] not in struck(folder)]
+        gone = struck(folder)
+        kept = [label for label in labels(folder) if label["id"] not in gone]
         label = kept[-1] if kept else {}
         changed = {name for name, was in _sources(folder).items() if before.get(name) != was}
         if (
             label.get("id") != key
-            or label["beneath"]
             or not changed <= {f"labels/{label['page']}", MODELS}
             or db.execute("select 1 from beneath where line = ?", (key,)).fetchone()
             or db.execute("select 1 from label where id = ?", (key,)).fetchone()
@@ -1928,7 +1928,7 @@ def _label_added(folder: Path, before: dict, key: str) -> bool:
                 label["page"],
                 None,
                 folder.name,
-                "carried" if label["anchors"] and held else "unresolved",
+                "carried" if (label["anchors"] or label["beneath"]) and held else "unresolved",
                 models(folder).get((key, digest(label["text"])), ""),
             ),
         )
@@ -1937,6 +1937,20 @@ def _label_added(folder: Path, before: dict, key: str) -> bool:
             "insert into anchor values (?,?,?,?)",
             [(key, each, rows[0][0] if rows else None, 0) for each, rows in found.items()],
         )
+        if label["beneath"]:
+            db.executemany("insert into beneath values (?,?,?)", [(key, k, d) for k, d in label["beneath"]])
+            # Use the same rule as a build, including lines with trouble of their own and
+            # families whose newest judgment changes the parent of every earlier member.
+            anchors = list(db.execute("select label, said, uuid from anchor"))
+            parent, state = _stood(kept, {a for _, a, _ in anchors}, {(k, a) for k, a, u in anchors if u is None})
+            db.executemany(
+                "update label set parent = ?, state = ? where id = ?",
+                [
+                    (parent.get(k), state[k], k)
+                    for k, p, s in db.execute("select id,parent,state from label")
+                    if (p, s) != (parent.get(k), state[k])
+                ],
+            )
         _restood(folder, db, before)
         db.commit()
         return True
@@ -4383,7 +4397,7 @@ def _marked(
     replaced = list(dict.fromkeys(beneath[line]["parent"] for line in lines if beneath[line]["parent"]))
     for old in replaced:
         _struck_out(folder, old, f"written again as {key}")
-    if lines or replaced or not _label_added(folder, before, key):
+    if replaced or not _label_added(folder, before, key):
         build(folder)
     return {
         "written": True,
