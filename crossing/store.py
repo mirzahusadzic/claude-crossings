@@ -3900,7 +3900,7 @@ def refusals(folder: Path, model: str = "") -> dict[str, list[str]]:
 def listed(
     folder: Path, kind: str | None = None, day: str | None = None, ids: tuple = (), limit: int = 40, model: str = ""
 ) -> dict:
-    """The labels themselves, newest first: those named by id; or those of a kind, or of a day.
+    """The labels themselves, in request order by id, newest first by kind or day.
 
     A label's day is the day of the newest message it rests on; a stack's is also the day of
     its own page, so that a stack that rests on labels alone is found by a day. With no kind named, the
@@ -3928,7 +3928,7 @@ def listed(
         _show(db, row)
     db.close()
     _as_for(rows, model)
-    wanted = {i.upper() for i in ids}
+    wanted = dict.fromkeys(i.upper() for i in ids)
     if wanted:
         by_key = {r["id"]: r for r in rows}
 
@@ -3943,18 +3943,27 @@ def listed(
         # A refusal named by its key, or a silencing, is given with its family, once: the first refusal, then each
         # judgment and silencing of it in the order of writing, one `depth` further in, each with its kind (`run`).
         first = families(rows[::-1])
-        family, judged, given = _members(first), {first[key] for key in wanted if key in first}, set()
+        family = _members(first)
         beneath = {r["id"]: under(r, 1) for r in rows if r["id"] in wanted and r["id"] not in first}
         below = {line["id"] for lines in beneath.values() for line in lines}
-        shown, quiet = [], []
-        for r in rows:
-            if r["id"] in beneath and r["id"] not in below:
-                shown += [{**r, "depth": 0}, *beneath[r["id"]]]
-            elif first.get(r["id"]) in judged and first[r["id"]] not in given:
-                given.add(first[r["id"]])
-                shown += [
-                    {**by_key[key], "depth": int(key != first[r["id"]]), "run": True} for key in family[first[r["id"]]]
-                ]
+        groups = {
+            key: [{**by_key[key], "depth": 0}, *lines] for key, lines in beneath.items() if key not in below
+        }
+        for root in {first[key] for key in wanted if key in first}:
+            groups[root] = [{**by_key[k], "depth": int(k != root), "run": True} for k in family[root]]
+        # A stack or a family stands where its first requested member stood.
+        group_of = {row["id"]: key for key, group in groups.items() for row in group}
+        asked: dict[str, list[str]] = {}
+        for key in wanted:
+            asked.setdefault(group_of.get(key, key), []).append(clean(key))
+        named = [(keys, groups.get(key, [])) for key, keys in asked.items()]
+        return {
+            "groups": named,
+            "labels": [line for _, group in named for line in group],
+            "quiet": [],
+            "more": 0,
+            "missing": [clean(key) for key in wanted if key not in by_key],
+        }
     else:
         shown = [
             r
@@ -3967,7 +3976,7 @@ def listed(
         "labels": shown[:limit],
         "more": max(0, len(shown) - limit),
         "quiet": quiet,
-        "missing": sorted(wanted - {r["id"] for r in rows}),
+        "missing": [],
     }
 
 

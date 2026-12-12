@@ -488,9 +488,13 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
 
 
 def show_labels(out: dict, whole: bool, bare: bool = False, named: bool = False) -> str:
+    if "groups" in out:
+        hits = []
+        for keys, group in out["groups"]:
+            text = "\n".join(row_of(label, whole, named) for label in group) or f"No such label: {keys[0]}."
+            hits.append((", ".join(keys), ("\n" if hits else "") + text))
+        return fitted("", hits, "", 24000).lstrip("\n")
     lines = [row_of(label, whole, named) for label in out["labels"]] or ["No label of that kind or day."]
-    if out["missing"]:
-        lines.append("No such label: " + ", ".join(out["missing"]) + ".")
     if out["more"]:
         lines.append(f"{out['more']} more, older: name a kind or a day.")
     if out["quiet"]:

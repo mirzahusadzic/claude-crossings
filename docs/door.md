@@ -13,7 +13,7 @@ A session reaches the store through eight tools. Every tool takes `home`: `here`
 | Tool | Gives |
 | --- | --- |
 | `look` | The room, with no word needed: the days, the labels by kind, and the newest about the work. |
-| `labels` | The labels themselves, newest first: by kind, by day or by key. |
+| `labels` | The labels themselves, newest first by kind or day, in the order asked by key. |
 | `find` | The messages and labels that hold some words, each by its id. |
 | `thread` | A message by its id, in its place among those said before and after it. With a `role`, the pair it stands in (below). |
 | `mark` | Writes a label: a short line, the ids it rests on, its kind, and whose it is. |
@@ -135,14 +135,15 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 
 #### `labels`
 
-`labels` gives the labels themselves, newest first.
+`labels` gives the labels themselves. The order and the room depend on what was asked.
 
 - **Nothing named.** Every label but the standing lines: the work, the lines at the door, refusals and silencings. The standing lines are counted by key, and listed only when asked for by kind or key.
 - **By kind.** One kind: `relation`, `work`, `next` or `refused`. The kind `refused` lists the silencings too.
 - **By day.** A label's day is the day of the newest message it rests on. A stack's is also the day of its own page.
-- **By key.** Each label is given whole. A stack comes with every line beneath it.
+- **By key.** Each label is given whole, in the order asked, within 24,000 characters. The answer names the keys left out for room.
+- **A stack by key.** It comes with every line beneath it. A stack or a family comes once, at the first key asked of it.
 - **A refusal by key.** A refusal or a silencing named by its key comes with its family. That is the first refusal, then each judgment and silencing in the order of writing, each by its kind.
-- **How many.** The forty newest, and how many older ones there are.
+- **Without keys.** The forty newest, and how many older ones there are.
 - **In a list.** A sentence is cut at 240 characters. Each label shows its state where it is not carried, and the stack it stands beneath.
 
 #### `look`

@@ -106,8 +106,8 @@ TOOLS = [
     ),
     tool(
         "labels",
-        "The labels themselves, newest first: by kind, by day, or whole by id, a stack with the lines "
-        "beneath it. With nothing named, the labels about the work.",
+        "By kind or day, newest first. By id, whole in the order asked, each stack with all the "
+        "lines beneath it. With nothing named, the labels about the work.",
         ids={**IDS, "description": "Label ids to give whole, as R3 or W12."},
         kind={
             "type": "string",

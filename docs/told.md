@@ -22,7 +22,7 @@ The door to what you and the person said in this project, kept word for word und
 
 - **look**: The room, with no word needed: the days, the kinds of label, the newest labels about the work, and the line left at the door. Start here after a cut.
   - `home`: This project's store (default), or the one on this computer.
-- **labels**: The labels themselves, newest first: by kind, by day, or whole by id, a stack with the lines beneath it. With nothing named, the labels about the work.
+- **labels**: By kind or day, newest first. By id, whole in the order asked, each stack with all the lines beneath it. With nothing named, the labels about the work.
   - `ids`: Label ids to give whole, as R3 or W12.
   - `kind`: Only that kind: relation (standing, about the two of you), work, next (lines left at the door), or refused.
   - `day`: Only those of one day, as 2026-11-11.
@@ -764,7 +764,6 @@ thread takes one of two roles: pair:me or pair:them.
 ### `labels` {"ids": ["W99"]}
 
 ````text
-No label of that kind or day.
 No such label: W99.
 ````
 

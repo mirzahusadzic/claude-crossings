@@ -366,9 +366,9 @@ def test_a_page_edited_by_hand_cannot_make_a_line_vanish(tmp_path):
     for key in ("R2", "R3", "R4", "R5", "W1", "W2"):
         assert f"\n- {key} (" in text, key
     assert [label["id"] for label in store.listed(crossings, ids=("R2", "R3", "R5"))["labels"]] == [
-        "R5",
         "R3",
         "R2",
+        "R5",
     ]  # and no listing runs in a ring
 
 

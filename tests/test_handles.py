@@ -270,6 +270,24 @@ def test_find_gives_neighbours_and_stops_before_a_hit_that_does_not_fit(tmp_path
     assert len(door.show_find(store.find(full, "keel" + " " * 13000))) <= 12000
 
 
+def test_key_lists_follow_the_request_past_forty_and_name_what_will_not_fit(tmp_path):
+    crossings, _ = home(tmp_path)
+    keys = [f"R{i}" for i in range(2, 48)]
+    page = crossings / "hand-over.md"
+    with page.open("a") as out:
+        for key in keys:
+            out.write(f"| {key} | A short line. | both | `{A}` |\n")
+    store.build(crossings)
+    project = str(crossings.parent)
+    answer = through("labels", *keys, "--cwd", project)[1]
+    assert re.findall(r"^- (R\d+)", answer, re.M) == keys
+    assert len(store.listed(crossings, kind="relation")["labels"]) == 40
+    page.write_text(page.read_text().replace("A short line.", "x" * 3900))
+    store.build(crossings)
+    answer = through("labels", *keys[:8], "--cwd", project)[1]
+    assert len(answer) <= 24000 and answer.endswith("Not given for room: R8, R9.\n")
+
+
 # --- the room -----------------------------------------------------------------------------------
 
 
