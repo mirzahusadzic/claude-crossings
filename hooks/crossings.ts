@@ -548,7 +548,7 @@ const inputs = (given: Record<string, unknown>): string[] => {
   const strings: string[] = []
   while (values.length) {
     const value = values.pop()
-    if (typeof value === 'string') strings.push(value)
+    if (typeof value === 'string' && !/\s/.test(value)) strings.push(value)
     else if (value && typeof value === 'object') values.push(...Object.values(value))
   }
   return strings
@@ -566,7 +566,9 @@ const registerGuard = (on: Parameters<Register>[0]) => {
       CROSSING_OURS: trimmed((await $.env.get('CROSSING_OURS')) ?? ''),
       CROSSING_SWITCHED: trimmed((await $.env.get('CROSSING_SWITCHED')) ?? ''),
     }
-    const text = named(KNOWN.includes(e.tool) ? given : { ...given, paths: inputs(given) }, home, settings)
+    // Free text in an unfamiliar tool is not a command, even in a field named command.
+    const familiar = KNOWN.includes(e.tool)
+    const text = named(familiar ? given : { paths: inputs(given) }, home, settings)
     if (!text) return next(e)
     let cwd = ''
     try {
@@ -582,7 +584,7 @@ const registerGuard = (on: Parameters<Register>[0]) => {
       cwd: typeof cwd === 'string' ? cwd : '',
     }
     if (places(at, ARCHIVE, ARCHIVE).some(place => place.test(text))) return { deny: REFUSED }
-    const command = typeof given.command === 'string' ? given.command : ''
+    const command = familiar && typeof given.command === 'string' ? given.command : ''
     if (command && (runsTheirs(command) || runsHelper(command))) return { deny: PERSONS }
     if (command || !READERS.includes(e.tool)) {
       const kept = [...places(at, KEPT, ''), ...recordOf(settings.CROSSING_SWITCHED)]

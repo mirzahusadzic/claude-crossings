@@ -1163,10 +1163,14 @@ test('an unfamiliar tool is checked as a writer, including nested input', async 
   const call = (input: Record<string, unknown>) => $.tool.call({ tool: 'Other', ...input } as any)
   expect(refused(await call({ path: OWN + '/models.txt' }))).toBe(PERSONS)
   expect(refused(await call({ input: { targets: [OWN + '/struck.txt'] } }))).toBe(WRITTEN)
-  expect(refused(await call({ command: 'cat ' + OWN + '/mode' }))).toBe(WRITTEN)
+  const page = OWN + '/labels/day.md'
+  expect(refused(await call({ text: 'Read ' + page + ' later.' }))).toBe(undefined)
+  expect(refused(await call({ command: 'cat ' + OWN + '/mode' }))).toBe(undefined)
+  expect(refused(await call({ path: 'See\t' + page, input: [page + '\n'] }))).toBe(undefined)
+  expect(refused(await call({ text: page }))).toBe(WRITTEN)
   expect(refused(await call({ destination: SAID }))).toBe(REFUSED)
   expect(refused(await call({ path: '/project/src/main.py' }))).toBe(undefined)
-  expect(reached).toEqual(['Other'])
+  expect(reached).toEqual(['Other', 'Other', 'Other', 'Other'])
 })
 
 const CALLS: [string, Made, 'read' | 'write' | 'reads' | 'writes'][] = [
