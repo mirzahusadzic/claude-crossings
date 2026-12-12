@@ -196,17 +196,21 @@ def narrow(folder: Path) -> int:
     """A home made wider than its owner alone, as homes once were (0755, and 0644 for their
     files), narrowed file by file: what the group and the other accounts could read or enter is
     taken away, and nothing else changes. No link is followed: a home with one below it is
-    refused whole (see `sound`), and a home folder that is a link is left as it is. Gives how
-    many files and folders were narrowed; nothing on Windows."""
+    refused whole (see `sound`), and a home folder that is a link is left as it is. A file gone
+    since it was listed is passed over: another act's file of a moment, as the journal of an
+    index being made. Gives how many files and folders were narrowed; nothing on Windows."""
     if WINDOWS or folder.is_symlink() or not folder.is_dir():
         return 0
     sound(folder)
     narrowed = 0
     for path in [folder, *sorted(folder.rglob("*"))]:
-        mode = stat.S_IMODE(path.lstat().st_mode)
-        if mode & 0o077:
-            os.chmod(path, mode & 0o700)
-            narrowed += 1
+        try:
+            mode = stat.S_IMODE(path.lstat().st_mode)
+            if mode & 0o077:
+                os.chmod(path, mode & 0o700)
+                narrowed += 1
+        except FileNotFoundError:
+            continue
     return narrowed
 
 

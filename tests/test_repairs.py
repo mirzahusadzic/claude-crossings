@@ -17,7 +17,16 @@ from test_nest import SESSION, framed, nested  # noqa: E402
 from test_nest import made as tied_home  # noqa: E402
 from test_store import A, B, home, own_folder, row, started_by, sweep  # noqa: E402
 
-from crossing import door, frame, hook, layer, serve, store, transcript  # noqa: E402
+from crossing import door, frame, hook, layer, record, serve, store, transcript  # noqa: E402
+
+
+def test_narrowing_passes_over_a_file_gone_since_it_was_listed(tmp_path):
+    folder, _ = home(tmp_path)
+    page, gone = folder / "hand-over.md", folder / "store.db.new-journal"
+    page.chmod(0o644)
+    with patch.object(Path, "rglob", lambda self, pattern: iter([gone, page])):
+        narrowed = record.narrow(folder)  # another read was making the index again, and its journal is gone
+    assert record.WINDOWS or (narrowed >= 1 and page.stat().st_mode & 0o077 == 0)
 
 
 def test_quote_breaks(tmp_path):
