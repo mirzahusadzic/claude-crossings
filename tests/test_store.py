@@ -61,6 +61,15 @@ def sweep(folder: Path) -> None:
 atexit.register(sweep, DATA)
 
 
+def unstamped(answer: str) -> str:
+    """Check the variable UTC ending before comparing the fixed part of a mark or leave."""
+    if not answer.startswith("marked "):
+        return answer
+    found = re.search(r" at \d{4}-\d\d-\d\d \d\d:\d\d UTC$", answer)
+    assert found, answer
+    return answer[: found.start()]
+
+
 def in_person(test):
     """A test of what the hooks keep of a session a person sits in (see record.attended): nothing
     is archived from any other."""

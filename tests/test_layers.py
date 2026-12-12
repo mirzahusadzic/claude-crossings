@@ -26,7 +26,7 @@ from test_nest import ASKED, BRANCH, DECLINED, LET_BE, ORDER, SESSION, TAG, TWO_
 from test_nest import DOOR as LEFT  # noqa: E402  (the made-up line at the door of those homes)
 from test_nest import held as asked_home  # noqa: E402  (a home of a made-up session, its labels marked in turn)
 from test_nest import made as tied_home  # noqa: E402  (a home of a made-up session with a line at the door)
-from test_store import D, E, at_terminal, home, in_person, row, started_by, sweep, switched_on  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import D, E, at_terminal, home, in_person, row, started_by, sweep, switched_on, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, frame, hook, layer, serve, store  # noqa: E402
 
@@ -69,7 +69,7 @@ def said(name: str, **given) -> tuple[str, bool]:
         answer = serve.handle(
             {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": given}}
         )
-    return answer["result"]["content"][0]["text"], answer["result"]["isError"]
+    return unstamped(answer["result"]["content"][0]["text"]), answer["result"]["isError"]
 
 
 def section(text: str, heading: str) -> str:

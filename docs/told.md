@@ -75,7 +75,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before you
+## Left at the door by the session before you at 2026-11-11 09:04 UTC
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -165,7 +165,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -212,7 +212,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -260,7 +260,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:10 UTC
 
 - N2 (session): The paint is the next thing to settle. [dddddddd]
 
@@ -309,7 +309,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:10 UTC
 
 - N2 (session): The paint is the next thing to settle. [dddddddd]
 
@@ -454,7 +454,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -530,7 +530,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 This home also holds lines made with another model, another-model: they are read here, they are not this session's own, and the door gives them.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -806,7 +806,7 @@ No such label: W99.
 ### `leave` {"sentence": "The paint is the next thing to settle.", "anchors": ["dddddddd"]}
 
 ````text
-marked N2
+marked N2 at 2026-11-11 09:10 UTC
 ````
 
 ### `find` {"words": "grey"}
@@ -829,13 +829,13 @@ For any of these in its place: thread <id>.
 ### `mark` {"sentence": "The paint is to be bought before spring.", "anchors": ["dddddddd"]}
 
 ````text
-marked W11. The line at the door was left before this label: where it no longer holds, a new one can be left.
+marked W11. The line at the door was left before this label: where it no longer holds, a new one can be left. at 2026-11-11 09:10 UTC
 ````
 
 ### `mark` {"sentence": "The brushes are bought.", "anchors": ["dddddddd"]}
 
 ````text
-marked W12
+marked W12 at 2026-11-11 09:10 UTC
 ````
 
 ### `mark` {"sentence": "", "anchors": []}
@@ -868,25 +868,25 @@ Through the server the plugin started, whose hook after the call shows the perso
 ### `leave`, with a line of 1,079 characters
 
 ````text
-marked N1. This line is 1,079 characters long: it takes room from the standing lines, the work and the person's own words. A shorter one can be left in its place.
+marked N1. This line is 1,079 characters long: it takes room from the standing lines, the work and the person's own words. A shorter one can be left in its place. at 2026-11-11 09:10 UTC
 ````
 
 ### `mark`, with a label of 331 characters
 
 ````text
-marked W2. This label is 331 characters long: a list shows 240 of one, and a frame may have no room for it. The line at the door was left before this label: where it no longer holds, a new one can be left.
+marked W2. This label is 331 characters long: a list shows 240 of one, and a frame may have no room for it. The line at the door was left before this label: where it no longer holds, a new one can be left. at 2026-11-11 09:10 UTC
 ````
 
 ### `mark`, with a standing line of 179 characters
 
 ````text
-marked R2. This label is 179 characters long: the person is shown 160 of one.
+marked R2. This label is 179 characters long: the person is shown 160 of one. at 2026-11-11 09:10 UTC
 ````
 
 ### `mark`, with a label of the person's of 269 characters
 
 ````text
-marked W3. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and a frame may have no room for it.
+marked W3. This label is 269 characters long: the person is shown 160 of one, a list shows 240, and a frame may have no room for it. at 2026-11-11 09:10 UTC
 ````
 
 ## What `look`, `labels` and `status` say of a refusal put to rest for another model alone: it stands for the model that asks, the one of the session that spoke last

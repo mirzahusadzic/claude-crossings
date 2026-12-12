@@ -3780,8 +3780,7 @@ def ends(folder: Path, db, first: int, last: int) -> str:
     return f", `{clean(rows[0]['id'])}` to `{clean(rows[-1]['id'])}`"
 
 
-def said_after(folder: Path, db, key: str, by_count: bool = False) -> str:
-    left = marked_at(folder, key)
+def said_after(folder: Path, db, left, by_count: bool = False) -> str:
     if left is None:
         return ""
     first = last = None
@@ -3899,7 +3898,7 @@ def look(folder: Path, newest: int = 8, model: str = "", session: str = "") -> d
             (left["id"],),
         ).fetchall()
         out["left"] = {**dict(left), "anchors": _anchors(db, left["id"]), "since": [r[0] for r in since]}
-        out["after"] = said_after(folder, db, left["id"])
+        out["after"] = said_after(folder, db, marked_at(folder, left["id"]))
         _show(db, out["left"])
     for label in out["newest"]:
         label["anchors"], label["beneath"] = _anchors(db, label["id"]), _beneath(db, label["id"])
@@ -4412,12 +4411,21 @@ def _scoped(over: list[dict], above: list[dict], facing: str) -> str:
     return ""
 
 
-def reached(folder: Path, verb: str, ids: list[str]) -> None:
+def stamp(at) -> str:
+    return at.strftime(" at %Y-%m-%d %H:%M UTC") if at else ""
+
+
+def pull_time() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def reached(folder: Path, verb: str, ids: list[str]) -> str:
     """One plain line for a pull through the door: when, by which verb, which ids. Nothing of
     what was said is in it. It is what cooling will need: what keeps being pulled stays near."""
     folder.mkdir(parents=True, exist_ok=True)
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    now = pull_time()
     record.add(within(folder, "reached.jsonl"), json.dumps({"at": now, "verb": verb, "ids": ids}) + "\n")
+    return stamp(off.moment(now))
 
 
 def strike(folder: Path, token: str, why: str = "") -> dict:

@@ -21,7 +21,7 @@ from test_edges import set_to  # noqa: E402
 from test_refused import BRANCH, DROPPED, kept_home, served  # noqa: E402
 from test_sample_join import b  # noqa: E402
 from test_since import of  # noqa: E402
-from test_store import at_terminal, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import at_terminal, sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, hook, serve, store  # noqa: E402
 
@@ -55,7 +55,7 @@ def through(project: Path, tool: str, given: dict) -> tuple[str, str | None]:
     gives."""
     answer, failed = serve.call(tool, given)
     assert not failed and answer.startswith("marked "), answer
-    return answer, after(project, tool, given, answer)
+    return unstamped(answer), after(project, tool, given, answer)
 
 
 def signed_by(folder: Path, key: str) -> str:
@@ -186,7 +186,7 @@ def test_a_label_the_person_is_shown_is_said_long_from_160_as_the_person_sees_it
             # a session's shell, as the plugin's own session would run it: no hook after it shows the person anything
             words = of(612).split()
             code = door.main(["mark", "--kind", "relation", "--anchors", b(1), "--bare", "--cwd", str(project), *words])
-    assert alone == "marked R5. " + own.format("612")
+    assert unstamped(alone) == "marked R5. " + own.format("612")
     assert code == 0 and out.getvalue() == "marked R6. " + own.format("612") + "\n"
     assert store.SHOWN == 160 and not hasattr(hook, "SHOWN")  # one number, one home, read by the hook and the door
 

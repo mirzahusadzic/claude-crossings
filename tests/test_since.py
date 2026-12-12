@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import set_to  # noqa: E402
-from test_store import A, D, E, at_terminal, home, started_by, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import A, D, E, at_terminal, home, started_by, sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, frame, serve, store  # noqa: E402
 
@@ -45,6 +45,20 @@ def mark(project: str, kind: str, sentence: str, anchors: str = f"{D},{E}") -> s
     code, said = run(project, "mark", "--kind", kind, "--whose", "session", "--anchors", anchors, *sentence.split())
     assert code == 0, said
     return said
+
+
+def test_the_stamp_ends_each_answer_and_stands_on_the_lines_heading(tmp_path):
+    crossings, _ = home(tmp_path)
+    with started_by("cli"), set_to(CLAUDE_PROJECT_DIR=str(crossings.parent)):
+        for name in ("mark", "leave"):
+            answer, failed = serve.call(name, {"sentence": "A second coat.", "anchors": [D]})
+            key = answer.split()[1].rstrip(".")
+            at = store.marked_at(crossings, key)
+            stamp = at.strftime("at %Y-%m-%d %H:%M UTC")
+            assert not failed and answer.endswith(stamp)
+    assert f"before this cut {stamp}\n" in frame.compose(crossings)
+    (crossings / "reached.jsonl").unlink()
+    assert stamp not in frame.compose(crossings)
 
 
 def test_said_after_the_line_counts_both_voices_and_names_only_safe_ends(tmp_path):
@@ -171,7 +185,7 @@ def of(length: int) -> str:
 def served(project: str, name: str, **given) -> str:
     """What the door's server answers a call with, for a session a person sits in."""
     with started_by("cli"), set_to(CLAUDE_PROJECT_DIR=project):
-        return serve.call(name, given)[0]
+        return unstamped(serve.call(name, given)[0])
 
 
 def first(answer: str) -> str:

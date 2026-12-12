@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_sample_join import DOOR, SCHEMA, WABE, at_home, b, section, standing_in  # noqa: E402
-from test_store import sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, frame, layer, record, serve, store  # noqa: E402
 
@@ -664,9 +664,11 @@ def test_crossing_gives_the_frame_of_the_session_that_spoke_last_as_the_door_mak
         return with_trade(*args, **kwargs)
 
     with kept_home(folder, b(1), f"{b(2)}@s2"), served(folder, project):
-        assert serve.call("mark", {"kind": "refused", "sentence": BRANCH, "anchors": [b(1)]}) == ("marked X1", False)
+        answer, failed = serve.call("mark", {"kind": "refused", "sentence": BRANCH, "anchors": [b(1)]})
+        assert not failed and unstamped(answer) == "marked X1"
         judged = {"kind": "refused", "sentence": AGAIN, "anchors": ["X1", b(2)]}
-        assert serve.call("mark", judged) == ("marked X2", False)
+        answer, failed = serve.call("mark", judged)
+        assert not failed and unstamped(answer) == "marked X2"
         assert serve.asked("labels", {"kind": "refused"}) == ["labels", "--kind", "refused", "--"]
         listed = serve.call("labels", {"kind": "refused"})[0].split("\n")
         assert [line.split(" ")[1] for line in listed] == ["X2", "X1"]

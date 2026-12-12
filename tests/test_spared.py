@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import set_to  # noqa: E402
-from test_store import ROWS, A, D, home, row, started_by, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import ROWS, A, D, home, row, started_by, sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import frame, hook, serve, store  # noqa: E402
 
@@ -38,7 +38,7 @@ def said(name: str, **given) -> tuple[str, bool]:
         answer = serve.handle(
             {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": given}}
         )
-    return answer["result"]["content"][0]["text"], answer["result"]["isError"]
+    return unstamped(answer["result"]["content"][0]["text"]), answer["result"]["isError"]
 
 
 def after(path: Path, tool: str, answer: str, **given) -> dict:

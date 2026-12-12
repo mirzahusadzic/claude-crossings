@@ -27,6 +27,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -372,6 +373,7 @@ def standing() -> str:
     return text
 
 
+@patch.object(store, "pull_time", lambda: "2026-11-11T09:10:00+00:00")
 def page() -> str:
     """The page: every sentence Crossings can tell a session, in the order a session meets them."""
     # A project switched on, with a hand-over page and a made-up transcript archived; then a line left at the

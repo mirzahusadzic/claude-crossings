@@ -64,6 +64,7 @@ What the work is for, no sentence of the plugin can state. The paragraph asks fo
 
 Only the newest line left at the door crosses.
 
+- **When it was left.** Its heading gives the recorded moment to the minute in UTC, where known.
 - **How much of it.** Whole where the room allows, and otherwise as far as it does, 300 characters at the least. Words then say where it is whole.
 - **Its length.** A line left through the door is at most 4,000 characters. So it crosses whole in a frame of the usual size.
 - **A long line.** It crosses before the standing lines, the work and the person's own words, and takes its room from them.

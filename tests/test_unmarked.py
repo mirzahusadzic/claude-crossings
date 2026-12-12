@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from test_refused import DAY, kept_home, served  # noqa: E402
 from test_sample_join import DOOR, WABE, at_home, b, cut, index, pulls, quotes_in, said, standing_in  # noqa: E402
-from test_store import sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, frame, sample, serve, store  # noqa: E402
 from crossing.sampler import core  # noqa: E402
@@ -43,7 +43,8 @@ def homes(tmp_path: Path) -> tuple[Path, Path]:
 
 def leave(*anchors: str) -> tuple[str, bool]:
     """A line left at the door through the server, resting on these ids."""
-    return serve.call("leave", {"sentence": LINE, "anchors": list(anchors)})
+    text, failed = serve.call("leave", {"sentence": LINE, "anchors": list(anchors)})
+    return unstamped(text), failed
 
 
 # --- in the answer of `leave` through the server ---------------------------------------------------------------------
@@ -79,7 +80,7 @@ def test_a_long_line_is_said_to_be_long_after_its_key_and_what_the_record_weighs
         "words. A shorter one can be left in its place."
     )
     told = MANY.format(named(b(1), b(5), b(4), b(3)))  # as for the short line above
-    assert len(long) == 1079 and not failed and text == f"marked N1. {length}\n\n{told}"
+    assert len(long) == 1079 and not failed and unstamped(text) == f"marked N1. {length}\n\n{told}"
 
 
 def test_with_none_unlabelled_the_answer_of_leave_is_as_before_and_a_mark_or_the_persons_own_line_says_nothing(

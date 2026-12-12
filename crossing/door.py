@@ -1037,11 +1037,10 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             facing=facing,
             persons=personal(args) and not served,
         )
-        if args.touch and out["written"]:
-            store.reached(folder, "mark", [out["id"], *out["anchors"]])
         if not out["written"]:
             print(f"not marked: {out['why']}")
             return 1
+        stamp = store.reached(folder, "mark", [out["id"], *out["anchors"]]) if args.touch else ""
         written = store.settled(out_kind(args), args.whose)  # whose it was written as
         theirs = out_kind(args) == "relation" or store.theirs(written) or written == "both"  # as hook.shown asks
         if not served and theirs:
@@ -1052,7 +1051,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
         # after the key, how long it is where it is long, and then, once a line, that the line at the door is older
         overtaken = out_kind(args) == "work" and store.overtaken(folder, out["id"])
         added = [each for each in (long_said(out_kind(args), said, shown), OVERTAKEN if overtaken else "") if each]
-        print(
+        answer = (
             f"marked {out['id']}"
             + (f", in place of {' and '.join(out['replaced'])}" if out["replaced"] else "")
             + ("" if args.bare else f" in {out['page']}")
@@ -1068,7 +1067,8 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             finally:
                 db.close()
             if weighs:
-                print("\n" + weighs)
+                answer += "\n\n" + weighs
+        print(answer + stamp)
     elif args.verb == "frame":
         size = frame.bounded(args.size) if args.size is not None else None  # a size of 0 is asked, and held
         held = store.status(folder) if served else {}

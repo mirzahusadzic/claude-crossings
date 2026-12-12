@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import set_to  # noqa: E402
-from test_store import A, B, D, E, at_terminal, home, started_by, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import A, B, D, E, at_terminal, home, started_by, sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, frame, handover, serve, store  # noqa: E402
 
@@ -56,7 +56,7 @@ def said(name: str, **given) -> tuple[str, bool]:
         answer = serve.handle(
             {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": name, "arguments": given}}
         )
-    return answer["result"]["content"][0]["text"], answer["result"]["isError"]
+    return unstamped(answer["result"]["content"][0]["text"]), answer["result"]["isError"]
 
 
 def digest(sentence: str) -> str:
@@ -800,7 +800,7 @@ def test_the_door_and_its_server_say_which_stack_the_new_one_took_the_place_of(t
     code, answer = through(
         "mark", "--kind", "relation", "--whose", "his", "--anchors", "R1,R2", AGAIN, "--touch", "--cwd", project
     )
-    assert code == 0 and answer.startswith("marked R5, in place of R4 in ") and answer.endswith(".md\n")
+    assert code == 0 and answer.startswith("marked R5, in place of R4 in ") and unstamped(answer).endswith(".md")
     # Two stacks, each misaligned by a rewording of its own, and one stack marked over the lines of both.
     assert stack(crossings, "work", "The hull is done.", ["W1"])["id"] == "W4"
     assert stack(crossings, "work", SPARS, ["W2", "W3"])["id"] == "W5"
