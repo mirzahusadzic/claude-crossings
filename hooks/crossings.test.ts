@@ -648,6 +648,7 @@ test("a Read of a file of the archive is refused, in one sentence that names the
   expect(refused(made)).toBe(
     "What was said is reached through the door's tools (look, labels, find and thread), not by opening the archive's own files, so this call was not run.")
   expect(reached).toEqual([])
+  expect(refused(await $.tool.call({ tool: 'Read', file_path: SAID.replace('.jsonl', '.counts') }))).toBe(REFUSED)
   // The index, the folder itself, a project's own home, and the home on this computer alike.
   for (const file_path of ['/elsewhere/homes/made-up-tern-1a2b3c4d/store.db', '/elsewhere/homes/made-up-tern-1a2b3c4d/said',
     '/project/crossings/said/abcdef01.jsonl', '/project/sub/crossings/store.db-journal', '/elsewhere/ours/said/x.jsonl',

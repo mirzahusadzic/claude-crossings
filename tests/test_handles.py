@@ -308,6 +308,97 @@ def test_find_counts_older_lines_without_spending_the_places_for_labels(tmp_path
     assert "11 older lines" in answer and "N12" not in answer.split("Not given for room:")[1]
 
 
+def notices():
+    text = '<cross-session-message from="skiff">hidden cargo</cross-session-message>'
+    sent = dict(row("user", "11111111", 3, text), isMeta=True)
+    alert = row("assistant", "22222222", 6, "hidden cargo")
+    alert["message"]["model"] = "<synthetic>"
+    return sent, alert
+
+
+def test_only_the_two_kinds_are_counted_in_place_and_never_quoted(tmp_path):
+    from crossing import second
+
+    sent, alert = notices()
+    wrong = [
+        dict(sent, isSidechain=True),
+        dict(sent, message={"content": [{"type": "tool_result", "text": "hidden cargo"}]}),
+        dict(sent, message={"content": "<cross-session-messages>"}),
+        dict(alert, isSidechain=True),
+    ]
+    rows = ROWS + wrong + [dict(sent, uuid=f"1111111{i}") for i in range(4)] + [alert]
+    folder, path = home(tmp_path, rows)
+    file = folder / "said" / "session-.counts"
+    kept = file.read_text()
+    assert "hidden cargo" not in kept and "skiff" not in kept and "1111111" not in kept
+    assert file in store.count_pages(folder) and file in second.plain(folder)
+    store.archive(path, folder, whole=True)
+    assert file.read_text() == kept
+    thread = door.show_thread(store.thread(folder, D))
+    count = "4 messages from another session were not kept."
+    assert thread.index(f"`{B}`") < thread.index(count) < thread.rindex(f"`{D}`")
+    assert "1 notice from the harness was not kept." in thread and "hidden cargo" not in thread
+    assert count not in door.show_thread(store.thread(folder, E, 0))
+    assert count in door.show_look(store.look(folder))
+    with path.open("a") as out:
+        out.write(json.dumps(dict(sent, uuid="88888888", timestamp="2026-11-12T00:01:00Z")) + "\n")
+    store.archive(path, folder)
+    with file.open("ab") as out:
+        out.write(b"bad line\n\xff\n")
+    look = door.show_look(store.look(folder))
+    assert "2026-11-12" in look and "1 message from another session was not kept." in look
+    assert store.strike(folder, "session:session-")["struck"] and not file.exists()
+    store.archive(path, folder, whole=True)
+    assert not file.exists()
+
+
+def test_runs_of_notices_end_at_a_kept_message_or_a_new_day(tmp_path):
+    sent, _ = notices()
+    rows = [dict(sent, uuid=f"1111111{i}", timestamp=f"2026-11-11T09:0{i}:00Z") for i in range(1, 4)]
+    next_day = dict(sent, uuid="88888888", timestamp="2026-11-12T00:01:00Z")
+    folder, _ = home(tmp_path, [*rows[:2], ROWS[1], rows[2], next_day])
+    assert store.count_pages(folder)[0].read_text().splitlines() == [
+        "message 2 2026-11-11T09:01:00.000Z 2026-11-11T09:02:00.000Z",
+        "message 1 2026-11-11T09:03:00.000Z 2026-11-11T09:03:00.000Z",
+        "message 1 2026-11-12T00:01:00.000Z 2026-11-12T00:01:00.000Z",
+    ]
+    assert store.look(folder)["passed"] == {("2026-11-11", "message"): 3, ("2026-11-12", "message"): 1}
+
+
+def test_notices_while_off_are_skipped_by_place_and_by_moment(tmp_path):
+    sent, alert = notices()
+    folder, path = home(tmp_path)
+    store.switch(folder.parent, "off")
+    with path.open("a") as out:
+        out.write(json.dumps(sent) + "\n")
+    store.switch(folder.parent, "on")
+    store.archive(path, folder, whole=True)
+    assert not store.count_pages(folder)
+    other = tmp_path / "another.jsonl"
+    other.write_text(json.dumps(alert) + "\n")
+    store.unattended(other, folder)
+    store.archive(other, folder)
+    assert not store.count_pages(folder)
+    fresh, _ = home(tmp_path / "fresh")
+    (fresh / "off.txt").write_text("2026-11-11T09:05:00Z 2026-11-11T09:07:00Z\n")
+    store.archive(other, fresh)
+    assert not store.count_pages(fresh)
+
+
+def test_counts_with_no_place_and_a_strike_with_no_words(tmp_path):
+    sent, _ = notices()
+    sent.pop("timestamp")
+    sent["message"]["content"] = [{"type": "text", "text": "<cross-session-message>sent</cross-session-message>"}]
+    folder, _ = home(tmp_path, [sent, sent])
+    page = store.count_pages(folder)[0]
+    assert page.read_text() == "message 1 - -\n"
+    page.write_text(page.read_text() + "notice 7 nonsense -\n")
+    assert "no date: 1 message" in door.show_look(store.look(folder))
+    assert store.strike(folder, "session:session-")["struck"]
+    page.write_text("message 1 - -\n")
+    assert not store.look(folder)["passed"]
+
+
 # --- the room -----------------------------------------------------------------------------------
 
 

@@ -379,6 +379,12 @@ def page() -> str:
     # on what the archive never held (unresolved), and a label of another model's: each a sentence of the frame.
     crossings, _ = home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)))
     project = crossings.parent
+    sent = dict(row("user", "11111111", 3, "<cross-session-message>Over here.</cross-session-message>"), isMeta=True)
+    alert = row("assistant", "22222222", 6, "A notice.")
+    alert["message"]["model"] = "<synthetic>"
+    path = project / "notices.jsonl"
+    path.write_text(json.dumps(sent) + "\n" + json.dumps(alert) + "\n")
+    store.archive(path, crossings)
     store.mark(crossings, "next", "session", "Find out whether the grey paint has been bought.", [D], day=DAY)
     (crossings / "reached.jsonl").write_text('{"at":"2026-11-11T09:04:00Z","verb":"mark","ids":["N1"]}\n')
     paint = store.mark(crossings, "work", "session", "The grey paint is chosen; the hull waits.", [E], day=DAY)

@@ -875,7 +875,8 @@ def _said_ids(name: str, start: int, end: int) -> list[str]:
         uuid
         for _, row in gained
         for uuid in [str(row.get("uuid") or "") if row is not None else ""]
-        if record.nameable(uuid) and (transcript.person(row, whole=True) or transcript.session(row, whole=True))
+        if record.nameable(uuid)
+        and (transcript.person(row, whole=True) or transcript.session(row, whole=True) or transcript.passed(row))
     ]
 
 
@@ -1351,7 +1352,9 @@ def _unattended(path: Path, folder: Path) -> int:
     for offset, row in transcript.appended(path, start):
         end = offset  # how far the reading got: the marker is moved there, after the loop
         uuid = str(row.get("uuid") or "") if row is not None else ""
-        if not record.nameable(uuid) or not (transcript.person(row, whole=True) or transcript.session(row, whole=True)):
+        if not record.nameable(uuid) or not (
+            transcript.person(row, whole=True) or transcript.session(row, whole=True) or transcript.passed(row)
+        ):
             continue  # an id that is no name is no line of the file, and is archived by no reading either
         if listed is None:
             listed = unheld(folder)
@@ -1426,6 +1429,23 @@ def its_time(row: dict) -> str:
     return at if isinstance(at, str) and off.SHAPE.fullmatch(at) else ""
 
 
+def count_pages(folder: Path) -> list[Path]:
+    """The counts beside the archive, never read as messages."""
+    return [within(folder, "said", page.name) for page in sorted(within(folder, "said").glob("*.counts"))]
+
+
+def _counts(folder: Path):
+    gone = struck(folder)
+    for page in count_pages(folder):
+        if f"session:{page.stem}" not in gone:
+            for line in record.lines_in(page):
+                match = re.fullmatch(r"(message|notice) ([1-9][0-9]{0,15}) (\S+) (\S+)", line)
+                if match:
+                    kind, count, first, last = match.groups()
+                    if all(at == "-" or off.moment(at) for at in (first, last)):
+                        yield kind, int(count), first
+
+
 def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list, session: str) -> int:
     """`archive`, with the home's lock held."""
     key = str(path.resolve())
@@ -1437,6 +1457,9 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
     gone = struck(folder)
     unsaid = off.unsaid(folder)  # what a reading found said while the switch was off, spans file or no
     new, end, at, offs, twins = [], start, before, [], []
+    counts: list[list] = []
+    running = False
+    counting = active(folder) and f"session:{session}" not in gone
     try:
         for offset, row, its, inside in off.judged(transcript.appended(path, start), kept_off, before):
             end = offset  # how far the reading got: the marker is moved there, after the loop
@@ -1445,7 +1468,8 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
             if not record.nameable(uuid) or uuid in unsaid:
                 continue  # an id that is no name could be noted in no small file, and so is not kept at all
             his, own = transcript.person(row, whole=True), transcript.session(row, whole=True)
-            if not (his or own):
+            kind = transcript.passed(row) if counting else ""
+            if not (his or own or kind):
                 continue
             if inside:  # said while the person's switch was off: never kept; by its own time, its id is noted
                 offs += [uuid] if its is not None else []  # one with no time may be decided again later
@@ -1453,6 +1477,22 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
             if holds is None:
                 holds, shares, index = _holding(folder)
                 known = set() if taken else unheld(folder)
+            if kind:
+                # The counts keep no row ids. Read whole on a new notice so that a retry before
+                # the marker moved cannot count it twice, and a run across reads stays one run.
+                if start:
+                    return _archive(path, folder, True, taken, kept_off, session)
+                if uuid not in known:
+                    stamp = off.said_at(its) if its else "-"
+                    if running and counts[-1][0] == kind and counts[-1][2][:10] == stamp[:10]:
+                        counts[-1][1] += 1
+                        counts[-1][3] = stamp
+                    else:
+                        counts.append([kind, 1, stamp, stamp])
+                    running = True
+                    known.add(uuid)
+            else:
+                running = False
             if uuid in known or holds(uuid):
                 continue
             said = {
@@ -1489,6 +1529,10 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
                 "door.py strike <id> removes one.\n",
             )
         _twinned(folder, twins)
+    if counts:
+        page = within(folder, "said", f"{session}.counts")
+        page.parent.mkdir(parents=True, exist_ok=True)
+        _replaced(folder, page, "".join(f"{kind} {n} {first} {last}\n" for kind, n, first, last in counts))
     off.keep_unsaid(folder, offs)  # by id alone: nothing of what was said then is written
     # The marker moves only once what it steps over is in the archive: cut short before this,
     # the next archive reads those lines again, and what it holds already is not written twice.
@@ -2808,7 +2852,7 @@ def damaged(folder: Path) -> list[str]:
     for as many such lines as it holds, as `once` says a line, with DAMAGED_TOLD read once and
     written once however many files are named: the person's `status` asks this."""
     found = []
-    for path in said_pages(folder) + pages(folder) + [within(folder, name) for name in LINED]:
+    for path in said_pages(folder) + count_pages(folder) + pages(folder) + [within(folder, name) for name in LINED]:
         bad = record.undecodable(path)
         if bad:
             name = path.relative_to(folder).as_posix()
@@ -3699,12 +3743,13 @@ def _gaps(folder: Path, db: sqlite3.Connection, first: int, last: int) -> list[d
     the newest): what was said then is not kept, and the place says only that something may
     have been. The messages are in the order of their times, and a span is put by its beginning."""
     found = []
-    for span in off.told(folder)[0]:
-        after = db.execute("select min(seq) from said where at > ?", (off.said_at(span[0]),)).fetchone()[0]
+    events = [(off.said_at(span[0]), dict(zip(("off", "on"), off.shown(span)))) for span in off.told(folder)[0]]
+    events += [(at, {"kind": kind, "count": n}) for kind, n, at in _counts(folder) if at != "-"]
+    for at, event in sorted(events, key=lambda pair: pair[0]):
+        after = db.execute("select min(seq) from said where at > ?", (at,)).fetchone()[0]
         place = after if after is not None else db.execute("select coalesce(max(seq), 0) + 1 from said").fetchone()[0]
         if first <= place <= last + 1:
-            start, end = off.shown(span)
-            found.append({"before": after, "off": start, "on": end})
+            found.append({"before": after, **event})
     return found
 
 
@@ -3806,6 +3851,11 @@ def look(folder: Path, newest: int = 8, model: str = "") -> dict:
         "flagged": _flagged(folder, db),  # for the person's own look alone: the door's server is not told it
         "lost": lost(folder),  # the record of when Crossings was off cannot be told: nothing is archived
     }
+    passed: dict[tuple, int] = {}
+    for kind, n, at in _counts(folder):
+        key = (at[:10] if at != "-" else "", kind)
+        passed[key] = passed.get(key, 0) + n
+    out["passed"] = passed
     for day in out["days"]:
         day["ends"] = ends(folder, db, day.pop("first"), day.pop("last"))
     left = db.execute("select id, text from label where kind = 'next' order by n desc limit 1").fetchone()
@@ -4458,6 +4508,8 @@ def matches(folder: Path, token: str) -> bool:
     if any(within(folder).glob("*.words.md")):
         return True
     session = token[len("session:") :]
+    if within(folder, "said", f"{record.ident(session)}.counts").is_file():
+        return True
     for name in BY_SESSION + (MARKERS,):
         try:
             lines = lines_of(within(folder, name).read_text(encoding="utf-8", errors="replace"))
@@ -4672,6 +4724,7 @@ def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dic
     _rewritten(folder, UNHELD, lambda line: line.strip() in exact)
     if token.startswith("session:"):  # a whole session: the lines that name it, and how far its transcripts were read
         session = token[len("session:") :]
+        within(folder, "said", f"{record.ident(session)}.counts").unlink(missing_ok=True)
         for name in BY_SESSION:
             _rewritten(folder, name, lambda line: _of_session(line, session))
         _rewritten(folder, MARKERS, lambda line: _marker_of(line, session))

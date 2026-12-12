@@ -126,7 +126,7 @@ def keychain() -> str:
 
 def plain(folder: Path) -> list[Path]:
     """The plain files of a home, which are all that a copy holds."""
-    files = store.said_pages(folder) + store.pages(folder)
+    files = store.said_pages(folder) + store.count_pages(folder) + store.pages(folder)
     return files + [
         store.within(folder, name)
         for name in ("struck.txt", store.MODELS, store.off.FILE)

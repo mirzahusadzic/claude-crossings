@@ -81,6 +81,7 @@ The person reads these, and may write some of them by hand.
 | File | Holds | By hand |
 | --- | --- | --- |
 | `said/<session>.jsonl` | The archive: every message of either voice, one JSON line each. | No. A strike removes lines. |
+| `said/<session>.counts` | Counts of messages from another session and notices from the harness, by kind and first and last moment. | No. A session's strike takes them away. |
 | `labels/<day>.md` | The label pages, one row a label, written by `mark`, `leave` and a strike. | Yes. The store follows at its next build. |
 | `hand-over.md` | A label page of the same form, read before `labels/`. It is carried where no frame can be made. | Yes. |
 | `*.words.md` | The words a hand-over's labels rest on, written by `crossing/handover.py`. | A strike mends it or takes it away. |
@@ -155,6 +156,12 @@ Each line of `said/<session>.jsonl` is one message. The archive takes from a tra
 - **A model left out.** `model` is left out where the row names none. It is left out too for a name with a space, a line break or a `#` in it, or one that begins with `<`. The harness's `<synthetic>` is such a name.
 - **A row of another shape.** A row of a shape the archive's rules do not know is passed over, never guessed at. The rows around it are read as ever.
 - **A cut's boundary.** One whose figures are of the wrong kind is still the cut, and its page is written without them.
+
+#### What was passed over
+
+A message marked as meta on the person's side counts where its text holds a `<cross-session-message` block. A row on the session's side with model `<synthetic>` counts as a notice. Neither leaves a word or a name.
+
+Each run of one kind on one UTC day leaves a count and its first and last moments. A missing moment is written `-` and the count has no place in a thread. Nothing counts while the switch is off.
 
 #### A message kept twice, and an id two share
 
@@ -396,6 +403,7 @@ A transcript only grows, so each archive reads only what was added since the las
 - **Reading on.** The next archive reads on from the offset, where the file is that long and those bytes are the ones read. Otherwise it reads from the start.
 - **A last line not yet whole.** A last line with no line feed yet is read once it is whole.
 - **The marker's move.** The marker moves only after what it steps over is in the archive.
+- **A new row to count.** The archive reads the transcript whole to count each run once without keeping row ids in the counts.
 - **A session's end.** It reads its transcript whole, so nothing a marker stepped over is lost.
 - **A session no person sits in.** Its hooks keep a marker of their own, under the transcript's path with `#unattended` after it.
 

@@ -262,6 +262,19 @@ def synthetic(row: dict) -> bool:
     return _message(row).get("model") == SYNTHETIC
 
 
+def passed(row: dict) -> str:
+    """Only these two harness shapes leave a count. Never take a name or the block's words."""
+    if sidechain(row):
+        return ""
+    if row.get("type") == "assistant" and synthetic(row):
+        return "notice"
+    if row.get("type") == "user" and row.get("isMeta") is True and row.get("toolUseResult") is None:
+        for block in _blocks(row):
+            if block.get("type") == "text" and re.search(r"<cross-session-message(?=[\s>])", block["text"]):
+                return "message"
+    return ""
+
+
 def session(row: dict, whole: bool = False) -> list[str]:
     """What the session said to the person in this row (its prose, not its tool calls). A subagent's
     row (`isSidechain`) is said to the session that started it, and not to the person; a row the

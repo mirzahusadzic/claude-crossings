@@ -18,7 +18,7 @@ From a transcript, Crossings keeps what the person and the session said to each 
 | a reasoning block, a tool call, a tool result | Never. A cut's count measures tool traffic by its length alone. |
 | the harness's notes and reminders, and a note the plugin itself carried | Never. |
 | a prompt another plugin submitted between turns | Never. |
-| a subagent's rows (`isSidechain`), and rows the harness wrote in the session's place (model `<synthetic>`) | Never. They are nobody's words to the person. |
+| a subagent's rows (`isSidechain`), and rows the harness wrote in the session's place (model `<synthetic>`) | Never. They are nobody's words to the person. The harness's notices are counted. |
 | the harness's summary at a cut | Never. Only its length is kept, and digests of its runs keyed with the home's own key. |
 
 #### What is the person's
@@ -163,6 +163,7 @@ The store shows that something may have been said, and never what. `status` coun
 A strike takes what it names from the archive, the label pages, the index, the hand-over's words pages and the home's small files.
 
 - **A words page.** It is mended line by line, or taken away whole where it cannot be. A whole session's strike takes every words page away.
+- **A session's counts.** A strike of the session removes its counts of notices and messages from another session.
 - **The pages of the cuts.** They keep ids and sizes, never words.
 
 #### What stays in `struck.txt`

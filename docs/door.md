@@ -105,6 +105,7 @@ What `find`, `thread`, `labels` and `look` show, and where each stops. Whatever 
 - **Around it.** `around` messages to each side, two by default and fifty at most.
 - **In order.** The messages are numbered in the order said. The labels resting there follow, in the order they were written.
 - **How much.** The message named up to 6,000 characters, and each neighbour up to 500.
+- **What was passed over.** Messages from another session and notices from the harness stand in their place by count alone. The same holds for a pair.
 - **A span off the record.** A span when Crossings was off stands in its place as its two moments, and nothing of what was said then.
 
 #### What an id names
@@ -152,6 +153,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 `look` gives the room, with no word needed. It holds:
 
 - the days, how many messages each voice has on each, and the first and last ids where both may be named.
+- the counts of messages from another session and notices from the harness, by day.
 - a span off the record, among the days, by its two moments.
 - the labels by kind, and how many of each.
 - the standing lines, by key and number alone.

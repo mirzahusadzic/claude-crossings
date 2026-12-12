@@ -426,8 +426,9 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
     """The room. The standing lines are named by id and number only, and so is a stack over
     them; see store.look."""
     said = sum(d["his"] + d["session"] for d in out["days"])
+    dates = {d["day"] for d in out["days"]} | {day for day, _ in out["passed"]}
     lines = [
-        f"The store in outline: {many(len(out['days']), 'day')}, {many(said, 'message')}, "
+        f"The store in outline: {many(len(dates), 'day')}, {many(said, 'message')}, "
         f"{many(out['labels'], 'label')}, {out['struck']} struck"
         + (f"; kept up to {when(out['last'])}." if out["last"] else "."),
         "",
@@ -450,6 +451,10 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
             + ": nothing said then was kept",
         )
         for g in out.get("off", [])
+    ]
+    days += [
+        ((day, 2, kind), f"- {day or 'no date'}: " + gap({"kind": kind, "count": n}))
+        for (day, kind), n in out["passed"].items()
     ]
     lines += [line for _, line in sorted(days)]
 
@@ -517,6 +522,10 @@ def show_labels(out: dict, whole: bool, bare: bool = False, named: bool = False)
 
 def gap(span: dict) -> str:
     """A span when the switch was off, in the place of what was said then: its two moments, and nothing else."""
+    if "kind" in span:
+        n, kind = span["count"], span["kind"]
+        source = "another session" if kind == "message" else "the harness"
+        return f"{many(n, kind)} from {source} {'was' if n == 1 else 'were'} not kept."
     return (
         f"(Crossings was off from {span['off']} "
         + (f"to {span['on']}" if span["on"] else "on, and is still off")

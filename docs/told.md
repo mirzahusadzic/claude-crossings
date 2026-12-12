@@ -598,6 +598,8 @@ The store in outline: 1 day, 4 messages, 8 labels, 0 struck; kept up to 2026-11-
 
 Days:
 - 2026-11-11: 2 of the person's, 2 of the session's, `aaaaaaaa` to `eeeeeeee`
+- 2026-11-11: 1 message from another session was not kept.
+- 2026-11-11: 1 notice from the harness was not kept.
 
 Labels: 1 (R1 to R1) standing, about the two of you; 6 (W1 to W10) about the work.
 Misaligned stacks, to be written again: W4.
@@ -697,12 +699,14 @@ thread of `dddddddd`: 4 messages, in the order they were said
     > | a | table |
     > | --- | --- |
 
+1 message from another session was not kept.
 3. `dddddddd` the person, 2026-11-11 09:04 UTC, the one you named (labels: W1, N1, W3, W10):
     > We paint the hull grey in spring
 
 4. `eeeeeeee` the session, 2026-11-11 09:05 UTC (labels: W1, W2):
     > Grey it is. I will remind you in March.
 
+1 notice from the harness was not kept.
 Labels resting here:
 - R1 (relation, theirs): Their boat is called Tern and lies at mooring 41.
 - W1 (work, both): The hull is to be painted grey in spring.
@@ -723,12 +727,14 @@ thread of `ffffffff`: no such message in the store.
 ````text
 thread of `dddddddd` with the role `pair:them`: the person's turn, 1 message, and the session's answer, 1 message, in the order they were said
 
+1 message from another session was not kept.
 1. `dddddddd` the person, 2026-11-11 09:04 UTC, the one you named:
     > We paint the hull grey in spring
 
 2. `eeeeeeee` the session, 2026-11-11 09:05 UTC:
     > Grey it is. I will remind you in March.
 
+1 notice from the harness was not kept.
 The pair before this one begins at `bbbbbbbb`, and the pair after it at `eeeeeeee`; thread with the role `pair:me` gives each.
 
 Labels resting here: W1, N1, W2, W3, W10.
@@ -742,6 +748,7 @@ thread of `eeeeeeee` with the role `pair:me`: the session's turn, 1 message, and
 1. `eeeeeeee` the session, 2026-11-11 09:05 UTC, the one you named:
     > Grey it is. I will remind you in March.
 
+1 notice from the harness was not kept.
 The person said nothing after it in that session.
 
 The pair before this one begins at `dddddddd`; thread with the role `pair:them` gives it.
