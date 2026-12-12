@@ -460,7 +460,7 @@ def run(event: dict) -> str | None:
     if name == "PreToolUse":
         # Wired to the door's own tools alone. The door's server is not told which session is
         # calling, so what was just said is put into the archive here, a moment before it answers.
-        if person and path.is_file() and store.archive(path, folder):
+        if person and path.is_file() and store.archive(path, folder, cwd=cwd):
             store.refresh(folder)
         if person:
             return handing(event, folder, path)
@@ -472,7 +472,7 @@ def run(event: dict) -> str | None:
     if name == "PostModelSwitch":
         # The model changed inside the session: kept as the one there now, and the one that arrives
         # is told, as context with this hook's answer, where another model was holding the session.
-        if person and path.is_file() and store.archive(path, folder):
+        if person and path.is_file() and store.archive(path, folder, cwd=cwd):
             store.refresh(folder)
         told = arriving(folder, named(event, path), event.get("to_model"), event.get("agent_id"))
         if told:
@@ -515,7 +515,7 @@ def run(event: dict) -> str | None:
         notes += [told] if told else []
         # A session that comes back, where another has been working here since it last spoke.
         if event.get("source") == "resume" and person and not event.get("agent_id"):
-            if path.is_file() and store.archive(path, folder):  # up to this moment, so its own newest is known
+            if path.is_file() and store.archive(path, folder, cwd=cwd):  # up to this moment, so its own newest is known
                 store.refresh(folder)
             if store.moved_on(folder, named(event, path), path):
                 notes.append(moved_on())
@@ -555,7 +555,8 @@ def carried(event: dict) -> str | None:
     new = source == "startup"
     if not attended():  # a session no person sits in is given no frame, after a cut or at its start
         return None
-    folder = store.kept(project(event))
+    cwd = project(event)
+    folder = store.kept(cwd)
     if (
         folder is None
         or not store.active(folder)
@@ -566,7 +567,7 @@ def carried(event: dict) -> str | None:
     record.sound(folder)
     path = Path(event.get("transcript_path") or "")
     if path.is_file():
-        store.archive(path, folder)  # up to the cut, so the frame is made from all that was said
+        store.archive(path, folder, cwd=cwd)  # up to the cut, so the frame is made from all that was said
     store.refresh(folder)  # added to, or made whole where a page or a label changed by any other way
     # The model the session runs now, as the harness says it as the session starts, or as its hooks
     # were told it before: the frame is then that model's (see frame.compose). Not known, it is as it was.
@@ -624,7 +625,7 @@ def keep(path: Path, cwd: Path, wait: bool, whole: bool = False, apart: bool = F
             start_new_session=True,
             env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(record.ROOT)},
         )
-    store.archive(path, folder, whole=whole)
+    store.archive(path, folder, whole=whole, cwd=cwd)
     store.refresh(folder)
     dest = second.destination(folder)
     if dest is not None:

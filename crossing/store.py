@@ -1393,7 +1393,24 @@ def _unattended(path: Path, folder: Path) -> int:
     return len(new)
 
 
-def archive(path: Path, folder: Path, whole: bool = False, taken: bool = False) -> int:
+def _outside(cwd: str, project: Path) -> bool:
+    """A missing folder on an older transcript says nothing. A path must identify the project."""
+    if not cwd:
+        return False
+    try:
+        return not Path(cwd).is_absolute() or not record.lies_in(Path(cwd), project)
+    except (OSError, ValueError, RuntimeError):
+        return True
+
+
+def archive(
+    path: Path,
+    folder: Path,
+    whole: bool = False,
+    taken: bool = False,
+    cwd: Path | None = None,
+    report: dict | None = None,
+) -> int:
     """Append to the archive what the transcript at `path` holds and the archive does not.
 
     A fork or a resume writes a new transcript that repeats earlier messages under the same
@@ -1438,7 +1455,8 @@ def archive(path: Path, folder: Path, whole: bool = False, taken: bool = False) 
             kept_off, _ = off.spans(folder)
         except OSError:
             return 0
-        return _archive(path, folder, whole, taken, kept_off, session)
+        top = (place(cwd)[1] or record.located(cwd)[1]) if cwd is not None else None
+        return _archive(path, folder, whole, taken, kept_off, session, top, report)
     finally:
         _unlocked(folder, held)
 
@@ -1467,7 +1485,16 @@ def _counts(folder: Path):
                         yield kind, int(count), first
 
 
-def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list, session: str) -> int:
+def _archive(
+    path: Path,
+    folder: Path,
+    whole: bool,
+    taken: bool,
+    kept_off: list,
+    session: str,
+    top: Path | None,
+    report: dict | None,
+) -> int:
     """`archive`, with the home's lock held."""
     key = str(path.resolve())
     stored = markers(folder).get(key)
@@ -1479,6 +1506,8 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
     unsaid = off.unsaid(folder)  # what a reading found said while the switch was off, spans file or no
     new, end, at, offs, twins = [], start, before, [], []
     seen_ids = set()
+    outside = 0
+    places: dict[str, bool] = {}
     counts: list[list] = []
     running = False
     counting = active(folder) and f"session:{session}" not in gone
@@ -1486,6 +1515,13 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
         for offset, row, its, inside in off.judged(transcript.appended(path, start), kept_off, before):
             end = offset  # how far the reading got: the marker is moved there, after the loop
             at = its or at
+            if top is not None and row is not None:
+                where = row.get("cwd") or ""
+                if isinstance(where, str) and where not in places:
+                    places[where] = _outside(where, top)
+                if not isinstance(where, str) or places[where]:
+                    outside += 1
+                    continue
             uuid = str(row.get("uuid") or "") if row is not None else ""
             if not record.nameable(uuid) or uuid in unsaid:
                 continue  # an id that is no name could be noted in no small file, and so is not kept at all
@@ -1503,7 +1539,7 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
                 # The counts keep no row ids. Read whole on a new notice so that a retry before
                 # the marker moved cannot count it twice, and a run across reads stays one run.
                 if start:
-                    return _archive(path, folder, True, taken, kept_off, session)
+                    return _archive(path, folder, True, taken, kept_off, session, top, report)
                 if uuid not in known:
                     stamp = off.said_at(its) if its else "-"
                     if running and counts[-1][0] == kind and counts[-1][2][:10] == stamp[:10]:
@@ -1535,6 +1571,8 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
     finally:
         if index is not None:
             index.close()
+    if report is not None:
+        report["outside"] = outside
     if new:
         page = within(folder, "said", f"{session}.jsonl")
         page.parent.mkdir(parents=True, exist_ok=True)

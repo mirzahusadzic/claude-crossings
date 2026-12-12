@@ -155,6 +155,7 @@ Each line of `said/<session>.jsonl` is one message. In a one-line quote, a space
 
 - **The person's voice.** It is written `his`, as every make has written it, so that each make reads every archive. `his` is never shown, and the door shows such a message as the person's. `find` takes the person's voice as `their`, or as `his` still.
 - **A model left out.** `model` is left out where the row names none. It is left out too for a name with a space, a line break or a `#` in it, or one that begins with `<`. The harness's `<synthetic>` is such a name.
+- **Where it was said.** Where a row names a folder, the archive takes it only from the project or a folder below it, with links followed. A row that names no folder reads as before.
 - **A row of another shape.** A row of a shape the archive's rules do not know is passed over, never guessed at. The rows around it are read as ever.
 - **A cut's boundary.** One whose figures are of the wrong kind is still the cut, and its page is written without them.
 

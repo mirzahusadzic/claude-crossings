@@ -913,7 +913,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             source = Path(args.transcript) if args.transcript else transcript_of(args.session) if args.session else None
             if state != "on" and source is not None and source.is_file() and record.attended():
                 # A span just closed: what this session said inside it is noted by id (see store.archive).
-                if store.archive(source, folder):
+                if store.archive(source, folder, cwd=cwd):
                     with contextlib.suppress(OSError):  # held by another act: the next read makes the index
                         store.refresh(folder)
             if not store.searchable():  # said as it is switched on, before any search is asked for
@@ -988,6 +988,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
         source = transcript_of(args.session)
     else:
         source = None
+    report: dict = {}
     fresh = 0
     if source is not None and source.exists() and on and not ours:
         # A build is asked for at a session's end, and reads the transcript whole: what a marker
@@ -997,6 +998,8 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             source,
             folder,
             whole=args.verb == "build",
+            cwd=cwd,
+            report=report,
             taken=bool(args.transcript) and not (args.by_hook or args.by_module),
         )
     try:
@@ -1187,6 +1190,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 else ""
             ),
             f" Newly archived: {fresh}." if fresh else "",
+            f" Passed over {many(report['outside'], 'row')} outside this project." if report.get("outside") else "",
             *((" " + FLAGGED.format(each) for each in held["flagged"]) if not args.bare else ()),
             " " + COPY_KEY if os.environ.get("CROSSING_COPY_KEY") and not args.bare else "",
             " " + LOST if held["lost"] else "",

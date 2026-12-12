@@ -228,6 +228,30 @@ def test_older_strikes(tmp_path):
         assert not store.fewer_strikes(folder)
 
 
+def test_transcript_places(tmp_path):
+    folder, _ = home(tmp_path, [])
+    project = folder.parent
+    (project / "outside").symlink_to(tmp_path)
+    path = tmp_path / "second.jsonl"
+    places = [
+        str(project),
+        str(project / "deeper"),
+        None,
+        str(tmp_path),
+        str(project / "outside"),
+        "relative",
+        "/\x00bad",
+        ["bad"],
+    ]
+    rows = [dict(row("user", f"{i:08d}", i, "paint"), cwd=p) for i, p in enumerate(places)]
+    del rows[2]["cwd"]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    code, answer = through("build", "--cwd", str(project), "--transcript", str(path))
+    assert code == 0 and "5 rows" in answer and "outside" in answer, answer
+    assert store.status(folder)["his"] == 3
+    assert not (tmp_path / "deeper").exists()
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):

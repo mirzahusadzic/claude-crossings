@@ -296,7 +296,7 @@ From the person's own terminal or command, `status` says more than the server do
 
 Two options bring the archive up to date before a verb runs.
 
-- **`--transcript PATH`.** It brings the archive up to date from that transcript. `build` reads it whole.
+- **`--transcript PATH`.** It brings the archive up to date from that transcript. `build` reads it whole and says how many rows it passed over from outside this project. A row with no folder is taken as before.
 - **`--session ID`.** It does the same from that session's transcript, in the harness's projects folder. The transcript is looked for by its id as it is, never as a pattern, and only where a person sits in the session.
 - **Where neither is read.** By `home`, `layer`, `words`, `page`, `trace` or `welcome`. Nor where the home is switched off, or is the home on this computer.
 - **`switch`.** It reads one only as Crossings is switched on again after a span. What was said in the span is then noted by id.
