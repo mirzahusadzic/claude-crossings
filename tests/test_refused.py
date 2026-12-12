@@ -512,12 +512,7 @@ def families_in(made: str) -> int:
     )
 
 
-def test_a_frame_carries_every_family_at_every_size_and_passes_its_size_only_for_them(tmp_path):
-    """Five families, at every size, packed, laid out as before and for a new session: all five cross, by their
-    sentences whole, and no sentence counts them (three crossed at the most, none at the least size, and the rest
-    were counted). A frame stays within its size where everything else it carries can give way to them; where it
-    is longer, it is the frame of the least size, which carries nothing that can give way: no work, no sentence
-    of the person's, and the line at the door at its least."""
+def test_the_newest_families_that_fit_cross_at_every_size(tmp_path):
     sizes = range(frame.LEAST, frame.MOST + 1, 25)
     variants = (("s1", False), ("", False), ("", True))
     with long_refusals(tmp_path):
@@ -528,30 +523,23 @@ def test_a_frame_carries_every_family_at_every_size_and_passes_its_size_only_for
         for size in sizes:
             for session, new in variants:
                 made = frame.compose(tmp_path, size, new=new, session=session)
-                assert families_in(made) == 5 and "more refusal" not in made, (size, session, new)
-                assert all(f"Refused {k}, for a reason" in made for k in range(1, 6)), (size, session, new)
-                assert len(made) <= frame.MOST, (size, session, new)
-                if len(made) > size:
-                    assert made == least[session, new], (size, session, new)
+                carried = families_in(made)
+                assert len(made) <= size, (size, session, new)
+                assert all(f"Refused {k}, for a reason" in made for k in range(6 - carried, 6))
+                assert ("more refusal" in made) == (carried < 5)
     for made in least.values():
-        assert len(made) > frame.LEAST and "W1" not in made and "- `b00000" not in made and "tove tove" not in made
+        assert "- W1" not in made and "tove tove" not in made
 
 
-def test_only_past_the_most_a_frame_may_be_do_the_oldest_families_go_to_the_sentence_that_counts_them(tmp_path):
-    """Five families of 3,000-character reasons are more than the most a hook can carry (MOST): the newest cross whole
-    as long as they fit within it, and the oldest go to the sentence that names them by key, oldest first; with keys
-    written by hand so long that naming them would pass MOST, it says how many they are. At the least size five
-    families of short reasons all cross, and the frame is longer than the size asked (they went to that sentence)."""
-    with long_refusals(tmp_path):
-        least = frame.compose(tmp_path, frame.LEAST, session="s1")
-    assert families_in(least) == 5 and "more refusal" not in least and frame.LEAST < len(least) <= frame.MOST
+def test_the_oldest_families_go_to_the_sentence_that_counts_them(tmp_path):
     with long_refusals(tmp_path, long=3000):
         most = frame.compose(tmp_path, frame.MOST, session="s1")
         least = frame.compose(tmp_path, frame.LEAST, session="s1")
     carried = families_in(most)
     left = [f"X{k}" for k in range(1, 6 - carried)]
     assert 0 < carried < 5 and len(most) <= frame.MOST and len(least) <= frame.MOST
-    for made in (most, least):  # at the least size as at the most: the frame is as long as the families make it
+    assert len(least) <= frame.LEAST and families_in(least) == 0 and "5 more refusals" in least
+    for made in (most,):
         assert families_in(made) == carried, made
         assert f"{len(left)} more refusals stand and are not carried: {', '.join(left)}; `labels` gives them." in made
     one_more = len(f"- X{5 - carried} (session): ") + 3000

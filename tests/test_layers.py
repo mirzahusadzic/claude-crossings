@@ -230,10 +230,6 @@ ONE = "made-up-model-0-xxxxxxxxx"  # a made-up name of 25 characters
 LONG = [f"other-model-{n}-" + "x" * 70 for n in range(1, 9)]  # eight made-up names of 84 characters, shown by 80
 SPOKEN = ["b1000002", "b1000004", "b1000005", "b1000007", "b1000009", "b1000011", "b1000013", "b1000015"]
 LEFT_WHOLE = f"- N1 (session): {LEFT} [{', '.join(TWO_ENDED)}]"  # the line at the door of these homes, whole
-# The frames 56d3925 made at the least size of the homes below, one message of the session's in each by a model of
-# 25 characters: how long the frame may be now, at the most; and how such a frame says the standing lines that did
-# not fit, by count.
-AT_56D3925 = {"full": 2498, "small": 2434}
 COUNTED = {
     "full": "46 standing lines did not fit and are not carried; `labels` gives them.",
     "small": "1 standing line did not fit and is not carried; `labels` gives them.",
@@ -253,21 +249,17 @@ def lines_of_eight(tmp_path: Path) -> Path:
     return crossings
 
 
-def test_one_message_of_another_model_gives_a_frame_past_the_least_size_by_count_and_no_longer_than_it_was(tmp_path):
-    """Guard: at the least size, the sentence about another model's lines and the closing's words for it took a frame
-    that holds its size without them past it, by one message of a model of 25 characters, and nothing gave way for it:
-    2,498 characters of 2,400 in a full home and 2,434 in a small one. Past the size asked, the frame is made again by
-    count, and the sentence then names no model, saying only that there is another. The line at the door keeps its
-    least, and the frame is no longer than it was: where its fixed sentences and that least are longer than the size,
-    it is as long as they are."""
+def test_other_models_fit_at_the_least_size(tmp_path):
+    """The fixed sentences alone used to take both kinds of frame beyond their size."""
     for name, full in (("full", True), ("small", False)):
         crossings = tied_home(tmp_path / name, rows=rows_of(ORDER, models={"b1000002": ONE}), full=full)
         for session in (SESSION, ""):
             made = frame.compose(crossings, frame.LEAST, model=M2, session=session)
             assert COUNTED[name] in made.split("\n\n"), (name, session)  # by count
-            assert made.startswith(frame.opening() + "\n\n" + TOLD.replace(", {}", "") + "\n\n"), (name, session)
+            assert TOLD.replace(", {}", "") in made
+            assert len(frame.compose(crossings, frame.LEAST, model=M2, new=True)) <= frame.LEAST
             assert LEFT_WHOLE in made.split("\n"), (name, session)  # the line at the door, at its least or more
-            assert len(made) <= AT_56D3925[name], (name, session, len(made))
+            assert len(made) <= frame.LEAST, (name, session, len(made))
 
 
 def test_eight_long_names_of_other_models_give_way_to_fewer_and_to_how_many_they_are_at_the_least_size(tmp_path):

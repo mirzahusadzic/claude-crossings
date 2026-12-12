@@ -334,7 +334,7 @@ def few_named() -> str:
     for n in range(1, 9):
         name = f"made-up-model-{n}-of-a-long-name-" + "x" * 40
         store.mark(crossings, "work", "session", f"The paint for coat {n} is mixed.", [E], day=DAY, model=name)
-    return frame.compose(crossings, frame.LEAST, model="a-made-up-model")
+    return frame.compose(crossings, frame.LEAST, new=True, model="a-made-up-model")
 
 
 def cut_session(crossings: Path) -> str:
@@ -544,7 +544,7 @@ def page() -> str:
         + fenced(module_note()),
         "## After a cut, in a home where other models made lines\n\n"
         + fenced(frame.compose(crossings, model="a-made-up-model")),
-        "## After a cut, at the least size, where more models made lines than the frame has room to name: the "
+        "## A new session, at the least size, where more models made lines than the frame has room to name: the "
         "sentence says how many they are\n\n" + fenced(few_named()),
         "## As the person switches Crossings off during a session, and on again\n\n"
         + fenced(hook.unkept())

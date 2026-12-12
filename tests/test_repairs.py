@@ -156,6 +156,20 @@ def test_bare_family_key(tmp_path):
     assert store.families(store.labels(folder))["X3"] == "X1"
 
 
+def test_small_frame_with_every_notice(tmp_path):
+    spoken = row("assistant", B, 2, "A reply.")
+    spoken["message"]["model"] = "m" * 100
+    folder, _ = home(tmp_path, [row("user", A, 1, "Ask."), spoken, row("user", "12345678", 3, "Again?")])
+    store.mark(folder, "next", "session", "next " * 700, [A])
+    store.mark(folder, "refused", "session", "refusal " * 400, [A])
+    store.mark(folder, "work", "both", "work " * 400, [A])
+    (folder / "frame-size").write_text("2400")
+    store.reached(folder, "mark", ["N1", A])
+    made = frame.compose(folder, new=True, model="other")
+    assert len(made) <= 2400 and "not answered" in made and "refusal" in made
+    assert "Each line below" not in made, len(made)
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):

@@ -181,11 +181,11 @@ def compose(
 
     What the session declined crosses right after the line at the door: of each family of refusals (a refusal
     and its judgments, store.families) that stands, the one line that stands, its sentence whole, the newest
-    first. Every such family crosses, and it is fitted before everything else the frame carries: the work gives
+    first. Each family is fitted before everything else the frame carries: the work gives
     way to it first, then the standing lines, then the turns the line at the door sets, which are the tail of that
     line, and then the line at the door down to its least (DOOR). Where the families, the frame's fixed sentences
-    and the line's least are longer than the size asked, the frame is as long as they are; only where they would
-    pass MOST do the oldest go to a sentence that counts them. A cut's frame for a named session packs them first,
+    and the line's least are longer than the size asked, the oldest go to a sentence that counts them.
+    A cut's frame for a named session packs them first,
     each under the person's messages any label of it rests on, quoted by the frame's own guard, where the frame
     still fits; laid out as before, they are a part of their own, and no sentence is quoted for them.
 
@@ -197,16 +197,14 @@ def compose(
     the frame is as it was before layers.
 
     A frame is never longer than MOST, and it stays within its size (`size`, else the home's: see
-    `_allowed`) wherever the steps below bring it there. A label's key is short wherever a mark gave
+    `_allowed`). A label's key is short wherever a mark gave
     it, but a page written by hand or brought by a pull can hold one of any length; and the
     sentences that name labels outside their own lines (marked after the line at the door, not
     fitted, resting on nothing held) are not fitted to the room as lines are, nor is the sentence
     about the lines of other models. Where the frame would be longer than its size, it is made
     again with those sentences saying how many labels they are about, and `labels` naming them;
     where it is still longer, the sentence about other models' lines names fewer of them, down to
-    how many they are (see `_made`). Where its fixed sentences and the line at the door at its least
-    (DOOR) are longer than a small size asked, the frame is as long as they are, and so, up to MOST,
-    where they and the families of refusals that stand are.
+    how many they are (see `_made`).
 
     A cut's frame for a named session also names, in one sentence beside those, by their ids alone, the person's
     messages of its stretch that the record weighs and no label rests on (sample.unmarked). It is counted in the
@@ -246,9 +244,8 @@ def _made(
     and what the frame carried noted in `account`. A frame longer than its size (see `_allowed`) is made again, and
     again while it is still longer, each time with one more thing giving way, in this order: the sentences that name
     labels outside their own lines say how many they are (`by_count`); then the sentence about the lines of other
-    models names one model fewer at a time, down to how many they are, and is never left out. Nothing else is
-    shortened for it, and the line at the door keeps its least (DOOR): a frame still longer than a small size asked
-    is as long as what it then holds.
+    models names one model fewer at a time, down to how many they are, and is never left out.
+    Finally the tools keep their names alone.
 
     Each of these is made again, too, where it lets go, for its size or for the families of refusals, some of the
     turns the line at the door had room reserved for: reserving room for those it keeps alone, the room the others
@@ -282,7 +279,21 @@ def _made(
     while len(made) > allowed and most:
         most -= 1
         made = making(True, most)
+    if len(made) > allowed:
+        # Keep the guidance and all six handles. Only their descriptions give way.
+        made = brief(made, allowed)
     return made
+
+
+def brief(made: str, allowed: int) -> str:
+    """The same opening with just the names in its list of tools."""
+    before, why, tools, rest = made.split("\n\n", 3)
+    title, *items = tools.splitlines()
+    names = "\n".join(item.partition(":")[0] for item in items)
+    compact = "\n\n".join((before, why, title + "\n" + names, rest))
+    if len(compact) > allowed:
+        compact = compact.replace(before, before.partition("Each line below")[0].rstrip(), 1)
+    return compact
 
 
 def _allowed(folder: Path, size: int | None) -> int:
@@ -1070,9 +1081,7 @@ def _composed(
     # in this order: the work rows, the last added first, each taking along a sentence of the person's that no label
     # carried here rests on any more; the standing lines, the newest first; the turns the line at the door sets, the
     # last first, which are the tail of that line; the sentences quoted, the last first, each taking its turn along;
-    # and the line at the door, down to its least (DOOR). The frame's fixed sentences and the line's least never give
-    # way, and a frame that is still longer than its size for the families is as long as they make it: the families
-    # take only what they add to the frame laid without them.
+    # and the line at the door, down to its least (DOOR).
     bound = max(allowed, len(measured(False))) if kept_refused else allowed
     while kept_refused:
         over = len(measured()) - bound
@@ -1096,15 +1105,15 @@ def _composed(
         else:
             shorter = door_at(max(DOOR, len(door_line) - over))
             door_line = shorter if len(shorter) < len(door_line) else door_at(DOOR)
-    # Only where the families would take the frame past MOST, the most a hook can carry, do the oldest go to the
+    # Where the families would take the frame past its size, the oldest go to the
     # sentence that counts them: by their keys, or by how many they are where the keys do not fit; and where even
-    # that does not fit, it is not said, and `look` and `labels` still give them.
-    while kept_refused and len(measured()) > MOST:
+    # that needs room, shorten the opening.
+    while kept_refused and len(measured()) > allowed:
         kept_refused.pop()
         refused_more = _beyond(families[len(kept_refused) :], False)
-        if len(measured()) > MOST:
+        if len(measured()) > allowed:
             refused_more = _beyond(families[len(kept_refused) :], True)
-    refused_more = "" if len(measured()) > MOST else refused_more
+    # If even the count needs room, keep it and let the next pass shorten the opening.
     if cutting:
         packs: list[dict] = []
         for family in kept_refused:  # the newest first, each packed with its quotes where the frame still fits
