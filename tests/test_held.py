@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from test_store import D, E, at_terminal, home, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import ROWS, D, E, at_terminal, home, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
-from crossing import door, store  # noqa: E402
+from crossing import door, frame, store  # noqa: E402
 
 
 @contextlib.contextmanager
@@ -46,6 +46,17 @@ def test_a_reading_of_a_session_no_person_sat_in_waits_for_the_homes_lock(tmp_pa
         assert not [name for name in store.markers(crossings) if name.endswith("#unattended")]
     assert store.unattended(headless, crossings) == 1  # let go, the next reading keeps its id
     assert "12345678-0000-4000-8000-000000000000" in store.unheld(crossings)
+
+
+def test_a_busy_home_leaves_the_unanswered_turn_for_the_next_session(tmp_path):
+    crossings, _ = home(tmp_path, ROWS[:-1])
+    sentence = f"Said by the person and not answered: `{D}`."
+    with held_elsewhere(crossings):
+        busy = frame.compose(crossings, new=True, session="later")
+        assert not (crossings / "unanswered.txt").exists()
+    free = frame.compose(crossings, new=True, session="later")
+    assert sentence in free and busy == free.replace("\n\n" + sentence, "")
+    assert sentence not in frame.compose(crossings, new=True, session="later")
 
 
 def test_a_signing_waits_for_the_homes_lock(tmp_path):

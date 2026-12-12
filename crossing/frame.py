@@ -226,7 +226,7 @@ def compose(
         held = store._locked(folder)
         try:
             if held is None or not store.active(folder) or not store.once(folder, store.UNANSWERED, uuid):
-                return made.replace("\n\n" + store.unanswered_note(uuid), "", 1)
+                made = made.replace("\n\n" + store.unanswered_note(uuid), "", 1)
         finally:
             if held is not None:
                 store._unlocked(folder, held)
