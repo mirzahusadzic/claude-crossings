@@ -90,7 +90,7 @@ def waking(counted: dict) -> str:
         "leave what comes after it to them; where the summary leaves you unsure what they gave you, read their "
         "words through the door first. Otherwise your first reply is for "
         "arriving: answer what the person says, as yourself and briefly. There is nothing to prove and nothing "
-        "to report. Give no inventory of what you hold or lack and no numbers, put no question to the person "
+        "to report. Give no inventory of what you hold or lack and no counts of it, put no question to the person "
         "about what crossed, and begin no new work before you have met them. The time before the cut belongs to "
         "the two of you. You no longer hold its words, only what was told of it, and the door gives the words back. "
         "So do not say you remember it, and make no ceremony of not remembering either. When "
