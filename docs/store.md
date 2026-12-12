@@ -272,7 +272,7 @@ A stack's row names each line by its key and six characters of a digest, as `R13
 | --- | --- |
 | a stack names a label that is not there, or of another kind | Refuses it in one sentence, and writes nothing. |
 | a line already stands beneath a stack that is not misaligned | Refuses it. A line stands beneath one stack. |
-| a line is itself a stack over stacks | Refuses it. Stacks go two deep at most. |
+| a line is itself a stack over stacks | Refuses it. A build finds a stack over two levels of stacks misaligned. |
 | a line left at the door names a label | Refuses it. A line at the door rests on messages alone, and is neither a stack nor beneath one. |
 | a new stack stands over a line of a misaligned stack | Takes the old stack's place. The old one is struck in the same act, and named. |
 | a session's mark would take the place of a misaligned stack of the person's | Refuses it. |
@@ -339,7 +339,7 @@ Every build finds each label in one of four states, from the pages and the archi
 | --- | --- |
 | carried | Stands by itself, or is the top of a stack. |
 | cooled | Stands beneath a sound stack, which is carried in its place. |
-| misaligned | Is a stack one of whose lines is gone, or was reworded since. |
+| misaligned | Is a stack too deep or one whose line is gone or was reworded since. |
 | unresolved | Rests on a message the archive does not hold, or on nothing. Resting on the struck one of two messages that share an id is resting on nothing (see Labels). |
 
 - **Its own trouble first.** A label's own trouble is said before its place. One misaligned or unresolved is called so, though it stands beneath a sound stack.

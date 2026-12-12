@@ -131,6 +131,17 @@ def test_busy_calling(tmp_path):
             raise AssertionError("wrote without the lock")
 
 
+def test_third_stack(tmp_path):
+    folder, _ = home(tmp_path)
+    page = folder / "hand-over.md"
+    with page.open("a") as out:
+        for i in range(2, 5):
+            previous = store.labels(folder)[-1]
+            print(f"| W{i} | Work {i} | both | `W{i - 1}@{store.digest(previous['text'])}` |", file=out, flush=True)
+    assert store.build(folder)["states"]["misaligned"] == 1
+    assert store.look(folder)["misaligned"] == ["W4"]
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):

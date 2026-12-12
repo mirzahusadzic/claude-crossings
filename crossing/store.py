@@ -107,7 +107,7 @@ STACKED = re.compile(r"\b([RW]\d+)@([0-9a-f]{6})\b")
 STATES = ("carried", "cooled", "misaligned", "unresolved")
 # A pasted text's id, as an anchor is written: its message's id and a number, between backticks.
 SPECIAL_ID = re.compile(r"`([0-9a-f]{8}\+\d+|=[A-Za-z0-9_-]{1,128}(?:\+\d+)?)`")
-MADE = 10  # the make of the database: one of another make is built again before it is read (5: anchors by label;
+MADE = 11  # the make of the database: one of another make is built again before it is read (5: anchors by label;
 # 6: a paste ends at the closing tag of its own id; 7: a label of the kind refused, which an older make never read;
 # 8: a label of the kind silenced; 9: each anchor with the message it rests on; 10: exact anchors)
 # Which model wrote a label is kept beside the pages, not in them, so that every page reads as it did.
@@ -2098,6 +2098,9 @@ def _stood(kept: list[dict], held: set[str], lost: set = frozenset()) -> tuple[d
         for key, _ in stack["beneath"]:
             if under(stack, key):
                 parent.setdefault(key, stack["id"])
+    # Only older lines of the same kind make a level. A ring has a broken link.
+    stacks = {row["id"] for row in kept if any(under(row, k) for k, _ in row["beneath"])}
+    over_stacks = {row["id"] for row in kept if any(k in stacks and under(row, k) for k, _ in row["beneath"])}
     first, astray = _kin(kept)
     wrong: dict[str, str] = {}
     for label in kept:
@@ -2106,7 +2109,10 @@ def _stood(kept: list[dict], held: set[str], lost: set = frozenset()) -> tuple[d
         if label["kind"] in FAMILY:
             askew = label["id"] in astray
         else:
-            askew = not all(under(label, k) and digest(by_key[k]["text"]) == was for k, was in label["beneath"])
+            askew = not all(
+                k not in over_stacks and under(label, k) and digest(by_key[k]["text"]) == was
+                for k, was in label["beneath"]
+            )
         if askew:
             wrong[label["id"]] = "misaligned"
         elif (
