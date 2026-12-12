@@ -540,12 +540,24 @@ const writesTo = (command: string, home: string, settings: Settings, found: RegE
 const recordOf = (switched: string): RegExp[] =>
   [/\.claude\/crossing\/switched\b/i, ...(switched ? [new RegExp(`${escaped(trimmed(switched))}\\b`, 'i')] : [])]
 
-// The tools that write or take away a file by its path.
-const WRITES = ['Write', 'Edit', 'MultiEdit', 'NotebookEdit']
+// Only a known reader gets the read rules. Other tools can put paths in arbitrary fields.
+const READERS = ['Read', 'Grep', 'Glob']
+const KNOWN = [...READERS, 'Bash', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit']
+const inputs = (given: Record<string, unknown>): string[] => {
+  const values = Object.values(given)
+  const strings: string[] = []
+  while (values.length) {
+    const value = values.pop()
+    if (typeof value === 'string') strings.push(value)
+    else if (value && typeof value === 'object') values.push(...Object.values(value))
+  }
+  return strings
+}
 
 const registerGuard = (on: Parameters<Register>[0]) => {
   on('tool.call', async ($, e, next) => {
-    if (e.tool.startsWith('mcp__plugin_crossings_door__')) return next(e)
+    if (e.tool.startsWith('mcp__plugin_crossings_door__') &&
+        ['look', 'labels', 'find', 'thread', 'mark', 'leave', 'status', 'crossing'].includes(e.tool.slice('mcp__plugin_crossings_door__'.length))) return next(e)
     const given = e as unknown as Record<string, unknown>
     const home = trimmed((await $.env.get('HOME')) ?? '')
     const settings: Settings = { // each by its own name, as the harness lists what a module reads
@@ -554,7 +566,7 @@ const registerGuard = (on: Parameters<Register>[0]) => {
       CROSSING_OURS: trimmed((await $.env.get('CROSSING_OURS')) ?? ''),
       CROSSING_SWITCHED: trimmed((await $.env.get('CROSSING_SWITCHED')) ?? ''),
     }
-    const text = named(given, home, settings)
+    const text = named(KNOWN.includes(e.tool) ? given : { ...given, paths: inputs(given) }, home, settings)
     if (!text) return next(e)
     let cwd = ''
     try {
@@ -572,11 +584,11 @@ const registerGuard = (on: Parameters<Register>[0]) => {
     if (places(at, ARCHIVE, ARCHIVE).some(place => place.test(text))) return { deny: REFUSED }
     const command = typeof given.command === 'string' ? given.command : ''
     if (command && (runsTheirs(command) || runsHelper(command))) return { deny: PERSONS }
-    if (command || WRITES.includes(e.tool)) {
+    if (command || !READERS.includes(e.tool)) {
       const kept = [...places(at, KEPT, ''), ...recordOf(settings.CROSSING_SWITCHED)]
       if (kept.some(place => place.test(text))) return { deny: PERSONS }
       const byDoor = places(at, WRITTEN_BY_DOOR, WORDS)
-      if (command ? writesTo(command, home, settings, byDoor) : byDoor.some(place => place.test(text))) return { deny: WRITTEN }
+      if (command && e.tool === 'Bash' ? writesTo(command, home, settings, byDoor) : byDoor.some(place => place.test(text))) return { deny: WRITTEN }
     }
     // Read or written, a path below a home that is none of the files a session may read there, or a words
     // page below a folder that only bears the name.

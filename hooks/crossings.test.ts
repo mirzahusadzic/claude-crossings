@@ -1158,6 +1158,17 @@ const LISTED = [
 ]
 // The calls, each with the answer it is given by the list's whole path: every file tool, and a shell's cat, ls and redirect.
 type Made = (path: string) => Record<string, unknown>
+test('an unfamiliar tool is checked as a writer, including nested input', async ($, on) => {
+  const reached = await tools($, on)
+  const call = (input: Record<string, unknown>) => $.tool.call({ tool: 'Other', ...input } as any)
+  expect(refused(await call({ path: OWN + '/models.txt' }))).toBe(PERSONS)
+  expect(refused(await call({ input: { targets: [OWN + '/struck.txt'] } }))).toBe(WRITTEN)
+  expect(refused(await call({ command: 'cat ' + OWN + '/mode' }))).toBe(WRITTEN)
+  expect(refused(await call({ destination: SAID }))).toBe(REFUSED)
+  expect(refused(await call({ path: '/project/src/main.py' }))).toBe(undefined)
+  expect(reached).toEqual(['Other'])
+})
+
 const CALLS: [string, Made, 'read' | 'write' | 'reads' | 'writes'][] = [
   ['Read', p => ({ tool: 'Read', file_path: p }), 'read'],
   ['Write', p => ({ tool: 'Write', file_path: p, content: '' }), 'write'],

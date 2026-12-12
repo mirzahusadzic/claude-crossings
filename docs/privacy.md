@@ -287,7 +287,7 @@ Text a session reads, a page or a tool's output, can steer it to mark such a lab
 
 ### The archive's own files
 
-A session reaches what was said through the door. The hooks module looks at each of the session's tool calls, and refuses those below. It looks at a file tool's paths, a search's pattern and a shell command's text.
+A session reaches what was said through the door. The hooks module looks at each of the session's tool calls, and refuses those below. It looks at a file tool's paths, a search's pattern and a shell command's text. For an unfamiliar tool it checks every text in the input as a path a writer could use.
 
 #### What it refuses
 
