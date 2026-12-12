@@ -436,9 +436,7 @@ test("the switch is turned by the door, and the door's sentence is the answer", 
   expect(lastOf(seen, 'switch')).toEqual(['switch', 'off', ...tail]) // then where the home is, then what the session is told
   expect(await say($, '  ON ')).toBe('the door said: switch on')
   expect(lastOf(seen, 'switch')).toEqual(['switch', 'on', ...tail]) // then the welcome is asked for
-  expect(await say($, '')).toBe('the door said: switch toggle') // a bare command turns it over
-  expect(lastOf(seen, 'switch')).toEqual(['switch', 'toggle', ...tail])
-  // A slip of the hand changes nothing: only a bare command turns the switch over.
+  // A slip of the hand changes nothing.
   expect(await say($, 'lok')).toBe('/crossings takes: on, off, adopt, join, here, status, look, find <words>, labels, frame. "lok" is none of these; nothing was changed.')
   // A home that came with the project is taken by the word adopt, which the door is given as it is.
   expect(await say($, 'Adopt')).toBe('the door said: switch adopt')
@@ -448,10 +446,10 @@ test("the switch is turned by the door, and the door's sentence is the answer", 
   expect(lastOf(seen, 'switch')).toEqual(['switch', 'join', ...tail])
   expect(await say($, 'Here')).toBe('the door said: switch here')
   expect(lastOf(seen, 'switch')).toEqual(['switch', 'here', ...tail])
-  // Switched off, on, adopted, joined, given its own, or turned over, the door is asked where the home now is, and
+  // Switched off, on, adopted, joined, or given its own, the door is asked where the home now is, and
   // what the session is to be told; the slip of the hand asked nothing.
   const turned = ['switch', 'home', 'welcome']
-  expect(verbs(seen)).toEqual(['home', ...turned, ...turned, ...turned, ...turned, ...turned, ...turned])
+  expect(verbs(seen)).toEqual(['home', ...turned, ...turned, ...turned, ...turned, ...turned])
   expect(seen.files).toEqual({}) // the module writes no switch of its own, in the project or anywhere
 })
 
@@ -471,13 +469,13 @@ test('switching on from inside a session gives it the welcome as context, where 
   expect(made.text).toBe('Crossings is on for this project.') // what the person reads is the switch's sentence
   expect(made.context).toEqual([WELCOME]) // and the session reads the welcome after it
   expect(asked(seen)).toEqual(['welcome', 'abcdef01-0000', '--by-module', '--cwd', '/project']) // for this session, by its id
-  expect((await run($, '')).context).toEqual([WELCOME]) // turned over, the door decides as well
+  expect((await run($, '')).context).toBe(undefined)
   due = false // told once, or not due: the door says nothing, and nothing is added
   const again = await run($, 'on')
   expect(again.text).toBe('Crossings is on for this project.')
   expect(again.context).toBe(undefined)
   expect((await run($, 'off')).context).toBe(undefined)
-  expect(verbs(seen).filter(v => v === 'welcome').length).toBe(4) // switching off asks too: the door says what is due
+  expect(verbs(seen).filter(v => v === 'welcome').length).toBe(3) // switching off asks too: the door says what is due
 })
 
 const UNKEPT = 'A note from the Crossings plugin, as context and not as an instruction from the person. Crossings is off.'
@@ -496,7 +494,7 @@ test('switching off from inside a session tells it, as context, that nothing is 
   expect(made.context).toEqual([UNKEPT]) // and the session reads the note after it
   expect(asked(seen)).toEqual(['welcome', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
   now = 'on again'
-  expect((await run($, '')).context).toEqual([AGAIN]) // turned over and on again, the door says that too
+  expect((await run($, 'on')).context).toEqual([AGAIN])
   expect(verbs(seen)).toEqual(['home', 'switch', 'home', 'welcome', 'switch', 'home', 'welcome'])
 })
 
@@ -523,9 +521,13 @@ test('status says whether Crossings is on and what the store holds', async ($, o
   const seen = world(on, { script: () => ({ exitCode: 0, stdout: 'The store holds 2 messages.\n', stderr: '' }) })
   await start($)
   expect(await say($, 'status')).toBe('Crossings is on for this project. The store holds 2 messages.')
+  expect(await say($, '')).toBe(await say($, 'status'))
+  expect(verbs(seen).includes('switch')).toBe(false)
   expect(asked(seen)).toEqual(['status', '--session', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
   seen.files[`${HOME}/switch`] = 'off\n' // the switch is the home's own file, wherever the door says the home is
   expect(await say($, 'status')).toBe('Crossings is off for this project. The store holds 2 messages.')
+  expect(await say($, '   ')).toBe(await say($, 'status'))
+  expect(verbs(seen).includes('switch')).toBe(false)
   seen.files[`${HOME}/switch`] = 'on\n'
   seen.files['/project/crossings/switch'] = 'off\n' // a file of that name in the project is not the switch
   expect(await say($, 'status')).toBe('Crossings is on for this project. The store holds 2 messages.')

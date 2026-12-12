@@ -213,7 +213,7 @@ const registerCut = (on: Parameters<Register>[0]) => {
 // --- the command ---------------------------------------------------------------------------
 //
 // The person's own handle on this project: /crossings on and off turn the switch, a bare
-// /crossings turns it over, and /crossings adopt switches on a home that already holds what this
+// /crossings shows status, and /crossings adopt switches on a home that already holds what this
 // computer has no record of switching on (a crossings/ folder that came with a repository: on
 // alone, the door says what is there and switches nothing on). Status, look, find, labels and
 // frame show what the store holds
@@ -229,7 +229,7 @@ const registerCommand = (on: Parameters<Register>[0]) => {
     await $.command.register({
       name: 'crossings',
       description:
-        'Switch Crossings on or off for this project (/crossings on, off, or bare to turn it over; adopt takes a home that came ' +
+        'Switch Crossings on or off for this project (/crossings on or off, bare for status; adopt takes a home that came ' +
         'with the project; in a folder below another home, join shares it and here gives the folder its own), or see what its store holds: ' +
         '/crossings status, look, find <words>, labels [relation|work|door|refused|a day|ids], frame',
     })
@@ -242,7 +242,7 @@ const registerCommand = (on: Parameters<Register>[0]) => {
     const said = first.toLowerCase()
     const shown = async (argv: string[]) =>
       ({ text: (await door($, before(argv, ['--session', await $.session.id()]))).text || 'Nothing came back.' })
-    if (said === 'status') {
+    if (!said || said === 'status') {
       const { read, why } = await wordsOr($)
       // No home is believed from here. In a folder below another home's the door says so, with the two words
       // that answer it, and that sentence is the status; anywhere else Crossings was never switched on.
@@ -270,9 +270,9 @@ const registerCommand = (on: Parameters<Register>[0]) => {
       }
       return shown(keys.length ? [...argv, '--', ...keys] : argv)
     }
-    // Only a bare /crossings turns the switch over. A word it does not know changes nothing:
+    // A word the command does not know changes nothing:
     // a slip of the hand must not switch Crossings off.
-    if (said !== '' && said !== 'on' && said !== 'off' && said !== 'adopt' && said !== 'join' && said !== 'here') {
+    if (said !== 'on' && said !== 'off' && said !== 'adopt' && said !== 'join' && said !== 'here') {
       return { text: `/crossings takes: on, off, adopt, join, here, status, look, find <words>, labels, frame. "${first}" is none of these; nothing was changed.` }
     }
     // The session the person turns the switch from is told what it now means, as context after
@@ -289,7 +289,7 @@ const registerCommand = (on: Parameters<Register>[0]) => {
     }
     // The door turns the switch and says how it now stands: on, off, or never switched on. Given
     // the session, it notes by id what that session said while it was off, as the span closes.
-    const text = (await door($, ['switch', said || 'toggle', ...(session ? ['--session', session] : [])])).text || 'Nothing came back.'
+    const text = (await door($, ['switch', said, ...(session ? ['--session', session] : [])])).text || 'Nothing came back.'
     await askHome($) // the switch may have made a home, or believed one: the guard below knows it from now on
     if (!session) return { text }
     const told = await door($, ['welcome', session])

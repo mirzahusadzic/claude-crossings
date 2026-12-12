@@ -230,7 +230,7 @@ A refused link is noted in the plugin's own error log, outside the home. A refus
 | `/crossings adopt` | Switches on a home that holds what this computer has no record of switching on. |
 | `/crossings join` | In a folder below another home's folder, shares that home from this folder. |
 | `/crossings here` | In a folder below another home's folder, gives this folder a home of its own. Elsewhere, as `on`. |
-| `/crossings` | Turns the switch over. |
+| `/crossings` | As `/crossings status`. It changes no switch. |
 | `/crossings status` | Whether Crossings is on, and what the store holds. |
 | `/crossings status`, in a folder below another home's folder | The door's sentence that says so, with `join` and `here`. |
 | `/crossings look` | The room. |
@@ -261,7 +261,7 @@ python3 crossing/door.py <verb> --cwd <project>
 | `status` | What the store holds, or that it holds nothing yet. It says more at the person's own terminal (below). |
 | `build` | Makes the index whole from the plain files. It writes the index alone, and runs from any shell. |
 | `home` | Prints the folder of the project's home, or nothing. |
-| `switch on\|off\|toggle\|adopt\|join\|here` | Turns the switch, as `/crossings` turns it. |
+| `switch on\|off\|toggle\|adopt\|join\|here` | Turns the switch. `toggle` turns it over. |
 | `strike <id \| key \| session:id> [--why text]` | Removes a message, a label or a whole session. |
 | `layer <model-key>` | Signs every label and message of the session's that has no model. |
 | `copy` | Makes the second copy now. |

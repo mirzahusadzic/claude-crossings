@@ -83,7 +83,7 @@ Crossings keeps nothing for a project until you switch it on there. The switch i
 | `/crossings adopt` | switches on a home that already holds files this computer has no record of switching on |
 | `/crossings join`, `here` | in a folder below another home's, shares that home from it, or gives the folder a home of its own |
 | `/crossings off` | speaks off the record: nothing either voice says until it is on again is kept |
-| `/crossings` | turns the switch over |
+| `/crossings` | shows status without switching |
 | `/crossings status`, `look`, `find <words>`, `labels`, `frame` | show what the store holds |
 
 A project with a `crossings/` folder of its own keeps its home there, beside the work. Any other gets a home outside it, under `~/.claude/crossing/homes/`.
