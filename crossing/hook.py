@@ -460,7 +460,7 @@ def run(event: dict) -> str | None:
     if name == "PreToolUse":
         # Wired to the door's own tools alone. The door's server is not told which session is
         # calling, so what was just said is put into the archive here, a moment before it answers.
-        if person and path.is_file() and store.archive(path, folder, cwd=cwd):
+        if person and path.is_file() and store.archive(path, folder):
             store.refresh(folder)
         if person:
             return handing(event, folder, path)
@@ -472,7 +472,7 @@ def run(event: dict) -> str | None:
     if name == "PostModelSwitch":
         # The model changed inside the session: kept as the one there now, and the one that arrives
         # is told, as context with this hook's answer, where another model was holding the session.
-        if person and path.is_file() and store.archive(path, folder, cwd=cwd):
+        if person and path.is_file() and store.archive(path, folder):
             store.refresh(folder)
         told = arriving(folder, named(event, path), event.get("to_model"), event.get("agent_id"))
         if told:
@@ -502,7 +502,7 @@ def run(event: dict) -> str | None:
         return json.dumps({"systemMessage": line}, ensure_ascii=False) if line else None
     if name == "SessionStart":
         if person and not event.get("agent_id"):
-            catch_up(path, cwd, folder)
+            catch_up(path, folder)
         notes = []
         if event.get("source") == "compact" and person and not event.get("agent_id"):  # for a session a person sits in
             # The harness asks for this note before it hands over the summary (PostCompact), so
@@ -517,7 +517,7 @@ def run(event: dict) -> str | None:
         notes += [told] if told else []
         # A session that comes back, where another has been working here since it last spoke.
         if event.get("source") == "resume" and person and not event.get("agent_id"):
-            if path.is_file() and store.archive(path, folder, cwd=cwd):  # up to this moment, so its own newest is known
+            if path.is_file() and store.archive(path, folder):  # up to this moment, so its own newest is known
                 store.refresh(folder)
             if store.moved_on(folder, named(event, path), path):
                 notes.append(moved_on())
@@ -535,11 +535,11 @@ def passing(cwd: Path, folder: Path) -> str | None:
     return f"Crossings · {said}" if said else None
 
 
-def catch_up(path: Path, cwd: Path, folder: Path) -> None:
+def catch_up(path: Path, folder: Path) -> None:
     """Either start hook can run first. The second sees the current marker already last."""
     if path.name and (path.suffix != ".jsonl" or not record.nameable(path.stem)):
         return
-    if store.archive(path, folder, cwd=cwd, starting=True):
+    if store.archive(path, folder, starting=True):
         store.refresh(folder)
 
 
@@ -565,8 +565,7 @@ def carried(event: dict) -> str | None:
     new = source == "startup"
     if not attended():  # a session no person sits in is given no frame, after a cut or at its start
         return None
-    cwd = project(event)
-    folder = store.kept(cwd)
+    folder = store.kept(project(event))
     if (
         folder is None
         or not store.active(folder)
@@ -576,9 +575,9 @@ def carried(event: dict) -> str | None:
         return None
     record.sound(folder)
     path = Path(event.get("transcript_path") or "")
-    catch_up(path, cwd, folder)
+    catch_up(path, folder)
     if path.is_file():
-        store.archive(path, folder, cwd=cwd)  # up to the cut, so the frame is made from all that was said
+        store.archive(path, folder)  # up to the cut, so the frame is made from all that was said
     store.refresh(folder)  # added to, or made whole where a page or a label changed by any other way
     # The model the session runs now, as the harness says it as the session starts, or as its hooks
     # were told it before: the frame is then that model's (see frame.compose). Not known, it is as it was.
@@ -636,7 +635,7 @@ def keep(path: Path, cwd: Path, wait: bool, whole: bool = False, apart: bool = F
             start_new_session=True,
             env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(record.ROOT)},
         )
-    store.archive(path, folder, whole=whole, cwd=cwd)
+    store.archive(path, folder, whole=whole)
     store.refresh(folder)
     dest = second.destination(folder)
     if dest is not None:

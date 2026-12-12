@@ -913,7 +913,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             source = Path(args.transcript) if args.transcript else transcript_of(args.session) if args.session else None
             if state != "on" and source is not None and source.is_file() and record.attended():
                 # A span just closed: what this session said inside it is noted by id (see store.archive).
-                if store.archive(source, folder, cwd=cwd):
+                if store.archive(source, folder):
                     with contextlib.suppress(OSError):  # held by another act: the next read makes the index
                         store.refresh(folder)
             if not store.searchable():  # said as it is switched on, before any search is asked for
@@ -988,20 +988,16 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
         source = transcript_of(args.session)
     else:
         source = None
-    report: dict = {}
+    outside = False
     fresh = 0
     if source is not None and source.exists() and on and not ours:
         # A build is asked for at a session's end, and reads the transcript whole: what a marker
         # stepped over is kept there at the latest. What a session no person sat in held is
         # passed over, unless the person handed the transcript over themselves.
-        fresh = store.archive(
-            source,
-            folder,
-            whole=args.verb == "build",
-            cwd=cwd,
-            report=report,
-            taken=bool(args.transcript) and not (args.by_hook or args.by_module),
-        )
+        taken = bool(args.transcript) and not (args.by_hook or args.by_module)
+        outside = taken and args.verb == "build" and store.transcript_outside(source, cwd)
+        if not outside:
+            fresh = store.archive(source, folder, whole=args.verb == "build", taken=taken)
     try:
         if args.verb == "build" and folder.is_dir():  # the home on this computer is not made by a build
             store.build(folder)  # whole, always: the person's way to make the index again from the plain files
@@ -1190,7 +1186,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 else ""
             ),
             f" Newly archived: {fresh}." if fresh else "",
-            f" Passed over {many(report['outside'], 'row')} outside this project." if report.get("outside") else "",
+            " Passed over the transcript because its first folder lies outside this project." if outside else "",
             *((" " + FLAGGED.format(each) for each in held["flagged"]) if not args.bare else ()),
             " " + COPY_KEY if os.environ.get("CROSSING_COPY_KEY") and not args.bare else "",
             " " + LOST if held["lost"] else "",

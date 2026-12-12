@@ -228,28 +228,38 @@ def test_older_strikes(tmp_path):
         assert not store.fewer_strikes(folder)
 
 
+def test_hook_keeps_a_trip_out_and_back(tmp_path):
+    folder, path = home(tmp_path, [])
+    project = folder.parent
+    with path.open("a") as out:
+        for i, place in enumerate((project, tmp_path, project)):
+            print(json.dumps(dict(row("user", f"{i:08d}", i, "paint"), cwd=str(place))), file=out)
+    with started_by("cli"):
+        hook.run({"hook_event_name": "PreToolUse", "cwd": str(project), "transcript_path": str(path)})
+    assert store.status(folder)["his"] == 3
+
+
 def test_transcript_places(tmp_path):
     folder, _ = home(tmp_path, [])
     project = folder.parent
     (project / "outside").symlink_to(tmp_path)
     path = tmp_path / "second.jsonl"
-    places = [
-        str(project),
-        str(project / "deeper"),
-        None,
-        str(tmp_path),
-        str(project / "outside"),
-        "relative",
-        "/\x00bad",
-        ["bad"],
-    ]
-    rows = [dict(row("user", f"{i:08d}", i, "paint"), cwd=p) for i, p in enumerate(places)]
-    del rows[2]["cwd"]
-    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
-    code, answer = through("build", "--cwd", str(project), "--transcript", str(path))
-    assert code == 0 and "5 rows" in answer and "outside" in answer, answer
-    assert store.status(folder)["his"] == 3
-    assert not (tmp_path / "deeper").exists()
+
+    def build(first, last):
+        rows = [row("user", f"{i:08d}", i, "paint") for i in range(3)]
+        rows[1]["cwd"], rows[2]["cwd"] = first, last
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        code, answer = through("build", "--cwd", str(project), "--transcript", str(path))
+        assert code == 0, answer
+        return answer
+
+    for other in (str(tmp_path), str(project / "outside"), "relative", "/\x00bad"):
+        assert "Passed over the transcript" in build(other, str(project))
+        assert str(path.resolve()) not in store.markers(folder)
+        assert store.status(folder)["his"] == 0
+    assert "Newly archived: 3." in build(str(project / "deeper"), str(tmp_path))
+    assert not (project / "deeper").exists()
+    assert "Passed over" not in build(None, None)
 
 
 def test_previous_session_tail(tmp_path):
@@ -268,12 +278,12 @@ def test_previous_session_tail(tmp_path):
 
     def add(target, uid):
         with target.open("a") as out:
-            print(json.dumps(row("user", uid, 9, "A last prompt.")), file=out)
+            print(json.dumps(dict(row("user", uid, 9, "A last prompt."), cwd=str(tmp_path))), file=out)
 
     add(path, "20000000")
     add(tmp_path / "unknown.jsonl", "20000001")
     with started_by("cli"):
-        hook.catch_up(tmp_path / "bad.name.jsonl", folder.parent, folder)
+        hook.catch_up(tmp_path / "bad.name.jsonl", folder)
         assert not store.thread(folder, "20000000")["found"]
         start("empty-one")
         assert store.thread(folder, "20000000")["found"]
@@ -294,9 +304,9 @@ def test_previous_in_joined_folder(tmp_path):
     other = projects / "other" / "abcd0002.jsonl"
     other.parent.mkdir()
     with started_by("cli"), own_folder(tmp_path.resolve()):
-        hook.catch_up(one, folder.parent, folder)
+        hook.catch_up(one, folder)
         one.write_text(json.dumps(row("user", "22000001", 8, "A last coat.")) + "\n")
-        hook.catch_up(other, folder.parent, folder)
+        hook.catch_up(other, folder)
         assert store.thread(folder, "22000001")["found"]
         other.write_text(json.dumps(row("user", "22000002", 9, "Still here.")) + "\n")
         hook.run({"hook_event_name": "SessionStart", "cwd": str(folder.parent), "session_id": "abcd0003"})

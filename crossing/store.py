@@ -1399,25 +1399,20 @@ def _unattended(path: Path, folder: Path) -> int:
     return len(new)
 
 
-def _outside(cwd: str, project: Path) -> bool:
-    """A missing folder on an older transcript says nothing. A path must identify the project."""
-    if not cwd:
-        return False
-    try:
-        return not Path(cwd).is_absolute() or not record.lies_in(Path(cwd), project)
-    except (OSError, ValueError, RuntimeError):
-        return True
+def transcript_outside(path: Path, cwd: Path) -> bool:
+    """For the person's build alone, the first folder names the project. The shell can move later."""
+    for _, row in transcript.appended(path):
+        where = row and row.get("cwd")
+        if isinstance(where, str) and where:
+            top = place(cwd)[1] or record.located(cwd)[1]
+            try:
+                return not Path(where).is_absolute() or not record.lies_in(Path(where), top)
+            except (OSError, ValueError, RuntimeError):
+                return True
+    return False
 
 
-def archive(
-    path: Path,
-    folder: Path,
-    whole: bool = False,
-    taken: bool = False,
-    cwd: Path | None = None,
-    report: dict | None = None,
-    starting: bool = False,
-) -> int:
+def archive(path: Path, folder: Path, whole: bool = False, taken: bool = False, starting: bool = False) -> int:
     """Append to the archive what the transcript at `path` holds and the archive does not.
 
     A fork or a resume writes a new transcript that repeats earlier messages under the same
@@ -1462,15 +1457,14 @@ def archive(
             kept_off, _ = off.spans(folder)
         except OSError:
             return 0
-        top = (place(cwd)[1] or record.located(cwd)[1]) if cwd is not None else None
         if starting:
-            return _previous(folder, path, top, kept_off)
-        return _archive(path, folder, whole, taken, kept_off, session, top, report)
+            return _previous(folder, path, kept_off)
+        return _archive(path, folder, whole, taken, kept_off, session)
     finally:
         _unlocked(folder, held)
 
 
-def _previous(folder: Path, path: Path, top: Path | None, kept_off: list) -> int:
+def _previous(folder: Path, path: Path, kept_off: list) -> int:
     """Finish the last attended transcript and remember this start, even before its first row.
     A marker supplies an id, never permission to open an arbitrary path from a page."""
     held = markers(folder)
@@ -1492,7 +1486,7 @@ def _previous(folder: Path, path: Path, top: Path | None, kept_off: list) -> int
             and parent.resolve() == parent
         )
         if known and previous.name == f"{session}.jsonl" and not previous.is_symlink() and previous.is_file():
-            added = _archive(previous, folder, False, False, kept_off, record.ident(session[:8]), top, None)
+            added = _archive(previous, folder, False, False, kept_off, record.ident(session[:8]))
     if not current:
         return added
     held = markers(folder)
@@ -1525,16 +1519,7 @@ def _counts(folder: Path):
                         yield kind, int(count), first
 
 
-def _archive(
-    path: Path,
-    folder: Path,
-    whole: bool,
-    taken: bool,
-    kept_off: list,
-    session: str,
-    top: Path | None,
-    report: dict | None,
-) -> int:
+def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list, session: str) -> int:
     """`archive`, with the home's lock held."""
     key = str(path.resolve())
     stored = markers(folder).get(key)
@@ -1546,8 +1531,6 @@ def _archive(
     unsaid = off.unsaid(folder)  # what a reading found said while the switch was off, spans file or no
     new, end, at, offs, twins = [], start, before, [], []
     seen_ids = set()
-    outside = 0
-    places: dict[str, bool] = {}
     counts: list[list] = []
     running = False
     counting = active(folder) and f"session:{session}" not in gone
@@ -1555,13 +1538,6 @@ def _archive(
         for offset, row, its, inside in off.judged(transcript.appended(path, start), kept_off, before):
             end = offset  # how far the reading got: the marker is moved there, after the loop
             at = its or at
-            if top is not None and row is not None:
-                where = row.get("cwd") or ""
-                if isinstance(where, str) and where not in places:
-                    places[where] = _outside(where, top)
-                if not isinstance(where, str) or places[where]:
-                    outside += 1
-                    continue
             uuid = str(row.get("uuid") or "") if row is not None else ""
             if not record.nameable(uuid) or uuid in unsaid:
                 continue  # an id that is no name could be noted in no small file, and so is not kept at all
@@ -1579,7 +1555,7 @@ def _archive(
                 # The counts keep no row ids. Read whole on a new notice so that a retry before
                 # the marker moved cannot count it twice, and a run across reads stays one run.
                 if start:
-                    return _archive(path, folder, True, taken, kept_off, session, top, report)
+                    return _archive(path, folder, True, taken, kept_off, session)
                 if uuid not in known:
                     stamp = off.said_at(its) if its else "-"
                     if running and counts[-1][0] == kind and counts[-1][2][:10] == stamp[:10]:
@@ -1611,8 +1587,6 @@ def _archive(
     finally:
         if index is not None:
             index.close()
-    if report is not None:
-        report["outside"] = outside
     if new:
         page = within(folder, "said", f"{session}.jsonl")
         page.parent.mkdir(parents=True, exist_ok=True)
