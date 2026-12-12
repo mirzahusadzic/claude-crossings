@@ -59,6 +59,8 @@ It needs Claude Code with hooks modules, and a `python3` of 3.9 or later on the 
 
 It runs on macOS and Linux. On Linux the tests pass, and it has not been loaded in a session there yet. The second copy needs macOS, and Windows is not supported yet.
 
+Crossings is an alpha. [Known limits](docs/limits.md) says where it runs and what it cannot hold.
+
 There is no marketplace entry. Load the plugin from a copy of this folder:
 
 ```sh
@@ -165,4 +167,4 @@ The software:
 
 ---
 
-[The words](docs/words.md) · [What a session is told](docs/told.md) · [The store](docs/store.md) · [The door](docs/door.md) · [The frame](docs/frame.md) · [Privacy](docs/privacy.md) · [Cuts](docs/cuts.md) · [Layers](docs/layers.md) · [Settings](docs/settings.md) · [Repository guide](AGENTS.md) · [Apache-2.0](LICENSE) · [Notices](NOTICE)
+[The words](docs/words.md) · [What a session is told](docs/told.md) · [The store](docs/store.md) · [The door](docs/door.md) · [The frame](docs/frame.md) · [Privacy](docs/privacy.md) · [Cuts](docs/cuts.md) · [Layers](docs/layers.md) · [Settings](docs/settings.md) · [Known limits](docs/limits.md) · [Repository guide](AGENTS.md) · [Apache-2.0](LICENSE) · [Notices](NOTICE)
