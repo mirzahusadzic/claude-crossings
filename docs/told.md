@@ -497,7 +497,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 1 more label about the work: `labels` lists it.
 
-The session's turns did not all fit beside `dddddddd`.
+Turns of the session's did not fit beside `dddddddd`; `thread` gives each in its place.
 
 The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 2026-11-11, and 3 labels.
 

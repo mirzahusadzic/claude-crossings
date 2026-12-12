@@ -514,7 +514,7 @@ def test_the_line_at_the_door_and_its_turns_never_pass_its_cap_and_a_turn_that_d
     long = ("The tove is to be gyred before the wabe is mapped and the borogoves are counted. " * 60)[: room - brackets]
     held = made(tmp_path / "long", anchors=anchors, door_text=long.strip())
     on = framed(held)
-    assert "The session's turns did not all fit beside `a1000003`." in on
+    assert "A turn of the session's did not fit beside `a1000003`; `thread` gives it in its place." in on
     assert nested(on) == [before]  # the turn after does not fit: it goes whole, and no part of it is left
     assert len(door_line(on)) + sum(len(line) + 1 for line in nested(on)) + len(frame.BESIDE) <= store.LONGEST
     # a line that leaves room for neither sets neither, and the frame is the one made without turns
@@ -522,11 +522,9 @@ def test_the_line_at_the_door_and_its_turns_never_pass_its_cap_and_a_turn_that_d
         : store.LONGEST - len(frame.BESIDE) - len(before) - brackets + 5
     ]
     none = made(tmp_path / "longer", anchors=anchors, door_text=longer.strip())
+    both_went = "Turns of the session's did not fit beside `a1000003`; `thread` gives each in its place."
     off = framed(none, turns=False)
-    assert (
-        framed(none).replace("The session's turns did not all fit beside `a1000003`.\n\n", "") == off
-        and nested(off) == []
-    )
+    assert framed(none).replace(f"{both_went}\n\n", "") == off and nested(off) == []
 
 
 def test_no_sentence_of_the_persons_and_no_work_label_is_lost_that_a_line_at_the_door_as_long_would_keep(tmp_path):
@@ -1005,7 +1003,8 @@ def test_a_standing_turn_tried_that_does_not_fit_leaves_the_frame_as_it_is_witho
     page = FULL.replace("`a1000010`, `b1000011`", "`a1000003`, `b1000004`", 1)
     quoted_ = held(tmp_path / "quoted", [], page=page, door=door)
     on = framed(quoted_, 9100)
-    assert "did not all fit beside `a1000003`." in on and "- `a1000003`: " + person(3) in packed(on)
+    assert "A turn of the session's did not fit beside `a1000003`; `thread` gives it in its place." in on
+    assert "- `a1000003`: " + person(3) in packed(on)
     assert len(on) <= 9100
 
 
@@ -1554,7 +1553,7 @@ def test_turns_never_cost_more_than_a_line_at_the_door_as_long_at_any_size(tmp_p
             if not took:
                 off = framed(crossings, size, turns=False)
                 assert len(on) <= size, (name, size)
-                if "The session's turns did not all fit beside" in on:
+                if "of the session's did not fit beside" in on:
                     assert labels_written(on) == labels_written(off)
                     assert packed(on) == packed(off)
                 else:

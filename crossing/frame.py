@@ -282,11 +282,13 @@ def _made(
         made = making(True, most)
     # A turn that did not fit does not displace a label. Name its sentence once, even
     # when both sides went, and use the short tool list if the notice needs the room.
-    absent = {said for said, _ in memo["wanted"] - noted.get("placed", set())}
-    missing = [f"`{said}`" for said in noted.get("said", []) if said in absent]
+    lost = [said for said, _ in memo["wanted"] - noted.get("placed", set()) if said in noted.get("said", [])]
+    missing = [f"`{said}`" for said in noted.get("said", []) if said in lost]
     if missing:
         start, closing = made.rsplit("\n\n", 1)
-        made = start + "\n\nThe session's turns did not all fit beside " + store.some(missing) + ".\n\n" + closing
+        turn, it = ("A turn", "it") if len(lost) == 1 else ("Turns", "each")
+        note = f"{turn} of the session's did not fit beside {store.some(missing)}; `thread` gives {it} in its place."
+        made = start + "\n\n" + note + "\n\n" + closing
     if len(made) > allowed:
         # Keep the guidance and all six handles. Only their descriptions give way.
         made = brief(made, allowed)
