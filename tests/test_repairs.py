@@ -170,6 +170,16 @@ def test_small_frame_with_every_notice(tmp_path):
     assert "Each line below" not in made, len(made)
 
 
+def test_gaps_in_standing(tmp_path):
+    folder, _ = home(tmp_path)
+    with (folder / "hand-over.md").open("a") as out:
+        for i in range(2, 7):
+            print(f"| R{i} | {'x' * 8000 if i % 2 == 0 else 'Short'} | session | `{A}` |", file=out)
+    store.build(folder)
+    made = frame.compose(folder)
+    assert "not carried: R2, R4, R6;" in made and "- R3 " in made and "- R5 " in made
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):

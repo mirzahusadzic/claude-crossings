@@ -144,7 +144,7 @@ What must stay true, with the code that keeps it where one place does.
 #### The frame
 
 - **Its bounds.** The frame stays within `frame.MOST` characters (9,500), cutting the line at the door to the room left where it must. `frame.LEAST` (2,400) is the least a size is held to. It names only the door's tools that exist.
-- **A long work label.** In the room left once the person's words are chosen, a work label that does not fit is passed over, and each older one that fits is carried. The standing lines, and the first pass over the work, stop at the first that does not fit.
+- **A long work label.** In the room left once the person's words are chosen, a work label that does not fit is passed over, and each older one that fits is carried. The standing lines pass over each that does not fit too. The first pass over the work stops at the first that does not fit.
 - **No turn, byte for byte.** A frame where no turn is set is the frame as it was before turns were set, byte for byte.
 - **Turns cost no more than a line.** Take a frame without turns whose line at the door is as long as the line with its turns. At every size, the frame with turns carries every label that one carries, and stays within its size.
 - **No filler.** A label added only to fill room the turns had reserved is none that a line at the door as long would keep.

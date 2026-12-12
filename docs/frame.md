@@ -36,7 +36,7 @@ A frame holds these parts, in this order. Most are there only where the store ha
 1. **Its opening.** What the frame is, and how a line of it is read. Then how it was made and how it leans, and six of the door's tools by name (below).
 2. **Other models.** Where other models made lines in this home, one sentence says so ([Layers](layers.md)). It names eight at most, and fewer, or only how many they are, where the frame has no room.
 3. **The line at the door.** The newest line left at the door, with the work labels marked after it (below).
-4. **The standing lines.** Whole while they fit, up to 80% of the frame.
+4. **The standing lines.** In order, up to 80% of the frame. A line too long is passed over and each later one that fits crosses whole.
 5. **The packed part.** In a cut's frame for the session that was cut, the person's sentences, each with what the session told of it. The session's turns the line at the door or a standing line sets stand beside them.
 6. **What the session declined**, where it is not packed. It is a part of its own, a line a family.
 7. **The work.** The labels about the work, newest first, up to 90% of the frame. Then older ones, in the room left: one that does not fit is passed over, and each older one that fits is carried. In a packed frame, only those that no quoted sentence stands beside.

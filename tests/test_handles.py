@@ -725,12 +725,11 @@ def test_the_work_carried_past_a_long_label_keeps_its_order_and_its_share_of_the
     assert len(text) <= frame.SIZE and f"{200 - len(carried)} more labels in the store: `labels` lists them." in text
 
 
-def test_a_frame_whose_work_labels_all_fit_is_as_it_was_and_the_standing_lines_still_stop_at_a_long_one(tmp_path):
+def test_a_frame_whose_work_labels_all_fit_is_as_it_was_and_standing_lines_pass_a_long_one(tmp_path):
     """Pin: where every work label fits, nothing is passed over, and the frame is the one the frame made before,
     byte for byte (each digest was taken from the code before work labels were passed over): laid out as before at
     two sizes, packed for the session that was cut, and given to a new session; and one where the first pass over
-    the work stops at a long label that the room left over then carries. The standing lines still stop at the first
-    that does not fit, as `labels` names those not carried by a range of keys."""
+    the work stops at a long label that the room left over then carries. The standing lines pass over a long one."""
     import hashlib
 
     crossings, _ = home(tmp_path)
@@ -773,7 +772,8 @@ def test_a_frame_whose_work_labels_all_fit_is_as_it_was_and_the_standing_lines_s
     )
     store.build(standing)
     text = frame.compose(standing)
-    assert "3 standing lines did not fit and are not carried: R4 to R6; `labels` gives them." in text
+    assert "1 standing line did not fit and is not carried: R4; `labels` gives them." in text
+    assert "- R5 " in text and "- R6 " in text
 
 
 # The frames of that pin, by the first 16 characters of their digest, as the frame made them before a work label that
@@ -782,7 +782,7 @@ DIGESTS = {
     "usual": "36afbb2a27b64e25",
     "most": "36afbb2a27b64e25",
     "packed": "33215a1d2276bdb3",
-    "new": "7a7e7545d97a744f",
+    "new": "a2905cc4909e9978",
     "stopped": "1b90e46c2ced5c5b",
 }
 

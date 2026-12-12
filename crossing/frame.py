@@ -890,10 +890,9 @@ def _composed(
 
     # The standing lines cross whole while they fit at all; the work takes what is left of the
     # room, and is one reach away in any case. A frame that drops the newest standing line
-    # drops the one a waking session has never held. The standing lines stop at the first that
-    # does not fit, and those after it are named as not carried; the first pass over the work
-    # stops so too, and its rows choose the person's words below.
-    kept_standing = fit(standing, int(size * STANDING))
+    # drops the one a waking session has never held. Pass over each standing line too long.
+    # The first pass over the work stops at the first that does not fit.
+    kept_standing = fit(standing, int(size * STANDING), passing=True)
     kept_work = fit(work, int(size * WORK))
 
     # A few of the person's own words, for their tone: a sentence about someone is not their voice.
@@ -1030,10 +1029,23 @@ def _composed(
         shown = rest
         if shown:
             parts.append("## The work, newest first\n\n" + "\n".join(map(line, shown)))
-        missing = standing[len(kept_standing) :]
+        carried = {row["id"] for row in kept_standing}
+        missing = [row for row in standing if row["id"] not in carried]
         if missing:  # said by name: these are the lines a session must not go without knowing it lacks
             some = len(missing) != 1
-            named = f": {missing[0]['id']}{' to ' + missing[-1]['id'] if some else ''}" if not by_count else ""
+            ranges: list[list[str]] = []
+            for row in missing:
+                key = row["id"]
+                if (
+                    not ranges
+                    or len(key) > 20
+                    or len(ranges[-1][-1]) > 20
+                    or int(key[1:]) != int(ranges[-1][-1][1:]) + 1
+                ):
+                    ranges.append([])
+                ranges[-1].append(key)
+            names = [group[0] if len(group) == 1 else f"{group[0]} to {group[-1]}" for group in ranges]
+            named = ": " + ", ".join(names) if not by_count else ""
             parts.append(
                 f"{len(missing)} standing line{'s' if some else ''} did not fit and {'are' if some else 'is'} not "
                 f"carried{named}; `labels` gives them."
