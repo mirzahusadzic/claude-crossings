@@ -3686,6 +3686,47 @@ def _gaps(folder: Path, db: sqlite3.Connection, first: int, last: int) -> list[d
 # --- the room -------------------------------------------------------------------------------------
 
 
+def marked_at(folder: Path, key: str):
+    """The recorded moment itself, before the end-of-second allowance for twins."""
+    end = _marked_at(folder).get(key)
+    return end - datetime.timedelta(seconds=1) if end else None
+
+
+def nameable_message(folder: Path, db, row) -> bool:
+    """An unshared id that may be offered without being asked for."""
+    return (
+        row["id"] not in set(flagged(folder)) | outlived(folder)
+        and not secret(row["text"])
+        and db.execute("select count(*) from said where id = ?", (row["id"],)).fetchone()[0] == 1
+    )
+
+
+def ends(folder: Path, db, first: int, last: int) -> str:
+    rows = db.execute("select id, text from said where seq in (?, ?) order by seq", (first, last)).fetchall()
+    if not all(nameable_message(folder, db, row) for row in rows):
+        return ""
+    return f", `{clean(rows[0]['id'])}` to `{clean(rows[-1]['id'])}`"
+
+
+def said_after(folder: Path, db, key: str, by_count: bool = False) -> str:
+    left = marked_at(folder, key)
+    if left is None:
+        return ""
+    first = last = None
+    count = 0
+    for seq, stamp in db.execute("select seq, at from said where voice != 'pasted'"):
+        at = off.moment(stamp)
+        if at is not None and at > left:
+            item = (at, seq)
+            first = min(first, item) if first else item
+            last = max(last, item) if last else item
+            count += 1
+    if not count:
+        return ""
+    span = "" if by_count else ends(folder, db, first[1], last[1])
+    return f"Said after this line: {record.many(count, 'message')}{span}."
+
+
 def look(folder: Path, newest: int = 8, model: str = "") -> dict:
     """The store in outline, with no word needed: its days, its kinds of label, the newest
     labels about the work, and the line left at the door.
@@ -3703,7 +3744,9 @@ def look(folder: Path, newest: int = 8, model: str = "") -> dict:
         "days": [
             dict(r)
             for r in db.execute(
-                "select substr(at, 1, 10) as day, sum(voice = 'his') as his, sum(voice = 'session') as session, "
+                "select min(case when voice != 'pasted' then seq end) as first, "
+                "max(case when voice != 'pasted' then seq end) as last, substr(at, 1, 10) as day, "
+                "sum(voice = 'his') as his, sum(voice = 'session') as session, "
                 "sum(voice = 'pasted') as pasted from said group by day order by day"
             )
         ],
@@ -3738,6 +3781,8 @@ def look(folder: Path, newest: int = 8, model: str = "") -> dict:
         "flagged": _flagged(folder, db),  # for the person's own look alone: the door's server is not told it
         "lost": lost(folder),  # the record of when Crossings was off cannot be told: nothing is archived
     }
+    for day in out["days"]:
+        day["ends"] = ends(folder, db, day.pop("first"), day.pop("last"))
     left = db.execute("select id, text from label where kind = 'next' order by n desc limit 1").fetchone()
     if left is not None:
         # and the work labels marked after it, in the order they were written (the index's `n`): a line
@@ -3747,6 +3792,7 @@ def look(folder: Path, newest: int = 8, model: str = "") -> dict:
             (left["id"],),
         ).fetchall()
         out["left"] = {**dict(left), "anchors": _anchors(db, left["id"]), "since": [r[0] for r in since]}
+        out["after"] = said_after(folder, db, left["id"])
         _show(db, out["left"])
     for label in out["newest"]:
         label["anchors"], label["beneath"] = _anchors(db, label["id"]), _beneath(db, label["id"])

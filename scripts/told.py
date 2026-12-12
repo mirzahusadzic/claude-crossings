@@ -379,6 +379,7 @@ def page() -> str:
     crossings, _ = home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)))
     project = crossings.parent
     store.mark(crossings, "next", "session", "Find out whether the grey paint has been bought.", [D], day=DAY)
+    (crossings / "reached.jsonl").write_text('{"at":"2026-11-11T09:04:00Z","verb":"mark","ids":["N1"]}\n')
     paint = store.mark(crossings, "work", "session", "The grey paint is chosen; the hull waits.", [E], day=DAY)
     mast = store.mark(crossings, "work", "session", "The mast is stepped after the paint.", [D], day=DAY)
     store.mark(crossings, "work", "session", "The spring work, in its order.", [paint["id"], mast["id"]], day=DAY)

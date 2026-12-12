@@ -68,6 +68,8 @@ Only the newest line left at the door crosses.
 - **A long line.** It crosses before the standing lines, the work and the person's own words, and takes its room from them.
 - **Marked after it.** Beneath it stand "Marked after this line:" and the work labels written after it, in the order they were written. A line older than the work it speaks of is then seen as one.
 
+- **Said after it.** Where its moment is known, the frame counts the messages of both voices said since, if any. It names the first and last where neither looks like a key or shares an id.
+
 #### What the frame quotes of the person
 
 A frame quotes some of the person's messages, packed or not. They are those the carried work labels and the line at the door rest on, newest first. Each is cut at 300 characters.
@@ -100,7 +102,7 @@ A frame is about 9,000 characters. It never exceeds 9,500, the most a hook may c
 Where a frame is past its size, it is made again, one step at a time:
 
 1. The sentence of what the record weighs is left out.
-2. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held.
+2. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone.
 3. The sentence about other models' lines names fewer of them, down to how many they are. It is never left out.
 
 Nothing else is shortened for the size.

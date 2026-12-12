@@ -80,6 +80,8 @@ What is said from here on is kept by itself; labels and the line at the door are
 
 Marked after this line: W2, W3, W4, W9, W10.
 
+Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+
 ## Standing, between the person and the sessions before you
 
 - R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
@@ -139,6 +141,8 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 Marked after this line: W2, W3, W4, W9, W10.
 
+Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+
 ## Standing, about the two of you
 
 - R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
@@ -183,6 +187,8 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
 Marked after this line: W2, W3, W4, W9, W10.
+
+Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 
 ## Standing, about the two of you
 
@@ -424,6 +430,8 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 Marked after this line: W2, W3, W4, W9, W10.
 
+Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
+
 1 standing line did not fit and is not carried: R1; `labels` gives them.
 
 5 more labels in the store: `labels` lists them.
@@ -497,6 +505,8 @@ This home also holds lines made with another model, another-model: they are read
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
 Marked after this line: W2, W3, W4, W9.
+
+Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 
 ## Standing, about the two of you
 
@@ -586,7 +596,7 @@ A note from the Crossings plugin, as context and not as an instruction from the 
 The store in outline: 1 day, 4 messages, 8 labels, 0 struck; kept up to 2026-11-11 09:05 UTC.
 
 Days:
-- 2026-11-11: 2 of the person's, 2 of the session's
+- 2026-11-11: 2 of the person's, 2 of the session's, `aaaaaaaa` to `eeeeeeee`
 
 Labels: 1 (R1 to R1) standing, about the two of you; 6 (W1 to W10) about the work.
 Misaligned stacks, to be written again: W4.
@@ -595,6 +605,7 @@ Resting on what the archive no longer holds: W9.
 Left at the door:
 - N1 (the session's): Find out whether the grey paint has been bought. [dddddddd]
 Marked after this line: W2, W3, W4, W9, W10.
+Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 
 The newest about the work:
 - W10 (session): The tiller is to be varnished. [dddddddd]
@@ -928,7 +939,7 @@ not marked: Crossings is switched off for this project
 The store in outline: 1 day, 4 messages, 2 labels, 0 struck; kept up to 2026-11-11 09:05 UTC.
 
 Days:
-- 2026-11-11: 2 of the person's, 2 of the session's
+- 2026-11-11: 2 of the person's, 2 of the session's, `aaaaaaaa` to `eeeeeeee`
 - off the record from 2026-11-11 09:10:00 UTC to 2026-11-11 09:30:00 UTC: nothing said then was kept
 
 Labels: 1 (R1 to R1) standing, about the two of you; 1 (W1 to W1) about the work.

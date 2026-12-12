@@ -148,14 +148,14 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 
 `look` gives the room, with no word needed. It holds:
 
-- the days, and how many messages each voice has on each.
+- the days, how many messages each voice has on each, and the first and last ids where both may be named.
 - a span off the record, among the days, by its two moments.
 - the labels by kind, and how many of each.
 - the standing lines, by key and number alone.
 - how many standing lines stand beneath how many stacks.
 - the families of refusals, by the key that stands in each, with those silenced apart.
 - the labels misaligned or unresolved, by key.
-- the newest line left at the door, with the work labels marked after it.
+- the newest line left at the door, the work labels marked after it and how much was said since.
 - the eight newest labels about the work that are not cooled.
 
 #### What is cleaned

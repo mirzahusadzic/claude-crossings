@@ -758,6 +758,9 @@ def _composed(
     door_at: Callable[[int], str] | None = None  # the line at the door as carried in so much room (see below)
     reserved_turns = 0  # the turns the line at the door sets that room is reserved for (see `_made`)
     if left:
+        after = store.said_after(folder, db, left[0]["id"], by_count)
+        suffix = "\n\n" + after if after else ""
+        used += len(suffix)
         whole = line(left[0])
         room = max(DOOR, size - used - 60)
         more = " […] `labels` gives it whole." if by_count else f" […] `labels {left[0]['id']}` gives it whole."
@@ -957,7 +960,7 @@ def _composed(
         nested = any(each.startswith(NESTED) for each in ahead + others)  # its opening then says so (see `opening`)
         parts = [opening(new, beside=True) if nested else head] + ([told] if told else [])
         if left:
-            parts.append(arrival["door"] + "\n\n" + door_line)
+            parts.append(arrival["door"] + "\n\n" + door_line + suffix)
         if kept_standing:
             parts.append(arrival["standing"] + "\n\n" + "\n".join(map(line, kept_standing)))
         # The sentence of the refusals not carried follows the refusals: in their own part, where it is laid out,

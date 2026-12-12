@@ -47,6 +47,25 @@ def mark(project: str, kind: str, sentence: str, anchors: str = f"{D},{E}") -> s
     return said
 
 
+def test_said_after_the_line_counts_both_voices_and_names_only_safe_ends(tmp_path):
+    crossings, _ = home(tmp_path)
+    store.mark(crossings, "next", "session", "One more coat.", [A], day=DAY)
+    assert "Said after" not in frame.compose(crossings)
+    log = crossings / "reached.jsonl"
+    log.write_text('{"at":"2026-11-11T09:02:00Z","verb":"mark","ids":["N1"]}\n')
+    sentence = f"Said after this line: 2 messages, `{D}` to `{E}`."
+    assert sentence in frame.compose(crossings)
+    look = run(str(crossings.parent), "look")[1]
+    assert sentence in look and f"`{A}` to `{E}`" in look
+    short = "Said after this line: 2 messages."
+    assert short in frame._composed(crossings, None, False, "", True)
+    (crossings / "flagged.txt").write_text(E + "\n")
+    assert short in frame.compose(crossings)
+    assert short in run(str(crossings.parent), "look")[1]
+    log.write_text(log.read_text().replace("09:02", "09:05"))
+    assert "Said after" not in frame.compose(crossings)
+
+
 def test_the_room_names_the_work_labels_marked_after_the_line_at_the_door(tmp_path):
     crossings, _ = home(tmp_path)
     project = str(crossings.parent)

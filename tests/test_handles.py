@@ -259,7 +259,9 @@ def test_the_room_is_shown_without_a_word_and_keeps_quiet_what_was_confided(tmp_
     crossings, _ = home(tmp_path, rows)
     project = str(crossings.parent)
     out = store.look(crossings)
-    assert out["days"] == [{"day": "2026-11-11", "his": 3, "session": 2, "pasted": 1}]
+    assert out["days"] == [
+        {"day": "2026-11-11", "his": 3, "session": 2, "pasted": 1, "ends": ", `aaaaaaaa` to `11111111`"}
+    ]
     assert (out["standing"], out["work"], out["left"], out["struck"]) == (["R1"], ["W1"], None, 0)
     shown = through("look", "--cwd", project)[1]
     assert shown.startswith("The store in outline: 1 day, 5 messages, 2 labels, 0 struck; kept up to 2026-11-11 ")

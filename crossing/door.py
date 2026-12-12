@@ -394,7 +394,8 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
         (
             (d["day"], 0, ""),
             f"- {store.clean(d['day']) or 'no date'}: {d['his']} of the person's, "
-            f"{d['session']} of the session's" + (f", {d['pasted']} pasted" if d["pasted"] else ""),
+            f"{d['session']} of the session's" + (f", {d['pasted']} pasted" if d["pasted"] else "")
+            + d["ends"],
         )
         for d in out["days"]
     ]
@@ -432,6 +433,8 @@ def show_look(out: dict, bare: bool = False, named: bool = False) -> str:
         lines += ["", "Left at the door:", row_of({**out["left"], "whose": "the session's"}, named=named)]
         if out["left"].get("since"):
             lines.append(f"Marked after this line: {store.some(out['left']['since'])}.")  # as the frame says it
+        if out.get("after"):
+            lines.append(out["after"])
     if out["newest"]:
         lines += ["", "The newest about the work:"] + [
             row_of(label, whole=False, named=named) for label in out["newest"]
