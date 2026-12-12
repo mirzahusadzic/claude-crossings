@@ -1012,7 +1012,7 @@ def test_the_listing_is_pinned_at_its_size_with_the_role_on_thread(tmp_path):
     (5,846), and under the cap the tests hold. The person's side spelled `their` and `pair:them` took six characters
     more than `his` and `pair:him` (5,655). Asking `mark` and `leave` for short writing, and saying why, took 159
     more than that (5,661)."""
-    assert len(json.dumps(serve.TOOLS)) == 5819 < 5846 < 5900
+    assert len(json.dumps(serve.TOOLS)) == 5807 < 5846 < 5900
 
 
 def test_a_served_pair_answers_with_the_pair_and_names_no_file_or_folder(tmp_path):

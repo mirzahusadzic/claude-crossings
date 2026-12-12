@@ -39,7 +39,7 @@ The door to what you and the person said in this project, kept word for word und
   - `home`: This project's store (default), or the one on this computer.
 - **mark**: Write a label: a sentence or two about a stretch of the record, resting on the ids of messages. An id the archive does not hold is refused. The ids may also be labels of the same kind, which stacks them beneath this one. A label holds what the person tells and asks, and where the work stands; it is never a record of how they seem, of what works on them or of how to move them.
   - `sentence`: The label: short, a sentence or two. A long one may not fit in a frame.
-  - `anchors`: The ids it rests on: messages, or labels of its kind.
+  - `anchors`: The ids it rests on: messages, or labels.
   - `kind`: relation (the two of you), work (default), refused (rests on what was asked; its sentence is your reason) or silenced (rests on a refusal that stands no longer; its sentence says why).
   - `whose`: Whose the labelled thing is (default: the session's).
   - `home`: This project's store (default), or the one on this computer.

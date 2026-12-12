@@ -156,7 +156,7 @@ TOOLS = [
             "type": "string",
             "description": "The label: short, a sentence or two. A long one may not fit in a frame.",
         },
-        anchors={**IDS, "description": "The ids it rests on: messages, or labels of its kind."},
+        anchors={**IDS, "description": "The ids it rests on: messages, or labels."},
         kind={
             "type": "string",
             "enum": ["relation", "work", "refused", "silenced"],
