@@ -345,6 +345,13 @@ def with_trade(folder: Path, size: int | None = None, model: str = "", session: 
         store._unlocked(folder, held)
 
 
+def _headed(heading: str, stamp: str) -> str:
+    """The heading of the line at the door with the line's own moment (`stamp`) right after "door". At the
+    heading's end it read as the moment of the cut, or of the session's beginning."""
+    head = "## Left at the door"
+    return heading.replace(head, head + stamp + ",", 1) if stamp else heading
+
+
 def _nests(made: str) -> bool:
     """Whether a frame sets a turn of the session's beside a sentence of the person's."""
     return any(line.startswith(NESTED) for line in made.split("\n"))
@@ -793,7 +800,7 @@ def _composed(
     if left:
         at = store.marked_at(folder, left[0]["id"])
         stamp = store.stamp(at)
-        used += len(stamp)
+        used += len(stamp) + bool(stamp)  # and the comma after it (see `_headed`)
         after = store.said_after(folder, db, at, by_count)
         suffix = "\n\n" + after if after else ""
         used += len(suffix)
@@ -996,7 +1003,7 @@ def _composed(
         nested = any(each.startswith(NESTED) for each in ahead + others)  # its opening then says so (see `opening`)
         parts = [opening(new, beside=True) if nested else head] + ([told] if told else [])
         if left:
-            parts.append(arrival["door"] + stamp + "\n\n" + door_line + suffix)
+            parts.append(_headed(arrival["door"], stamp) + "\n\n" + door_line + suffix)
         if kept_standing:
             parts.append(arrival["standing"] + "\n\n" + "\n".join(map(line, kept_standing)))
         # The sentence of the refusals not carried follows the refusals: in their own part, where it is laid out,

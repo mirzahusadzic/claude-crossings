@@ -56,7 +56,7 @@ def test_the_stamp_follows_each_key_and_stands_on_the_lines_heading(tmp_path):
             at = store.marked_at(crossings, key)
             stamp = at.strftime("at %Y-%m-%d %H:%M UTC")
             assert not failed and answer == f"marked {key} {stamp}"
-    assert f"before this cut {stamp}\n" in frame.compose(crossings)
+    assert f"## Left at the door {stamp}, by the session before this cut\n" in frame.compose(crossings)
     (crossings / "reached.jsonl").unlink()
     assert stamp not in frame.compose(crossings)
 

@@ -165,7 +165,8 @@ def test_a_new_session_on_the_last_model_gets_the_heading_and_the_moment_the_lin
     heading = "## Left at the door before this session began"
     assert f"{heading}\n\n- N1 " in frame.compose(crossings, new=True, model=M1)
     (crossings / "reached.jsonl").write_text('{"at":"2026-11-11T09:12:34Z","verb":"mark","ids":["N1"]}\n')
-    assert f"{heading} at 2026-11-11 09:12 UTC\n\n- N1 " in frame.compose(crossings, new=True, model=M1)
+    timed = "## Left at the door at 2026-11-11 09:12 UTC, before this session began"
+    assert f"{timed}\n\n- N1 " in frame.compose(crossings, new=True, model=M1)
 
 
 def test_a_stack_by_another_model_over_the_persons_lines_lets_them_cross_as_themselves(tmp_path):

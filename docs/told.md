@@ -75,7 +75,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said from here on is kept by itself; labels and the line at the door are yours to write, as the work goes. Meet the person first: answer what they say, as yourself and briefly. Do not say you remember what is below, and make no ceremony of not remembering it. When something they say rests on what you do not hold, say so in a clause and reach for it through the door. What the person told an earlier session in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before you at 2026-11-11 09:04 UTC
+## Left at the door at 2026-11-11 09:04 UTC, by the session before you
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -241,7 +241,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
+## Left at the door at 2026-11-11 09:04 UTC, by the session before this cut
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -288,7 +288,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
+## Left at the door at 2026-11-11 09:04 UTC, by the session before this cut
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -336,7 +336,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut at 2026-11-11 09:10 UTC
+## Left at the door at 2026-11-11 09:10 UTC, by the session before this cut
 
 - N2 (session): The paint is the next thing to settle. [dddddddd]
 
@@ -383,7 +383,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut at 2026-11-11 09:10 UTC
+## Left at the door at 2026-11-11 09:10 UTC, by the session before this cut
 
 - N2 (session): The paint is the next thing to settle. [dddddddd]
 
@@ -562,7 +562,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
+## Left at the door at 2026-11-11 09:04 UTC, by the session before this cut
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
@@ -597,7 +597,7 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
+## Left at the door at 2026-11-11 09:04 UTC, by the session before this cut
 
 - N1 (session): The paint is to be bought before the yard closes, and the hull scraped first. The paint is to be bought before the yard closes, and the hull scraped first. The paint is to be bought before the yard closes, and the h […] `labels` gives it whole.
 
@@ -640,7 +640,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 This home also holds lines made with another model, another-model: they are read here, they are not this session's own, and the door gives them.
 
-## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
+## Left at the door at 2026-11-11 09:04 UTC, by the session before this cut
 
 - N1 (session): Find out whether the grey paint has been bought. [dddddddd]
 
