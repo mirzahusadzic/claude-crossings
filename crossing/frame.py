@@ -1033,7 +1033,7 @@ def _composed(
             )
         more = len(work) - len(kept_work)
         if more:
-            parts.append(f"{more} more label{'s' if more != 1 else ''} in the store: `labels` lists them.")
+            parts.append(f"{more} more label{'s' if more != 1 else ''} about the work: `labels` lists them.")
         if weighs:
             parts.append(weighs)
         if unheld:

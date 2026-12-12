@@ -88,10 +88,10 @@ ONE_ENDED = ["a1000003", "a1000006", "a1000008", "a1000012", "a1000016"]  # the 
 # row is as long as it was.
 BEFORE = {
     ("small", 9000): (3177, "53d03c0745ddd1ad894a075b0fb03dde02051c2d26ed85e5c842cfd7ef3ebba0"),
-    ("full", 9000): (8917, "8c6aa006470531dc95d9010852669fdc69fb4209034e537f179312028792371e"),
-    ("full", 9500): (9399, "e58795db19c5651ef7d98ae709064d9a62f88f80207d5422d47cb99500aebe15"),
-    ("one", 9000): (8948, "124d3f71f1760fbaee01124cbdeebfa52f6d0edc926a69416ef3bd6b1591e8cb"),
-    ("one", 9500): (9438, "1ce657111041385fec34a505f8fa46c7a7952845ddae51b692918c6d22deac5e"),
+    ("full", 9000): (8919, "fe92846093d9317fe64101c803c29558b10d001c92d0b6295c1065c41bf15b32"),
+    ("full", 9500): (9401, "7f2b55184eeebcd51145a07711153163fd1d05b6b2d4b5dbffea5610ceeed381"),
+    ("one", 9000): (8950, "7f0ab113ec36b26189da8031e2de462c958b8f49695486b29b2cd000e13a8a3e"),
+    ("one", 9500): (9440, "dee2550b975d4d2d445694e7a78471b5162b1df1897934305fe5d484dd6582fc"),
     ("small one", 9000): (3097, "fddb7bd1b742f7df2bc2bb5a957b21fee6ad273932ddfe56644a2d37b22cb572"),
 }
 
@@ -724,11 +724,11 @@ NOTHING = {
     "together": (2453, "f8d14e0c2a770cf97614fa827f799434d84be519247c9bb3f8e0be26eefc5408"),
     "unresolved": (2518, "34accea1da2cc0336db8457679489b1d4d605d22d98f792cda27f22964ba1f42"),
     "flagged": (2520, "2d8e42ce2d1886fd6d49edfc3ed3e4de96fdeb2df7f49da71973af42991c12e1"),
-    "not carried": (8954, "c7624d92b45eebfe40a1cce1d33463fe704607ecf4bd01d63c06425549dccf6c"),
+    "not carried": (8956, "6c427e862cde2d8b25b502e63615d66d72fa30ca1042c1d95d79edbb8d4f9953"),
     "least": (2257, "363cbde5dcb21e11f7d25821038d9dbd71ed95c876b5167bad56f5193a825157"),
     "new": (2534, "de3f35a0148622561057e622eceea4e0a9b883f3674b001401a696204716ce58"),
     "none": (2345, "ed243737aa04867d435bc6965ab15b2b7e0706871ae572058ca004e8a773cc24"),
-    "long": (9081, "8faa692efd6b61a99a14127d549e2ca81eddcfe5e47a425efeda181604c08b3d"),
+    "long": (9083, "7c1649ea4e4d9c5967bd1d60270ff4426b270400a13d5b0784e13cdef1adbc42"),
 }
 
 
@@ -1121,7 +1121,7 @@ def test_five_families_of_600_characters_cross_in_words_at_9000_and_what_gave_wa
             f"{left[0]}{' to ' + left[-1] if some else ''}; `labels` gives them."
         ) in on
     work = {line.split(" (")[0].split()[-1] for line in on.split("\n") if line.startswith(("- W", "     ↳ W"))}
-    assert f"{120 - len(work)} more labels in the store: `labels` lists them." in on
+    assert f"{120 - len(work)} more labels about the work: `labels` lists them." in on
     account: dict = {}
     assert frame._made(crossings, None, False, "", SESSION, account=account) == on and len(nested(on)) == 10
     as_long = made(tmp_path / "as long", full=True, door_text=DOOR + " " + "x" * (account["nested"] - 1))

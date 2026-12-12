@@ -495,7 +495,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 1 standing line did not fit and is not carried: R1; `labels` gives them.
 
-1 more label in the store: `labels` lists them.
+1 more label about the work: `labels` lists them.
 
 The session's turns did not all fit beside `dddddddd`.
 
@@ -572,7 +572,7 @@ Said after this line: 1 message, `eeeeeeee` to `eeeeeeee`.
 
 1 standing line did not fit and is not carried: R1; `labels` gives them.
 
-5 more labels in the store: `labels` lists them.
+5 more labels about the work: `labels` lists them.
 
 1 label rests on what the archive no longer holds: W9; `labels` gives them.
 
@@ -607,7 +607,7 @@ Said after this line: 1 message.
 
 1 standing line did not fit and is not carried; `labels` gives them.
 
-2 more labels in the store: `labels` lists them.
+2 more labels about the work: `labels` lists them.
 
 1 label rests on what the archive no longer holds; `labels` gives them.
 
@@ -694,7 +694,7 @@ This home also holds lines made with 8 other models: they are read here, they ar
 
 1 standing line did not fit and is not carried; `labels` gives them.
 
-1 more label in the store: `labels` lists them.
+1 more label about the work: `labels` lists them.
 
 The store holds 2 messages of the person's and 2 of the sessions before you, from 2026-11-11 to 2026-11-11, and 11 labels.
 

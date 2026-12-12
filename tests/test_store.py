@@ -564,7 +564,7 @@ def test_a_frame_never_outgrows_what_a_hook_may_carry(tmp_path):
     assert len(frame.compose(crossings)) <= frame.MOST and len(frame.compose(crossings, 40000)) <= frame.MOST
     with started_by("cli"):
         text = json.loads(hook.carried(event))["hookSpecificOutput"]["additionalContext"]
-    assert len(text) <= frame.MOST < 10000 and "more labels in the store: `labels` lists them." in text
+    assert len(text) <= frame.MOST < 10000 and "more labels about the work: `labels` lists them." in text
 
 
 def test_the_frame_hook_is_wired_to_new_sessions_and_cuts_and_runs_from_its_script(tmp_path):
@@ -916,7 +916,7 @@ def test_a_new_sessions_frame_never_outgrows_what_a_hook_may_carry(tmp_path):
     assert len(text) <= frame.MOST < 10000 and text.startswith(frame.opening(new=True))
     assert (
         "standing lines did not fit and are not carried: " in text
-        and "more labels in the store: `labels` lists them." in text
+        and "more labels about the work: `labels` lists them." in text
     )
     assert text.endswith("of the sessions before you, from 2026-11-11 to 2026-11-11, and 279 labels.\n")
     for size in range(len(frame.opening(new=True)) + 600, frame.MOST + 1, 97):

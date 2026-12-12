@@ -193,7 +193,7 @@ def fuller_at_home(folder: Path):
     return at_home(folder, ids + extra, labels, anchors + tuple(("N1", each) for each in ids))
 
 
-MORE = re.compile(r"\d+ more labels? in the store: `labels` lists them\.")
+MORE = re.compile(r"\d+ more labels? about the work: `labels` lists them\.")
 
 
 def test_over_every_size_the_cuts_frame_is_within_it_and_carries_the_sentence_whole_or_not_at_all(tmp_path):

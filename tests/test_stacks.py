@@ -651,7 +651,7 @@ def test_a_frame_stays_within_its_size_however_many_labels_lost_their_ground(tmp
         assert "30 labels rest on what the archive no longer holds: W1001, W1002, " in text, size
         assert (
             "W1024 and 6 more; `labels` gives them." in text
-            and "more labels in the store: `labels` lists them." in text
+            and "more labels about the work: `labels` lists them." in text
         ), size
         assert "## Left at the door" in text and "## The person's own words" in text, size
 
