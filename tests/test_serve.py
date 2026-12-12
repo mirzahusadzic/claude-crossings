@@ -409,7 +409,7 @@ def test_a_line_left_at_the_door_is_to_say_what_the_work_is_for(tmp_path):
     stays as small as it was held to be."""
     leave = next(each for each in serve.TOOLS if each["name"] == "leave")["description"]
     assert "where things stand, what is open and what the work is for" in leave
-    assert "among them the message where the person said what for" in leave and len(leave) < 400
+    assert "among them the one where the person said what for" in leave and len(leave) < 400
     crossings, _ = home(tmp_path)
     store.mark(crossings, "next", "session", "The hull is painted grey because the old paint peels.", [D])
     carried = frame.compose(crossings)

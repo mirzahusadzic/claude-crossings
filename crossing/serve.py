@@ -172,7 +172,7 @@ TOOLS = [
     tool(
         "leave",
         "Leave a line for the session after the next cut: a few sentences on where things stand, what is open "
-        "and what the work is for. It rests on ids like a label, among them the message where the person said "
+        "and what the work is for. It rests on the ids of messages, among them the one where the person said "
         "what for. Only the newest is carried. " + store.FOR,
         ("sentence", "anchors"),
         sentence={
