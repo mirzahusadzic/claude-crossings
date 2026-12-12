@@ -301,7 +301,7 @@ A later session may judge a refusal again, or put it to rest. Each move is a lab
 
 A refusal, every judgment of it and every silencing of it are one family. The family is named by the key of its first refusal, whichever of them a later mark names. It keeps that name whether or not that first label is still there.
 
-- **Its rows.** A row of the family names the first refusal as a stack names a line, as `X3@1a2b3c`.
+- **Its rows.** A row of the family names the first refusal as a stack names a line, as `X3@1a2b3c`. A bare key such as `X3` on a hand-written row names the same family.
 - **No stack.** A family is no stack. None of a stack's rules is asked of it, and it never gets deeper.
 - **The one that stands.** The newest sound label of a family, in the order of writing, is the one that stands. A sound label is neither misaligned nor unresolved ([the four states](#the-four-states)). The others are cooled beneath it.
 - **Silenced.** Where the one that stands is a silencing, the family is silenced. It crosses no more, and stays in the pages with its whole run.

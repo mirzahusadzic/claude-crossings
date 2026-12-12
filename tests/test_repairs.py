@@ -142,6 +142,20 @@ def test_third_stack(tmp_path):
     assert store.look(folder)["misaligned"] == ["W4"]
 
 
+def test_bare_family_key(tmp_path):
+    folder, _ = home(tmp_path)
+    with (folder / "hand-over.md").open("a") as out:
+        print(f"| X1 | Stop | session | `{A}` |", file=out)
+        print(f"| X2 | Still stop | session | X1, `{B}` |", file=out)
+        print(f"| S1 | Enough | both | `X2`, `{B}` |", file=out)
+    store.build(folder)
+    assert [r["id"] for r in store.listed(folder, ids=("X2",))["labels"]] == ["X1", "X2", "S1"]
+    assert store.listed(folder, ids=("X1",))["labels"][0]["state"] == "cooled"
+    assert store.strike(folder, "X1")["struck"]
+    assert store.mark(folder, "refused", "session", "Still.", ["S1", A])["written"]
+    assert store.families(store.labels(folder))["X3"] == "X1"
+
+
 if __name__ == "__main__":
     for name, test in sorted(globals().items()):
         if name.startswith("test_"):

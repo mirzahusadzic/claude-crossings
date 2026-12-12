@@ -96,7 +96,7 @@ KEY = re.compile(r"[RWNXS]\d+")
 # in the same form, and so does a silencing, and neither is a stack (see `_stood`): only their rows
 # are read for such a key. In every other row it is no line, and is passed over as it always was
 # (STACKED).
-BENEATH = re.compile(r"\b([RWXS]\d+)@([0-9a-f]{6})\b")
+BENEATH = re.compile(r"\b([RWXS]\d+)(?:@([0-9a-f]{6})|(?!@))\b")
 STACKED = re.compile(r"\b([RW]\d+)@([0-9a-f]{6})\b")
 # What a build finds each label to be. Carried: it stands by itself, or is the top of a stack.
 # Cooled: it stands beneath a stack that is sound, which is carried in its place. Misaligned: a
@@ -107,7 +107,7 @@ STACKED = re.compile(r"\b([RW]\d+)@([0-9a-f]{6})\b")
 STATES = ("carried", "cooled", "misaligned", "unresolved")
 # A pasted text's id, as an anchor is written: its message's id and a number, between backticks.
 SPECIAL_ID = re.compile(r"`([0-9a-f]{8}\+\d+|=[A-Za-z0-9_-]{1,128}(?:\+\d+)?)`")
-MADE = 11  # the make of the database: one of another make is built again before it is read (5: anchors by label;
+MADE = 12  # the make of the database: one of another make is built again before it is read (5: anchors by label;
 # 6: a paste ends at the closing tag of its own id; 7: a label of the kind refused, which an older make never read;
 # 8: a label of the kind silenced; 9: each anchor with the message it rests on; 10: exact anchors)
 # Which model wrote a label is kept beside the pages, not in them, so that every page reads as it did.
@@ -4401,7 +4401,10 @@ def _marked(
             "| # | Label | Whose | Anchors |\n| --- | --- | --- | --- |\n",
             encoding="utf-8",
         )
-    cell = [f"`{line}@{beneath[line]['was'] if letter in 'XS' else digest(beneath[line]['text'])}`" for line in lines]
+    cell = []
+    for line in lines:
+        was = beneath[line]["was"] if letter in "XS" else digest(beneath[line]["text"])
+        cell.append(f"`{line}@{was}`" if was else f"`{line}`")
     cell += [f"`{a}`" for a in anchors]
     record.add(
         page, f"| {key} | {text} | {whose} | {', '.join(cell)} |\n"
