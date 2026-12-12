@@ -340,7 +340,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 - N2 (session): The paint is the next thing to settle. [dddddddd]
 
-Marked after this line: W11, W12.
+Marked after this line: W11, W12, W13.
 
 ## Standing, about the two of you
 
@@ -354,13 +354,11 @@ Marked after this line: W11, W12.
      ↳ W12 (session): The brushes are bought. [dddddddd]
      ↳ W11 (session): The paint is to be bought before spring. [dddddddd]
      ↳ W10 (session): The tiller is to be varnished. [dddddddd]
-     ↳ W3 (session): The mast waits. [dddddddd]
      ↳ W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
 ## The work, newest first
 
-- W4 (session): The spring work, in its order. (to be written again: a line beneath it changed) [W2, W3]
-- W2 (session): The grey paint is chosen; the hull waits. [eeeeeeee]
+- W13 (session): The paint comes before the mast. [W2, W3]
 
 1 label rests on what the archive no longer holds: W9; `labels` gives them.
 
@@ -389,7 +387,7 @@ What is said is kept by itself; labels and the line at the door are yours to wri
 
 - N2 (session): The paint is the next thing to settle. [dddddddd]
 
-Marked after this line: W11, W12.
+Marked after this line: W11, W12, W13.
 
 ## Standing, about the two of you
 
@@ -404,12 +402,10 @@ Marked after this line: W11, W12.
 
 ## The work, newest first
 
+- W13 (session): The paint comes before the mast. [W2, W3]
 - W12 (session): The brushes are bought. [dddddddd]
 - W11 (session): The paint is to be bought before spring. [dddddddd]
 - W10 (session): The tiller is to be varnished. [dddddddd]
-- W4 (session): The spring work, in its order. (to be written again: a line beneath it changed) [W2, W3]
-- W3 (session): The mast waits. [dddddddd]
-- W2 (session): The grey paint is chosen; the hull waits. [eeeeeeee]
 - W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 
 1 label rests on what the archive no longer holds: W9; `labels` gives them.
@@ -565,11 +561,13 @@ The rest is one reach away, through the door's tools, which bear these names:
 
 What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
 
-## Left at the door by the session before this cut
+## Left at the door by the session before this cut at 2026-11-11 09:04 UTC
 
 - N1 (session): The paint is to be bought before the yard closes, and the hull scraped first. The paint is to be bought before the yard closes, and the hull scraped first. The paint is to be bought before the yard closes, and the h […] `labels` gives it whole.
 
 Marked after this line: 2 work labels.
+
+Said after this line: 1 message.
 
 1 standing line did not fit and is not carried; `labels` gives them.
 
@@ -879,6 +877,19 @@ thread takes one of two roles: pair:me or pair:them.
 No such label: W99.
 ````
 
+### `labels` {"day": "2026-11-01"}
+
+````text
+No label of that kind or day.
+1 standing line about the two of you (R1 to R1) is not listed here: labels of the kind relation.
+````
+
+### `leave` {}
+
+````text
+leave needs a sentence and at least one anchor.
+````
+
 ### `leave` {"sentence": "The paint is the next thing to settle.", "anchors": ["dddddddd"]}
 
 ````text
@@ -924,6 +935,182 @@ mark needs a sentence and at least one anchor.
 
 ````text
 not marked: no such message in the archive: ffffffff
+````
+
+### `mark` {"sentence": "The paint comes before the mast.", "anchors": ["W2", "W3"]}
+
+````text
+marked W13, in place of W4 at 2026-11-11 09:10 UTC
+````
+
+## Other answers of the door
+
+### Where labels hold only some of the words
+
+````text
+find "yard keel" (no message holds all of these words; any of them)
+1 older line at the door holds these words; the newest is N2.
+
+Labels (holding any of these words):
+- W2 (work, session): The yard sent the estimate. [22222222+1]
+- N2 (next, session): The yard needs the colour. [22222222+1, 22222222]
+- R3 (relation, session): a standing line about the two of you, not recited here; `labels R3` gives it.
+2 more labels hold one of these words.
+
+Said:
+- `22222222` the person, 2026-11-11 09:07 UTC: The [yard] replied. [pasted: 9 characters] (labels: N1, N2, R2, R4)
+
+For any of these in its place: thread <id>.
+````
+
+### A stack of standing lines
+
+````text
+The store in outline: 1 day, 8 messages, 8 labels, 0 struck; kept up to 2026-11-11 09:09 UTC.
+
+Days:
+- 2026-11-11: 4 of the person's, 4 of the session's, 1 pasted, `aaaaaaaa` to `44444444`
+
+Labels: 4 (R1 to R4) standing, about the two of you; 2 (W1 to W2) about the work; 1 of the standing lines stands beneath 1 stack.
+
+Left at the door:
+- N2 (the session's): The yard needs the colour. [22222222+1, 22222222]
+
+The newest about the work:
+- W2 (session): The yard sent the estimate. [22222222+1]
+- W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+From here: labels (by kind, by day or by id), find, thread.
+````
+
+````text
+- R3 (session): The yard and the boat. [R2]
+  - R2 (session, 2026-11-11, cooled beneath R3): The yard writes to the person. [22222222]
+````
+
+### A paste in a thread
+
+````text
+thread of `22222222+1`: 1 message, in the order they were said
+
+1. `22222222+1` pasted by the person, 2026-11-11 09:07 UTC, the one you named (labels: W2, N1, N2):
+    > Two tins.
+
+Labels resting here:
+- W2 (work, session): The yard sent the estimate.
+- N1 (next, session): The yard needs an answer.
+- N2 (next, session): The yard needs the colour.
+````
+
+### One page of a pair
+
+````text
+thread of `22222222+1` with the role `pair:them`: the person's turn, 2 messages, and the session's answer, 2 messages, in the order they were said
+
+1 message of this pair stands before the one you named and is not shown here; the pair begins at `11111111`.
+
+2. `22222222` the person, 2026-11-11 09:07 UTC:
+    > The yard replied. [pasted: 9 characters]
+
+The person pasted 1 text into it, not shown here, the one you named among them: `22222222+1` (9 characters); thread gives it in its place.
+
+2 messages of this pair come after this page, the last of them `44444444`; thread of `33333333` with the role `pair:them` goes on from there.
+
+The pair before this one begins at `eeeeeeee`, and the pair after it at `33333333`; thread with the role `pair:me` gives each.
+
+Labels resting here: R2, R4. 2 lines left at the door rest here too, the newest of them N2.
+Resting on what was pasted into this pair: W2 on `22222222+1`. 2 lines left at the door rest there too, the newest of them N2.
+````
+
+### Where only lines at the door rest on a pair and its paste
+
+````text
+2 lines left at the door rest here, the newest of them N2.
+````
+
+````text
+2 lines left at the door rest on what was pasted into this pair, the newest of them N2.
+````
+
+### A span still open and lines that could not be read
+
+````text
+The store holds 4 messages of the person's and 4 of the session's (282 characters, 2026-11-11 to 2026-11-11), 8 labels, and 0 struck. Of the labels: 1 cooled, 0 misaligned, 0 unresolved. It also holds 1 pasted text, kept apart from the person's words. 1 line of the archive could not be read and was passed over. Crossings was off here 1 time, the last still open: nothing said while it was off is kept. 1 line of the record of when Crossings was off could not be read and was passed over. The record of when Crossings was off in this project is missing, shorter than it was, or holds a line that cannot be read as a span, so nothing more is archived here until the person switches Crossings on again.
+````
+
+### Spans in a thread and in the outline
+
+````text
+(Crossings was off from 2026-11-11 09:10:00 UTC to 2026-11-11 09:30:00 UTC: nothing said then was kept.)
+````
+
+````text
+(Crossings was off from 2026-11-11 09:10:00 UTC on, and is still off: nothing said then was kept.)
+````
+
+````text
+The store in outline: 1 day, 8 messages, 8 labels, 0 struck; kept up to 2026-11-11 09:09 UTC.
+
+Days:
+- 2026-11-11: 4 of the person's, 4 of the session's, 1 pasted, `aaaaaaaa` to `44444444`
+- off the record from 2026-11-11 09:10:00 UTC on, still off: nothing said then was kept
+
+Labels: 4 (R1 to R4) standing, about the two of you; 2 (W1 to W2) about the work; 1 of the standing lines stands beneath 1 stack.
+
+Left at the door:
+- N2 (the session's): The yard needs the colour. [22222222+1, 22222222]
+
+The newest about the work:
+- W2 (session): The yard sent the estimate. [22222222+1]
+- W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+From here: labels (by kind, by day or by id), find, thread.
+````
+
+### An undated message and an empty store
+
+````text
+thread of `aaaaaaaa`: 1 message, in the order they were said
+
+1. `aaaaaaaa` the person, no time, the one you named (labels: R1):
+    > My boat is called Tern.
+    > Its mooring is number 41, by the café.
+
+Labels resting here:
+- R1 (relation, theirs): Their boat is called Tern and lies at mooring 41.
+````
+
+````text
+The store holds nothing yet.
+````
+
+### The ends of long lists and a silencing that holds here alone
+
+````text
+- W1 (both, 2026-11-11): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+2 more, older: name a kind or a day.
+````
+
+````text
+Not given for room: R1, R2.
+````
+
+````text
+- S1 (silenced, session, 2026-11-11, at rest here: X2 stands for another model alone): The paint is dry. [X1, eeeeeeee]
+````
+
+### What `leave` names where no label rests on a message
+
+````text
+marked N1
+
+The record weighs these, and no label rests on them: `22222222`, `11111111`; `thread` gives each in its place. at 2026-11-11 09:10 UTC
+````
+
+````text
+marked N2
+
+The record weighs this one, and no label rests on it: `22222222`; `thread` gives it in its place. at 2026-11-11 09:10 UTC
 ````
 
 ## What `find` answers where it shows a message in part
@@ -1092,6 +1279,10 @@ The door has these handles: ….
 ````
 
 ````text
+Method not found
+````
+
+````text
 Nothing came back.
 ````
 
@@ -1115,4 +1306,32 @@ This is the person's to run, from their own terminal or with the plugin's comman
 
 ````text
 The frame and the hand-over are for sessions a person sits in, and this one is not, so nothing was carried.
+````
+
+````text
+The setting CROSSING_HOME names a place inside this project, so it was not followed.
+````
+
+````text
+The setting CROSSING_HOME names no absolute path, so it was not followed.
+````
+
+````text
+A file of this project's home is a link, so nothing was written.
+````
+
+````text
+An id given here cannot name a file (letters, digits, - and _ alone), so nothing was written.
+````
+
+````text
+The home was held by another act for five seconds, so the index was not made again this time; the plain files are as they were, and the next read or build makes it.
+````
+
+````text
+This computer's python3 has no full-text search (FTS5) in its sqlite3, so the store cannot be searched; what is said is still kept in plain files.
+````
+
+````text
+The record of when Crossings was off in this project is missing, shorter than it was, or holds a line that cannot be read as a span, so nothing more is archived here until the person switches Crossings on again.
 ````

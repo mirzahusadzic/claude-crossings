@@ -129,6 +129,26 @@ def test_the_doors_answers_the_made_up_store_never_called_for_are_on_the_page():
                 assert run.strip() in PAGE, run
 
 
+def test_the_page_shows_the_other_answers_of_the_door():
+    for text in (
+        door.LINKED, door.UNNAMED, door.UNBUILT, door.LOST, store.NO_SEARCH,
+        door.ASTRAY.format("CROSSING_HOME"), door.RELATIVE.format("CROSSING_HOME"),
+        "Method not found", "leave needs a sentence and at least one anchor.",
+        "The store holds nothing yet.", "the last still open", "of the archive could not be read",
+        "of the record of when Crossings was off could not be read", "on, still off",
+        "on, and is still off", "Crossings was off from", "pasted by the person",
+        "before the one you named", "after this page", "the one you named among them",
+        "Resting on what was pasted into this pair:", "lines left at the door rest",
+        "Labels (holding any of these words):", "not recited here", "one of these words.",
+        "No label of that kind or day.", "more, older: name a kind or a day.",
+        "Not given for room:", "of the standing lines stand", "cooled beneath", "at rest here:",
+        "in place of W4", "Said after this line: 1 message.",
+        "The record weighs these, and no label rests on them:",
+        "The record weighs this one, and no label rests on it:",
+    ):  # fmt: skip
+        assert text in PAGE, text
+
+
 def test_what_the_module_refuses_a_call_with_is_on_the_page():
     """Guard: a session whose call the hooks module refuses is told why in a sentence of the module's own, and
     none of the three was on the page; nor was what `thread` answers for an id two messages share."""

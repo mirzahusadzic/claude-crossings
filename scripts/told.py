@@ -117,6 +117,8 @@ def answered(project: Path) -> str:
         ("thread", {"id": A, "role": "pair:me"}),  # the person's first turn answers no turn of the session's: no pair
         ("thread", {"id": D, "role": "pair"}),  # a role that is neither of the two is refused
         ("labels", {"ids": ["W99"]}),
+        ("labels", {"day": "2026-11-01"}),
+        ("leave", {}),
         ("leave", {"sentence": "The paint is the next thing to settle.", "anchors": [D]}),
         ("find", {"words": "grey"}),
         # the first label about the work marked after a line at the door: the answer says the line may be overtaken
@@ -124,6 +126,7 @@ def answered(project: Path) -> str:
         ("mark", {"sentence": "The brushes are bought.", "anchors": [D]}),  # and the next one does not
         ("mark", {"sentence": "", "anchors": []}),
         ("mark", {"sentence": "The keel is sound.", "anchors": ["ffffffff"]}),
+        ("mark", {"sentence": "The paint comes before the mast.", "anchors": ["W2", "W3"]}),
     ]
     out = []
     with started_by("cli"), set_to(CLAUDE_PROJECT_DIR=str(project)):
@@ -317,6 +320,8 @@ def by_count() -> str:
     with open(crossings / "labels" / f"{DAY}.md", "a", encoding="utf-8") as handle:
         handle.write(unheld)
     store.build(crossings)
+    with patch.object(store, "pull_time", lambda: "2026-11-11T09:04:00+00:00"):
+        store.reached(crossings, "mark", ["N1", D])
     return frame._composed(crossings, frame.LEAST, False, "", by_count=True)
 
 
@@ -371,6 +376,94 @@ def standing() -> str:
     with started_by("cli"), set_to(CLAUDE_PROJECT_DIR=str(crossings.parent)):
         text, _ = serve.call("crossing", {})
     return text
+
+
+def other_answers() -> str:
+    """Short examples of the other branches of the door's lists, pairs and status."""
+    paste = 'The yard replied. <pasted_content id="abcd">Two tins.</pasted_content id="abcd">'
+    rows = [
+        *ROWS, row("user", "11111111", 6, "One more thing."), row("user", "22222222", 7, paste),
+        row("assistant", "33333333", 8, "I have the estimate."), row("assistant", "44444444", 9, "Two tins."),
+    ]  # fmt: skip
+    folder, _ = home(Path(tempfile.mkdtemp(dir=DATA)), rows)
+    asked = "22222222+1"
+    for kind, text, anchors in (
+        ("work", "The yard sent the estimate.", [asked]),
+        ("next", "The yard needs an answer.", [asked, "22222222"]),
+        ("next", "The yard needs the colour.", [asked, "22222222"]),
+        ("relation", "The yard writes to the person.", ["22222222"]),
+        ("relation", "The yard and the boat.", ["R2"]),
+        ("relation", "The yard has the person's address.", ["22222222"]),
+    ):
+        store.mark(folder, kind, "session", text, anchors, day=DAY)
+    parts = []
+
+    def show(title: str, *texts: str) -> None:
+        parts.append(f"### {title}\n\n" + "\n\n".join(fenced(text) for text in texts))
+
+    with set_to(CLAUDE_PROJECT_DIR=str(folder.parent)), started_by("cli"):
+        show("Where labels hold only some of the words", serve.call("find", {"words": "yard keel"})[0])
+        show("A stack of standing lines", serve.call("look", {})[0], serve.call("labels", {"ids": ["R3"]})[0])
+        show("A paste in a thread", serve.call("thread", {"id": asked, "around": 0})[0])
+        with patch.object(store, "PAIRED", 55):
+            show("One page of a pair", serve.call("thread", {"id": asked, "role": "pair:them"})[0])
+        show(
+            "Where only lines at the door rest on a pair and its paste",
+            door.rested([(["N1", "N2"], "")], ["N1", "N2"], "Labels resting here: ", "here", "here"),
+            door.rested(
+                [(["N1", "N2"], " on `22222222+1`")],
+                ["N1", "N2"],
+                "Resting on what was pasted into this pair: ",
+                "on what was pasted into this pair",
+                "there",
+            ),
+        )
+        span = {"off": "2026-11-11 09:10:00 UTC", "on": "2026-11-11 09:30:00 UTC"}
+        with patch.object(off, "now", lambda: "2026-11-11T09:10:00+00:00"):
+            store.switch(folder.parent, "off")
+        held = dict(store.status(folder), unread=1, off_unread=1, lost=True)
+        with patch.object(store, "status", return_value=held):
+            show("A span still open and lines that could not be read", serve.call("status", {})[0])
+        show(
+            "Spans in a thread and in the outline",
+            door.gap(span).strip(),
+            door.gap(dict(span, on="")).strip(),
+            serve.call("look", {})[0],
+        )
+
+    undated = store.thread(folder, A, 0)
+    undated["said"][0]["at"] = ""
+    show(
+        "An undated message and an empty store",
+        door.show_thread(undated),
+        door.holding(folder, dict.fromkeys(("his", "session", "pasted", "labels", "struck"), 0), True),
+    )
+    label = store.listed(folder, ids=("W1",))["labels"][0]
+    show(
+        "The ends of long lists and a silencing that holds here alone",
+        door.show_labels({"labels": [label], "more": 2, "quiet": []}, False, True),
+        door.fitted("", [("R1", "x" * 24001), ("R2", "y")], "", 24000).strip(),
+        door.row_of(
+            dict(
+                label,
+                id="S1",
+                kind="silenced",
+                elsewhere="X2",
+                whose="session",
+                text="The paint is dry.",
+                anchors=["X1", E],
+            )
+        ),
+    )
+    rows = [*ROWS, row("user", "11111111", 6, "Check the keel."), row("user", "22222222", 7, "And the rudder.")]
+    folder, _ = home(Path(tempfile.mkdtemp(dir=DATA)), rows)
+    with set_to(CLAUDE_PROJECT_DIR=str(folder.parent)), started_by("cli"):
+        show(
+            "What `leave` names where no label rests on a message",
+            serve.call("leave", {"sentence": "The hull is first.", "anchors": [D]})[0],
+            serve.call("leave", {"sentence": "The keel comes next.", "anchors": ["11111111"]})[0],
+        )
+    return "\n\n".join(parts)
 
 
 @patch.object(store, "pull_time", lambda: "2026-11-11T09:10:00+00:00")
@@ -455,6 +548,7 @@ def page() -> str:
         "## A session resumed where another worked since it last spoke\n\n" + fenced(hook.moved_on()),
         "## A session that starts in a folder below another home's folder\n\n" + fenced(below()),
         "## What the door's tools answer, from the made-up store\n\n" + answered(project),
+        "## Other answers of the door\n\n" + other_answers(),
         "## What `find` answers where it shows a message in part\n\n" + fenced(excerpted()),
         "## What `leave` and `mark` answer where a line or a label comes in long\n\n" + long_marked(),
         "## What `look`, `labels` and `status` say of a refusal put to rest for another model alone: it stands for the "
@@ -475,6 +569,8 @@ def page() -> str:
         "## What the door's server says where it could not answer\n\n"
         + "\n\n".join(fenced(said_by_server(words)) for words in SERVER_REFUSES)
         + "\n\n"
+        + fenced(serve.handle({"method": "unknown"})["error"]["message"])
+        + "\n\n"
         + fenced("Nothing came back."),  # what it says where the door gave no words
         "## What the door says in place of an answer\n\n"
         + "\n\n".join(
@@ -485,6 +581,13 @@ def page() -> str:
                 door.BELOW_BARE,
                 door.PERSONS,
                 door.UNSEATED,
+                door.ASTRAY.format("CROSSING_HOME"),
+                door.RELATIVE.format("CROSSING_HOME"),
+                door.LINKED,
+                door.UNNAMED,
+                door.UNBUILT,
+                store.NO_SEARCH,
+                door.LOST,
             )
         ),
     ]
