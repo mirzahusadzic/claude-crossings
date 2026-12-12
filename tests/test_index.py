@@ -212,7 +212,8 @@ def test_what_is_said_off_the_record_is_kept_neither_way(tmp_path):
     append(path, [spoken(94, off.now())])
     assert kept(crossings, path, 1) is True
     same_as_whole(project, crossings, ids(1, 92, 94))
-    assert "Nothing in the store holds these words" in through("find", "zeppelin", "--cwd", str(project))[1]
+    missed = through("find", "zeppelin", "--cwd", str(project))[1]
+    assert missed.startswith('find "zeppelin"\nNothing in the store holds these words')  # and no word of partial hits
     assert not any(r["id"] in ids(90, 91) for r in store._archived(crossings))
 
 

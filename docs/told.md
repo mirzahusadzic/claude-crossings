@@ -799,14 +799,14 @@ For any of these in its place: thread <id>.
 ### `find` {"words": "zeppelin"}
 
 ````text
-find "zeppelin" (no message holds all of these words; these hold some of them)
+find "zeppelin"
 Nothing in the store holds these words. That is a miss, not a no: try other words.
 ````
 
 ### `find` {"words": "moring"}
 
 ````text
-find "moring" (no message holds all of these words; these hold some of them)
+find "moring"
 Nothing in the store holds these words. That is a miss, not a no: try other words.
 Nearest words that are there: mooring (2).
 ````

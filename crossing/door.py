@@ -342,11 +342,13 @@ def runs(said: list[dict]) -> list[dict]:
 
 
 def show_find(out: dict, named: bool = False) -> str:
+    found = bool(out["labels"] or out.get("older") or out["said"])
+    some = found and not out["all_words"]  # said of what is shown below, so never on a miss
     lines = [
         f'find "{store.clean(out["asked"])}"'
-        + ("" if out["all_words"] else " (no message holds all of these words; these hold some of them)")
+        + (" (no message holds all of these words; these hold some of them)" if some else "")
     ]
-    if not (out["labels"] or out.get("older") or out["said"]):
+    if not found:
         near = ", ".join(f"{store.clean(word)} ({n})" for word, n in out["nearest"])
         return (
             lines[0]
