@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from test_edges import set_to  # noqa: E402
 from test_store import DATA, ROWS, A, B, D, E, home, row, started_by  # noqa: E402  (and its data folder: nothing reaches the real home)  # noqa: E402  (the made-up store's messages, and one made of a row)
 
-from crossing import door, frame, hook, layer, off, serve, store  # noqa: E402
+from crossing import door, feedback, frame, hook, layer, off, serve, store  # noqa: E402
 
 DAY = "2026-11-12"  # the day of the made-up labels, so that the page is the same on every run
 
@@ -475,6 +475,23 @@ def other_answers() -> str:
     return "\n\n".join(parts)
 
 
+def past_readings() -> str:
+    """The line that says what the readings are, and two made-up ones: one with both of the reader's
+    answers, and one where the second reading was not made."""
+    row = {
+        "claim": "3f6f54042e420ad8" * 4,
+        "source": "0af1" * 8,
+        "records": "c" * 64,
+        "kind": "task",
+        "predicted": "fulfilled",
+        "observed": "gap",
+        "baseline": "no",
+        "repeat": "no",
+    }
+    later = dict(row, source="1bf2" * 8, kind="part", observed="rests", baseline="yes", repeat=None)
+    return "\n".join([feedback.TITLE, feedback._line(row), feedback._line(later)])
+
+
 @patch.object(store, "pull_time", lambda: "2026-11-11T09:10:00+00:00")
 def page() -> str:
     """The page: every sentence Crossings can tell a session, in the order a session meets them."""
@@ -564,6 +581,8 @@ def page() -> str:
         "## A session resumed where another worked since it last spoke\n\n" + fenced(hook.moved_on()),
         "## A session that starts in a folder below another home's folder\n\n" + fenced(below()),
         "## What the door's tools answer, from the made-up store\n\n" + answered(project),
+        "## What follows `look`, and a frame with room, where frame-loop kept past readings\n\n"
+        + fenced(past_readings()),
         "## Other answers of the door\n\n" + other_answers(),
         "## What `find` answers where it shows a message in part\n\n" + fenced(excerpted()),
         "## What `leave` and `mark` answer where a line or a label comes in long\n\n" + long_marked(),

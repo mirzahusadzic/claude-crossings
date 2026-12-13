@@ -979,6 +979,14 @@ not marked: no such message in the archive: ffffffff
 marked W13 at 2026-11-11 09:10 UTC, in place of W4
 ````
 
+## What follows `look`, and a frame with room, where frame-loop kept past readings
+
+````text
+Local check history from frame-loop. These are past readings only. They grant no approval.
+task 3f6f54042e42 · fulfilled → gap · baseline no · repeat no · runs/0af10af10af10af10af10af10af10af1
+part 3f6f54042e42 · fulfilled → rests · baseline yes · runs/1bf21bf21bf21bf21bf21bf21bf21bf2
+````
+
 ## Other answers of the door
 
 ### Where labels hold only some of the words

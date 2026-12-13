@@ -19,7 +19,7 @@ A session reaches the store through eight tools. Every tool takes `home`: `here`
 | `mark` | Writes a label: a short line, the ids it rests on, its kind, and whose it is. |
 | `leave` | Writes a line for the session that wakes after the next cut. The line is the session's own, resting on messages. |
 | `status` | What the store holds, in one line. |
-| `crossing` | The frame the next session would be given if the cut came now, to the last character. It reads and writes nothing else. |
+| `crossing` | The frame the next session would be given if the cut came now, to the last character. It writes nothing. |
 
 #### What `mark` and `leave` write
 
@@ -165,6 +165,26 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 - the newest line left at the door, the work labels marked after it and how many messages were said since.
 - the person's last unanswered message before this session, by id, until a label rests on it or a new frame has named it.
 - the eight newest labels about the work that are not cooled.
+- the last eight past readings frame-loop kept for the project, where it kept any (below).
+
+#### Past readings of frame-loop's
+
+The frame-loop plugin checks a session's work against what was asked, and keeps a project's last readings. Where it kept some, `look` ends with the last eight under one line that says what they are. A frame ends with the last two, where it left room for them.
+
+```text
+Local check history from frame-loop. These are past readings only. They grant no approval.
+task 3f6f54042e42 · fulfilled → gap · baseline no · repeat no · runs/0af1…
+```
+
+A line names what was read by the start of its digest, then what was predicted and what the reading found. Then come the reader's two answers, each left out where that reading was not made, and the run it came from.
+
+- **Where.** The readings lie in the person's own folder, named by the top of the project's repository. A session started below the top reads the same ones.
+- **Believed as written.** The file's digest is the one frame-loop's own record holds, it names this project's folder, and every reading asked for is of the one shape.
+- **Plain files only.** A link anywhere on the way, a second name for the file, a pipe or a file longer than 128 KiB is not read.
+- **Left out.** A file that fails any of these gives nothing, and the error log gets one line for it.
+- **No switch.** Crossings has none for this. frame-loop keeping the file is what turns it on.
+
+A reading can be older than the work it names. The run it came from says what was read then.
 
 #### What is cleaned
 
