@@ -519,7 +519,8 @@ def page() -> str:
     store.mark(crossings, "work", "session", "The tiller is to be varnished.", [D], day=DAY, model="another-model")
     with set_to(CLAUDE_PLUGIN_ROOT=str(ROOT)):
         started = serve.instructions()
-    alone = serve.instructions()
+    with set_to(CLAUDE_PLUGIN_ROOT=None):  # whatever plugin's folder the environment names
+        alone = serve.instructions()
     recent = {**ROWS[-1], "message": {**ROWS[-1]["message"], "model": "made-up-model"}}
     prior, _ = home(Path(tempfile.mkdtemp(dir=DATA)), [*ROWS[:-1], recent])
     store.mark(prior, "next", "session", "The hull is next.", [D], day=DAY)

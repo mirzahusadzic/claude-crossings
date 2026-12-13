@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import told  # noqa: E402  (and with it the tests' data folder: nothing reaches the real home)
+from test_count import set_to  # noqa: E402
 from test_store import sweep  # noqa: E402
 
 from crossing import door, frame, serve, store  # noqa: E402
@@ -57,6 +58,16 @@ def test_the_kept_page_is_the_one_the_script_makes():
     assert kept == PAGE, (
         "a sentence a session is told changed: make the page again, python3 scripts/told.py > docs/told.md"
     )
+
+
+def test_the_page_is_the_same_whatever_plugin_folder_the_environment_names(tmp_path):
+    """Guard: a hook of another plugin runs its commands with that plugin's folder in CLAUDE_PLUGIN_ROOT. The
+    page then gave the words of a server its plugin started in both places, and those of a server given alone to
+    another harness in neither, so this suite failed wherever such a hook ran it."""
+    kept = (ROOT / "docs" / "told.md").read_text(encoding="utf-8")
+    for named in (None, str(tmp_path)):
+        with set_to(CLAUDE_PLUGIN_ROOT=named):
+            assert told.page() == kept, named
 
 
 def test_every_note_the_hooks_give_a_session_is_on_the_page():
