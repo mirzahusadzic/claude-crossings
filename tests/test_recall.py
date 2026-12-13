@@ -266,10 +266,15 @@ def test_a_frame_ends_with_two_readings_where_it_left_room(tmp_path):
         last = [LINE.replace("b" * 32, f"{n:032x}") for n in (3, 4)]
         past = "\n".join([feedback.TITLE, *last])
         given = json.loads(hook.carried(event))
-        assert given["hookSpecificOutput"]["additionalContext"] == alone + "\n\n" + past
+        body = alone.rstrip("\n")
+        with_them = body + "\n\n" + past + alone[len(body) :]  # one empty line, and the frame's own ending kept
+        assert given["hookSpecificOutput"]["additionalContext"] == with_them
         assert f"{len(alone) + 2 + len(past)} characters" in given["systemMessage"]  # counted as it crossed
-        assert feedback.carried(alone, project, len(alone) + 2 + len(past)) == alone + "\n\n" + past
+        assert feedback.carried(alone, project, len(alone) + 2 + len(past)) == with_them
         assert feedback.carried(alone, project, len(alone) + 1 + len(past)) == alone  # one character short of room
+        for ending in ("", "\n", "\n\n"):  # however a frame ends, one empty line parts the readings from it
+            made = feedback.carried("A frame." + ending, project, 9000)
+            assert made == "A frame.\n\n" + past + ending, repr(ending)
         assert feedback.carried(alone, project / "no-such", len(alone) * 2) == alone  # nothing kept for it
 
 

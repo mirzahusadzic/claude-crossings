@@ -118,9 +118,13 @@ def recall(project: Path, limit: int = 8) -> str:
 
 def carried(text: str, project: Path, size: int) -> str:
     """A frame with the project's last two readings after it, where the frame left room for them within
-    its size; else the frame as it is. Nothing the frame carries gives way to them."""
+    its size; else the frame as it is. Nothing the frame carries gives way to them. One empty line parts
+    them from the frame's last line, and the frame ends as it ended: with its line break, where it had one."""
     past = recall(project, limit=2)
-    return f"{text}\n\n{past}" if past and len(text) + len(past) + 2 <= size else text
+    if not past or len(text) + len(past) + 2 > size:
+        return text
+    body = text.rstrip("\n")
+    return f"{body}\n\n{past}{text[len(body) :]}"
 
 
 def _left_out(root: Path, err: Exception) -> str:
