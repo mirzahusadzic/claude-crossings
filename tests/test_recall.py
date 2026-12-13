@@ -8,6 +8,7 @@ Run with pytest, or without it:  python3 tests/test_recall.py
 from __future__ import annotations
 
 import contextlib
+import functools
 import hashlib
 import io
 import json
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+from test_count import set_to  # noqa: E402
 from test_store import after_a_cut, at_terminal, home, in_person, own_folder, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, feedback, hook, record  # noqa: E402
@@ -37,11 +39,25 @@ ROW = {
 LINE = f"task {'a' * 12} · fulfilled → gap · baseline no · repeat no · runs/{'b' * 32}"
 
 
+def recoiling(test):
+    """A test in a run that set recoil to `memory` in Claude Code's name for it, whatever the environment
+    the suite itself runs in names."""
+
+    @functools.wraps(test)
+    def run(tmp_path):
+        with set_to(CLAUDE_RECOIL="memory"):
+            return test(tmp_path)
+
+    return run
+
+
 def kept(project: Path, rows=(ROW,), raw: str | None = None, named: str | None = None) -> Path:
-    """A project's readings as frame-loop keeps them: the file, and its digest in the record beside it."""
+    """A project's readings as frame-loop keeps them, in a project it is switched on for: the file, and its
+    digest in the record beside it."""
     feedback._refused.clear()  # each test begins as a new process would
     where = feedback.folder(project)
     where.mkdir(parents=True, exist_ok=True)
+    (where / feedback.SWITCH).write_bytes(b"on\n")
     path = where / feedback.INDEX
     if path.is_symlink() or path.exists():
         path.unlink()
@@ -77,6 +93,7 @@ def test_the_folder_is_named_as_frame_loop_names_it(tmp_path):
         assert feedback.folder(Path("/srv/___")) == claude / f"project-{nameless}"
 
 
+@recoiling
 def test_the_readings_frame_loop_wrote_are_read_as_they_are(tmp_path):
     """The file under tests/recoil-v1 was written by frame-loop's own writer for the project /srv/notes, and
     frame-loop's suite holds the same bytes. So the two tools agree on the folder's name, on the file's place
@@ -94,6 +111,7 @@ def test_the_readings_frame_loop_wrote_are_read_as_they_are(tmp_path):
         )
         where.mkdir(parents=True)
         (where / feedback.INDEX).write_bytes(raw)
+        (where / feedback.SWITCH).write_bytes(b"on\n")
         watch = {"content": {feedback.INDEX: hashlib.sha256(raw).hexdigest()}}
         (where / feedback.WATCH).write_text(json.dumps(watch), encoding="utf-8")
         assert feedback.recall(Path("/srv/notes")).split("\n") == [
@@ -104,6 +122,7 @@ def test_the_readings_frame_loop_wrote_are_read_as_they_are(tmp_path):
         ]
 
 
+@recoiling
 def test_look_lists_the_last_eight_readings(tmp_path):
     own = tmp_path.resolve()
     crossings, _ = home(own)
@@ -121,6 +140,7 @@ def test_look_lists_the_last_eight_readings(tmp_path):
         assert feedback.TITLE not in through("look", "--cwd", str(project))  # a file with no reading in it
 
 
+@recoiling
 def test_a_session_in_a_subfolder_is_given_the_same_history(tmp_path):
     """frame-loop names its folder by the top of the repository. A session started below it reads there too."""
     own = tmp_path.resolve()
@@ -134,6 +154,7 @@ def test_a_session_in_a_subfolder_is_given_the_same_history(tmp_path):
         assert feedback.recall(below) == feedback.recall(project) == feedback.TITLE + "\n" + LINE
 
 
+@recoiling
 def test_a_history_that_fails_a_check_shows_nothing(tmp_path):
     own = tmp_path.resolve()
     project = own / "repo"
@@ -213,6 +234,7 @@ def test_a_history_that_fails_a_check_shows_nothing(tmp_path):
         assert feedback.recall(own / "another") == ""  # a project frame-loop kept nothing for
 
 
+@recoiling
 def test_a_refused_history_is_logged_once(tmp_path):
     own = tmp_path.resolve()
     project, other = own / "repo", own / "other"
@@ -230,6 +252,7 @@ def test_a_refused_history_is_logged_once(tmp_path):
         assert feedback.folder(other).name in (record.data() / "errors.log").read_text(encoding="utf-8")
 
 
+@recoiling
 @in_person
 def test_a_frame_ends_with_two_readings_where_it_left_room(tmp_path):
     """Nothing a frame carries gives way to the readings: they come after it, and only into room it left."""
@@ -250,6 +273,7 @@ def test_a_frame_ends_with_two_readings_where_it_left_room(tmp_path):
         assert feedback.carried(alone, project / "no-such", len(alone) * 2) == alone  # nothing kept for it
 
 
+@recoiling
 @in_person
 def test_crossing_shows_the_frame_a_session_is_given(tmp_path):
     """The door's frame is the one the hook carries, to the last character, with the readings or without."""
@@ -268,6 +292,87 @@ def test_crossing_shows_the_frame_a_session_is_given(tmp_path):
             assert not shown[len(given) :].strip() or shown[len(given) :].startswith(
                 "\n"
             )  # only the trade's telling after
+
+
+def test_recall_follows_the_setting_of_recoil(tmp_path):
+    """Recoil is a setting of frame-loop's, off unless a run sets it. Where a host gives it a second name, the
+    first name set decides. What an earlier run kept is not shown to a run that names no mode."""
+    own = tmp_path.resolve()
+    project = own / "repo"
+    assert feedback.SETTING == ("CLAUDE_RECOIL",)
+    was, feedback.SETTING = feedback.SETTING, ("CLAUDE_RECOIL", "ANOTHER_HOSTS_RECOIL")
+    try:
+        with own_folder(own):
+            kept(project)
+            for first, second, recalls in (
+                (None, None, False),  # a run that names no mode: off
+                ("", "", False),
+                ("off", None, False),
+                ("memory", None, True),
+                ("ask", None, True),
+                ("on", None, False),  # no mode of recoil's
+                ("MEMORY", None, False),
+                (None, "memory", True),  # by the second name alone
+                (None, "ask", True),
+                (None, "off", False),
+                ("off", "memory", False),  # the first one set decides
+                ("memory", "off", True),
+                ("", "ask", True),  # one set to nothing is not set
+            ):
+                with set_to(CLAUDE_RECOIL=first, ANOTHER_HOSTS_RECOIL=second):
+                    assert feedback.asked() is recalls, (first, second)
+                    assert bool(feedback.recall(project)) is recalls, (first, second)
+            assert (feedback.folder(project) / feedback.INDEX).exists()  # off shows nothing and takes nothing away
+    finally:
+        feedback.SETTING = was
+
+
+@in_person
+def test_recoil_off_keeps_readings_out_of_look_and_a_frame(tmp_path):
+    own = tmp_path.resolve()
+    crossings, path, event = after_a_cut(own)
+    project = crossings.parent
+    with own_folder(own):
+        kept(project, (ROW, ROW))
+
+        def shown() -> list[bool]:
+            return [
+                feedback.TITLE in said
+                for said in (
+                    through("look", "--cwd", str(project)),
+                    through("frame", "--cwd", str(project), "--transcript", str(path)),
+                    json.loads(hook.carried(event))["hookSpecificOutput"]["additionalContext"],
+                )
+            ]
+
+        for mode in (None, "off"):
+            with set_to(CLAUDE_RECOIL=mode):
+                assert shown() == [False, False, False], mode
+        with set_to(CLAUDE_RECOIL="memory"):
+            assert shown() == [True, True, True]  # turned on again, what was kept is there
+
+
+@recoiling
+def test_frame_loop_switched_off_recalls_nothing(tmp_path):
+    """frame-loop's own switch for the project, written at the person's command, holds `on` or `off` and a
+    line break. Anything but `on` is off, and off is no fault: nothing is logged for it."""
+    own = tmp_path.resolve()
+    project = own / "repo"
+    with own_folder(own):
+        switch = kept(project).parent / feedback.SWITCH
+        before = logged()
+        assert feedback.recall(project) == feedback.TITLE + "\n" + LINE
+        for said in (b"off\n", b"on", b"on\n\n", b"ON\n", b"", b"on\noff\n"):
+            switch.write_bytes(said)
+            assert feedback.recall(project) == "", said
+        switch.unlink()  # a project frame-loop was never switched on for
+        assert feedback.recall(project) == "" and logged() == before
+        (switch.parent / "elsewhere").write_bytes(b"on\n")
+        switch.symlink_to(switch.parent / "elsewhere")  # a link in the switch's place is a fault, and is said
+        assert feedback.recall(project) == "" and logged() == before + 1
+        switch.unlink()
+        switch.write_bytes(b"on\n")
+        assert feedback.recall(project) == feedback.TITLE + "\n" + LINE
 
 
 if __name__ == "__main__":

@@ -51,7 +51,7 @@ Beside what was said, the plugin keeps a few records of its own. The logs lie in
 
 #### What is read of frame-loop
 
-Where the frame-loop plugin keeps a project's past readings, Crossings reads that one file and the digest frame-loop noted for it. Both lie in the person's own folder, under `.frame/loop/claude`, outside every project. Crossings writes nothing there and keeps nothing of them in a home.
+Where the frame-loop plugin keeps a project's past readings, Crossings reads that one file, the digest frame-loop noted for it, and frame-loop's own switch for the project. It reads them only in a run that sets recoil to `memory` or `ask` ([The door](door.md#past-readings-of-frame-loops)). Both lie in the person's own folder, under `.frame/loop/claude`, outside every project. Crossings writes nothing there and keeps nothing of them in a home.
 
 - **A reading.** A line of digests and a few fixed words: what was predicted, what the reading found and what the reader answered. It holds no task, no explanation and no word a model wrote.
 - **Left out.** A file is read only as frame-loop wrote it ([The door](door.md#past-readings-of-frame-loops)). One that is not gives nothing, and `errors.log` gets a line.

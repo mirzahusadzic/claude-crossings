@@ -44,7 +44,7 @@ A frame holds these parts, in this order. Most are there only where the store ha
 9. **The person's own words**, where the frame is not packed. A few, each by its id.
 10. **The count.** How many messages and labels the store holds, from which day to which.
 
-After the frame come the last two past readings frame-loop kept for the project, where it kept any and the frame left room for them ([The door](door.md#past-readings-of-frame-loops)). Nothing a frame carries gives way to them.
+After the frame come the last two past readings frame-loop kept for the project, where it kept any, recoil is set for the run and the frame left room for them ([The door](door.md#past-readings-of-frame-loops)). Nothing a frame carries gives way to them.
 
 #### The opening
 

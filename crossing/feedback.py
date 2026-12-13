@@ -21,6 +21,9 @@ WATCH = "watch.json"  # frame-loop's own record of its files, with the digest of
 TITLE = "Local check history from frame-loop. These are past readings only. They grant no approval."
 LEVELS = ("yes", "no", "unclear", None)  # what a reader answered; nothing where that reading was not made
 MOST = 128 * 1024  # bytes of the readings' file: more than that is not frame-loop's making
+SWITCH = "switch"  # frame-loop's own on and off for the project, written at the person's command
+SETTING = ("CLAUDE_RECOIL",)  # recoil's mode for a run, by each name a host gives it: the first one set
+RECALLING = ("memory", "ask")  # the modes under which frame-loop keeps readings, and they may be recalled
 
 _refused: set[str] = set()  # the folders whose readings were left out, each logged once a process
 
@@ -74,18 +77,30 @@ def _line(row: dict) -> str:
     return " · ".join([*read, *answered, f"runs/{row['source']}"])
 
 
+def asked() -> bool:
+    """Whether this run recalls: recoil is a setting of frame-loop's, off unless the run's environment
+    sets it to `memory` or `ask`. A host may have a name of its own for it, and the first one set decides. A run
+    that names no mode recalls nothing, whatever an earlier run kept."""
+    return next((os.environ[name] for name in SETTING if os.environ.get(name)), "") in RECALLING
+
+
 def recall(project: Path, limit: int = 8) -> str:
     """The last readings frame-loop kept for this project, under one line that says what they are; or
-    nothing, where it kept none. The file is believed only as frame-loop wrote it: its digest is the one
-    `watch.json` holds, it names this project's folder, and every reading asked for is of the one shape.
-    One that fails any of these gives nothing, and the error log says so once a process. On Windows
-    nothing is read: a file cannot be opened there one real folder at a time."""
-    if record.WINDOWS:
+    nothing, where it kept none, where recoil is not set for this run (see `asked`), or where frame-loop
+    is switched off for the project (its `switch` reads anything but `on`). What was kept stays on disk.
+
+    The file is believed only as frame-loop wrote it: its digest is the one `watch.json` holds, it names
+    this project's folder, and every reading asked for is of the one shape. One that fails any of these
+    gives nothing, and the error log says so once a process. On Windows nothing is read: a file cannot be
+    opened there one real folder at a time."""
+    if record.WINDOWS or not asked():
         return ""
     root = folder(project)
     try:
+        if _plain(root, SWITCH, 16) != b"on\n":
+            return ""
         raw = _plain(root, INDEX, MOST)
-    except FileNotFoundError:  # frame-loop kept no readings here, or is not there at all
+    except FileNotFoundError:  # frame-loop is not there, was never switched on here, or kept no readings
         return ""
     except (OSError, ValueError) as err:
         return _left_out(root, err)

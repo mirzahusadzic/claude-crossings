@@ -169,7 +169,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 
 #### Past readings of frame-loop's
 
-The frame-loop plugin checks a session's work against what was asked, and keeps a project's last readings. Where it kept some, `look` ends with the last eight under one line that says what they are. A frame ends with the last two, where it left room for them.
+The frame-loop plugin checks a session's work against what was asked, and keeps a project's last readings. Where it kept some and recoil is set for the run (below), `look` ends with the last eight under one line that says what they are. A frame ends with the last two, where it left room for them.
 
 ```text
 Local check history from frame-loop. These are past readings only. They grant no approval.
@@ -182,7 +182,10 @@ A line names what was read by the start of its digest, then what was predicted a
 - **Believed as written.** The file's digest is the one frame-loop's own record holds, it names this project's folder, and every reading asked for is of the one shape.
 - **Plain files only.** A link anywhere on the way, a second name for the file, a pipe or a file longer than 128 KiB is not read.
 - **Left out.** A file that fails any of these gives nothing, and the error log gets one line for it.
-- **No switch.** Crossings has none for this. frame-loop keeping the file is what turns it on.
+- **Recoil's setting.** Recoil is a setting of frame-loop's, off unless a run's environment sets it to `memory` or `ask`. Its name is `CLAUDE_RECOIL`.
+- **frame-loop's switch.** Nothing is recalled for a project frame-loop is switched off for.
+- **Off takes nothing away.** What was kept stays on disk, and is shown again once both are on.
+- **No switch of its own.** Crossings has none for this.
 
 A reading can be older than the work it names. The run it came from says what was read then.
 
