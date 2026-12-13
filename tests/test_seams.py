@@ -2259,6 +2259,30 @@ def test_a_label_and_a_line_of_models_txt_brought_with_their_receipts_are_named_
     ), told
 
 
+def test_a_rewrite_of_the_receipts_leaves_another_homes_lines_as_they_were_written(tmp_path):
+    """Guard: a receipt was appended with its home named last and written again with its home named first, so
+    taking one home's receipts away changed every other home's line. The receipts were the same and their
+    bytes were not, and a test that compared the file before and after passed only on an empty one."""
+    one, other = (tmp_path / "one" / "crossings").resolve(), (tmp_path / "other" / "crossings").resolve()
+    for folder in (one, other):
+        (folder.parent / ".git").mkdir(parents=True)
+        folder.mkdir()
+    store._receipted(
+        one, labels=["W1@abcdef"], signs=["W1@abcdef made-up-model"], seed={"labels": {"R1@012345"}, "signs": set()}
+    )
+    store._receipted(one, labels=["W2@abcdef"], strikes=2)
+    receipts = store._receipts_path()
+    written = receipts.read_text(encoding="utf-8")
+    assert written.count(json.dumps(store.spelled(one))) == 3 and '"struck": 2' in written
+    store._receipts_begun(other, met_none=True)  # the file is written again whole
+    assert receipts.read_text(encoding="utf-8").startswith(written)
+    assert store._receipts(one) == {
+        "labels": {"R1@012345", "W1@abcdef", "W2@abcdef"},
+        "signs": {"W1@abcdef made-up-model"},
+    }
+    assert store._strike_count(one) == 2
+
+
 def test_the_receipts_pass_over_odd_lines_and_a_file_that_cannot_be_read_or_written_notes_all_as_arrived(tmp_path):
     """The receipts beside the person's record: a line that is no receipt is passed over, an entry that
     is no text too; switching on a folder not believed yet takes away the receipts of an earlier time,

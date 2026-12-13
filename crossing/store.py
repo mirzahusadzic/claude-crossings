@@ -3317,8 +3317,13 @@ def _receipted(
                 record.add(
                     _receipts_path(),
                     "".join(
-                        json.dumps(
-                            {**given, "home": home, "labels": sorted(given["labels"]), "signs": sorted(given["signs"])},
+                        json.dumps(  # its keys in the order a rewrite gives them (see _receipt_lines)
+                            {
+                                "home": home,
+                                **({"struck": given["struck"]} if "struck" in given else {}),
+                                "labels": sorted(given["labels"]),
+                                "signs": sorted(given["signs"]),
+                            },
                             ensure_ascii=False,
                         )
                         + "\n"
@@ -3336,7 +3341,7 @@ def _receipts_begun(folder: Path, met_none: bool) -> None:
     """As a home not believed yet is switched on: any line RECEIPTS holds for it goes, so that what it
     met is made from its own files at its first build; and, where it is adopted (`met_none`), one line
     with nothing in it is kept, so that it has met nothing. The file is written whole beside itself and
-    put in its place, under the record's lock; its other lines stay as they are."""
+    put in its place, under the record's lock; the receipts of other homes stay as they are, to the byte."""
     try:
         with _recording():
             try:
