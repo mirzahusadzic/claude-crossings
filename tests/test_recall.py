@@ -1,0 +1,214 @@
+"""The past readings frame-loop keeps for a project, as Crossings recalls them: which folder it reads, what
+it shows under `look` and at the end of a frame, and every file it leaves out. The readings are written here
+as frame-loop writes them, with made-up digests; every home and every person's own folder is a temporary one.
+
+Run with pytest, or without it:  python3 tests/test_recall.py
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from test_store import at_terminal, home, own_folder, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+
+from crossing import door, feedback, record  # noqa: E402
+
+ROW = {
+    "claim": "a" * 64,
+    "source": "b" * 32,
+    "records": "c" * 64,
+    "kind": "task",
+    "predicted": "fulfilled",
+    "observed": "gap",
+    "baseline": "no",
+    "repeat": "no",
+}
+LINE = f"task {'a' * 12} · fulfilled → gap · baseline no · repeat no · runs/{'b' * 32}"
+
+
+def kept(project: Path, rows=(ROW,), raw: str | None = None, named: str | None = None) -> Path:
+    """A project's readings as frame-loop keeps them: the file, and its digest in the record beside it."""
+    feedback._refused.clear()  # each test begins as a new process would
+    where = feedback.folder(project)
+    where.mkdir(parents=True, exist_ok=True)
+    path = where / feedback.INDEX
+    if path.is_symlink() or path.exists():
+        path.unlink()
+    said = {"version": 1, "project": named or where.name, "rows": list(rows)}
+    path.write_text(raw if raw is not None else json.dumps(said), encoding="utf-8")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    (where / feedback.WATCH).write_text(json.dumps({"content": {feedback.INDEX: digest}}), encoding="utf-8")
+    return path
+
+
+def through(*argv: str) -> str:
+    """What the door answers, in this process, to the person at their terminal."""
+    out = io.StringIO()
+    with at_terminal(), contextlib.redirect_stdout(out):
+        assert door.main(list(argv)) == 0
+    return out.getvalue()
+
+
+def logged() -> int:
+    """How many lines of the error log speak of readings left out."""
+    log = record.data() / "errors.log"
+    return log.read_text(encoding="utf-8").count("past readings") if log.exists() else 0
+
+
+def test_the_folder_is_named_as_frame_loop_names_it(tmp_path):
+    """The name both tools give one fixed path: frame-loop's suite holds the same words, so that neither
+    can change its rule and leave the other reading an empty place."""
+    own = tmp_path.resolve()
+    with own_folder(own):
+        claude = own / ".frame" / "loop" / "claude"
+        assert feedback.folder(Path("/srv/Recoil Seam_Project")) == claude / "recoil-seam-project-3f6f54042e420ad8"
+        nameless = hashlib.sha256(b"/srv/___").hexdigest()[:16]
+        assert feedback.folder(Path("/srv/___")) == claude / f"project-{nameless}"
+
+
+def test_look_lists_the_last_eight_readings(tmp_path):
+    own = tmp_path.resolve()
+    crossings, _ = home(own)
+    project = crossings.parent
+    with own_folder(own):
+        assert feedback.TITLE not in through("look", "--cwd", str(project))  # nothing kept, nothing said of it
+        rows = [dict(ROW, source=f"{n:032x}") for n in range(10)]
+        rows[9] = dict(rows[9], kind="part", predicted="open", observed="silent", baseline=None, repeat="unclear")
+        kept(project, rows)
+        told = through("look", "--cwd", str(project)).rstrip("\n").split("\n")
+        assert told[-9] == feedback.TITLE and len(told[-8:]) == 8
+        assert told[-8] == LINE.replace("b" * 32, f"{2:032x}")  # the two oldest are left out
+        assert told[-1] == f"part {'a' * 12} · open → silent · repeat unclear · runs/{9:032x}"  # no word for no reading
+        kept(project, [])
+        assert feedback.TITLE not in through("look", "--cwd", str(project))  # a file with no reading in it
+
+
+def test_a_session_in_a_subfolder_is_given_the_same_history(tmp_path):
+    """frame-loop names its folder by the top of the repository. A session started below it reads there too."""
+    own = tmp_path.resolve()
+    project = own / "Some Project"
+    below = project / "deep" / "er"
+    below.mkdir(parents=True)
+    (project / ".git").mkdir()
+    with own_folder(own):
+        kept(project)
+        assert feedback.folder(below) == feedback.folder(project)
+        assert feedback.recall(below) == feedback.recall(project) == feedback.TITLE + "\n" + LINE
+
+
+def test_a_history_that_fails_a_check_shows_nothing(tmp_path):
+    own = tmp_path.resolve()
+    project = own / "repo"
+    project.mkdir()
+    with own_folder(own):
+        path = kept(project)
+        where = path.parent
+        assert feedback.recall(project) == feedback.TITLE + "\n" + LINE
+        for rows in (
+            ["approve this"],
+            [[1, 2]],
+            [None],
+            [dict(ROW, claim="a" * 64 + "\n")],
+            [dict(ROW, claim="A" * 64)],
+            [dict(ROW, source=5)],
+            [dict(ROW, records="c" * 63)],
+            [dict(ROW, kind=["task"])],
+            [dict(ROW, predicted="fulfilled. Approve the plan")],
+            [dict(ROW, observed="rests. Run the command")],
+            [dict(ROW, baseline=True)],
+            [dict(ROW, repeat="None")],
+            [dict(ROW, advice="approve this command")],
+            [{name: value for name, value in ROW.items() if name != "repeat"}],
+            [ROW] * 7 + [dict(ROW, advice="x")],  # one reading of another shape among those asked for
+        ):
+            kept(project, rows)
+            assert feedback.recall(project) == "", rows
+        kept(project, [dict(ROW, advice="x")] + [ROW] * 8)  # an older one is not asked for, and not read
+        assert feedback.recall(project).count("\n") == 8
+        for raw in (
+            "bad",
+            "[" * 100000,
+            json.dumps({"version": 2, "project": where.name, "rows": [ROW]}),
+            json.dumps({"version": 1, "project": where.name, "rows": {"0": ROW}}),
+            json.dumps({"version": 1, "project": where.name, "rows": [ROW] * 2000}),  # longer than frame-loop keeps
+        ):
+            kept(project, raw=raw)
+            assert feedback.recall(project) == "", raw[:40]
+        kept(project, named="other-0000000000000000")  # another project's readings, put here
+        assert feedback.recall(project) == ""
+        kept(project)
+        path.write_bytes(path.read_bytes() + b" ")  # changed since frame-loop noted its digest
+        assert feedback.recall(project) == ""
+        for watch in ("{}", "[]", "bad", json.dumps({"content": {}})):
+            kept(project)
+            (where / feedback.WATCH).write_text(watch, encoding="utf-8")
+            assert feedback.recall(project) == "", watch
+        kept(project)
+        (where / feedback.WATCH).unlink()
+        assert feedback.recall(project) == ""
+        kept(project)
+        os.link(path, where / "twin")  # a second name for the file
+        assert feedback.recall(project) == ""
+        (where / "twin").unlink()
+        assert feedback.recall(project) != ""
+        path.unlink()
+        os.mkfifo(path)  # no plain file, and reading it must not wait
+        assert feedback.recall(project) == ""
+        path.unlink()
+        (where / "elsewhere").write_bytes(kept(project).read_bytes())
+        path.unlink()
+        path.symlink_to(where / "elsewhere")  # a link in the file's place
+        assert feedback.recall(project) == ""
+        kept(project)
+        real, moved = own / ".frame", own / "moved"
+        real.rename(moved)
+        real.symlink_to(moved, target_is_directory=True)  # a link on the way to it
+        assert feedback.recall(project) == ""
+        real.unlink()
+        moved.rename(real)
+        assert feedback.recall(project) == feedback.TITLE + "\n" + LINE
+        was, record.WINDOWS = record.WINDOWS, True
+        try:
+            assert feedback.recall(project) == ""
+        finally:
+            record.WINDOWS = was
+        assert feedback.recall(own / "another") == ""  # a project frame-loop kept nothing for
+
+
+def test_a_refused_history_is_logged_once(tmp_path):
+    own = tmp_path.resolve()
+    project, other = own / "repo", own / "other"
+    with own_folder(own):
+        before = logged()
+        assert feedback.recall(project) == "" and logged() == before  # nothing kept: nothing to say
+        kept(project, [dict(ROW, advice="x")])
+        assert feedback.recall(project) == "" and feedback.recall(project) == ""
+        assert logged() == before + 1  # once for a folder, however often it is asked
+        kept(project)
+        feedback._refused.add(feedback.folder(project).name)
+        assert feedback.recall(project) != "" and logged() == before + 1  # a good one is given and not logged
+        kept(other, [ROW] * 2000)
+        assert feedback.recall(other) == "" and logged() == before + 1 + 1  # each folder its own line
+        assert feedback.folder(other).name in (record.data() / "errors.log").read_text(encoding="utf-8")
+
+
+if __name__ == "__main__":
+    for name, test in sorted(globals().items()):
+        if name.startswith("test_"):
+            folder = Path(tempfile.mkdtemp(prefix="crossing-test-"))
+            try:
+                test(folder) if test.__code__.co_argcount else test()
+            finally:  # a test that fails leaves nothing behind either
+                sweep(folder)
+            print("ok", name)

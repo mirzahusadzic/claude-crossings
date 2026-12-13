@@ -92,7 +92,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from crossing import frame, layer, record, sample, second, store  # noqa: E402
+from crossing import feedback, frame, layer, record, sample, second, store  # noqa: E402
 
 VOICE = {store.HIS: "the person", store.OWN: "the session", store.PASTED: "pasted by the person"}
 SHORT = 240  # characters of a label's sentence in a list; by its id it is given whole
@@ -1033,6 +1033,9 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
         if named and out["left"]:
             out["left"]["model"] = store.listed(folder, ids=(out["left"]["id"],))["labels"][0]["model"]
         print(show_look(out, args.bare, named))
+        past = feedback.recall(cwd) if on and not ours else ""  # what frame-loop kept of this project's checks
+        if past:
+            print(past)
     elif args.verb == "labels":
         out = store.listed(folder, args.kind, args.day, tuple(args.rest), model=facing)
         print(show_labels(out, bool(args.rest), args.bare, named))
