@@ -16,6 +16,7 @@ import getpass
 import hashlib
 import os
 import posixpath
+import re
 import secrets
 import shutil
 import subprocess
@@ -124,14 +125,28 @@ def keychain() -> str:
     return made
 
 
+# A cut's page and the counts beside it, as record.where names them: up to eight characters of a
+# session's id, and the cut's number from one. A words page made from one (`<page>.words.md`) is none.
+CUT = re.compile(r"[A-Za-z0-9_-]{1,8}-cut-[1-9][0-9]*\.(?:md|json)")
+# The home's small plain files a copy takes: what was struck, which model wrote a label, when the
+# switch was off and what was said then by id, what looks like a key, what no person sat in, and
+# what was pulled through the door.
+SMALL = ("struck.txt", store.MODELS, store.off.FILE, store.off.UNSAID, store.FLAGGED, store.UNHELD, "reached.jsonl")
+
+
 def plain(folder: Path) -> list[Path]:
-    """The plain files of a home, which are all that a copy holds."""
-    files = store.said_pages(folder) + store.count_pages(folder) + store.pages(folder)
-    return files + [
-        store.within(folder, name)
-        for name in ("struck.txt", store.MODELS, store.off.FILE)
-        if store.within(folder, name).exists()
-    ]
+    """The plain files of a home, which are all that a copy holds: everything a home put back from
+    it needs and no other computer can make again. That is what was said and its counts, the
+    home's key, the label pages, each cut's page and counts, and the small files (SMALL).
+
+    What stays behind is what is made again or belongs to one computer: the index, a words page,
+    the switch and the settings, the copy's own files, the locks, and each note of where a
+    transcript stood or what a session was told."""
+    files = store.said_pages(folder) + store.count_pages(folder)
+    files += [store.within(folder, *record.KEY)] if store.within(folder, *record.KEY).exists() else []
+    files += store.pages(folder)
+    files += [store.within(folder, each.name) for each in sorted(folder.glob("*-cut-*")) if CUT.fullmatch(each.name)]
+    return files + [store.within(folder, name) for name in SMALL if store.within(folder, name).exists()]
 
 
 def digest(path: Path) -> str:

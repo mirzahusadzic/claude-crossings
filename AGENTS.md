@@ -178,7 +178,7 @@ Which file holds what, and the names to look for.
 | `crossing/count.py` | Counting a cut, digests of a summary's runs. |
 | `crossing/feedback.py` | frame-loop's past readings for a project: which folder (`folder`), recoil's setting (`asked`), the checks on its file, `recall` for `look`, `carried` for a frame. |
 | `crossing/transcript.py` | Every rule about what a transcript row is: who said what, pastes, models, cuts. `session`; `HARNESS_NAMES`, the names the harness is known to write. `known` and `session_id`: which files are this harness's transcripts, and how a session is named by one. |
-| `crossing/second.py` | The second copy: `make`, `COPYING`, its stage (`emptied`, `mark_of`). |
+| `crossing/second.py` | The second copy: `make`, `COPYING`, its stage (`emptied`, `mark_of`). `plain`, `CUT` and `SMALL`: which files it holds. |
 | `crossing/handover.py` | A hand-over's words page, written through `record.within`; `believed`; `MOST`, the 700 characters of one message. |
 | `crossing/read.py` | Reading a message back from a transcript. |
 | `crossing/show.py` | The cuts on record, in a few lines. |

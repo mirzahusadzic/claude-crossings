@@ -227,7 +227,14 @@ Where the home's `copy` file names a folder, the plain files go there as one enc
 
 #### What it holds
 
-A copy holds the plain files, and the index never goes.
+A copy holds the plain files a home put back from it needs, and the index never goes.
+
+- **What was said.** The archive's pages and their counts, and the home's key (`said/runs.key`).
+- **The labels.** The label pages, the hand-over page and `models.txt`.
+- **The cuts.** Each cut's page and the counts beside it.
+- **What is kept out.** `struck.txt`, `off.txt`, `unsaid.txt` and `unattended.txt`, so a home put back keeps out what this one does.
+- **What is marked.** `flagged.txt`, and the log of pulls, `reached.jsonl`.
+- **What stays behind.** A words page, the switch, the settings, and every note of one computer or one session.
 
 - **Replaced whole.** The image is replaced whole each time, and only once it reads back the same.
 - **Between two acts.** The plain files are read and staged while no other act writes the home. So a copy holds the home as it stood between two acts, never halfway through a strike.
@@ -337,8 +344,8 @@ The guards are checks, not walls: the terminal, the flags, the module's string c
 - **`PATH`.** A project whose settings set `PATH` decides which `python3`, `security` and `hdiutil` run. It is trusted.
 - **`TMPDIR`.** One that sets `TMPDIR` decides where the second copy stages. It is trusted too.
 - **A home switched on mid-session.** One switched on from a terminal in the middle of a session is guarded by the archive's own names alone. That lasts until that session's next start, switch or cut.
-- **A home put back from the second copy.** One put back by hand lacks `flagged.txt`, `unattended.txt` and `unsaid.txt`. So it may quote a message that looks like a key.
-- **Where the old transcripts are still there.** It may also keep a prompt of a session no person sat in, or a row said while off whose time a clock moved.
+- **A home put back from an older second copy.** A copy made before these files went into it lacks `flagged.txt`, `unattended.txt` and `unsaid.txt`. So such a home may quote a message that looks like a key.
+- **Where the old transcripts are still there.** Such a home may also keep a prompt of a session no person sat in, or a row said while off whose time a clock moved.
 - **A block of a name the plugin does not know.** A block the harness puts into the person's turn under such a name is kept as the person's words.
 - **An id added to `unsaid.txt` later.** One a reading adds after the switch last wrote the person's record is not in its count or digest. So one taken away before the next switch is not missed.
 - **Nothing proves who wrote a line.** A label, a line at the door and a message in the session's voice are plain text in the home's files. Whoever can write those files can write one.

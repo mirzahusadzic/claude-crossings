@@ -812,7 +812,7 @@ def test_what_is_pulled_through_the_door_is_noted_and_a_strike_takes_it_out(tmp_
     ]
     assert all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+00:00", p["at"]) for p in pulls)
     assert "paint" not in log.read_text(encoding="utf-8")  # ids and times, and nothing of what was said
-    assert log not in second.plain(crossings)  # the second copy was agreed for the archive, not for this
+    assert log in second.plain(crossings)  # a home put back from the second copy keeps what was reached for
 
     store.strike(crossings, D)
     store.strike(crossings, "11111111")  # and its paste goes with it
