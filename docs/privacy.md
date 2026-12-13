@@ -67,6 +67,7 @@ Crossings keeps nothing for a project until the person switches it on there. The
 - **A line of it.** It names a project's top and its home, spelled as the disk spells them. Switching on writes it, and nothing else does.
 - **A folder that shares a home.** A folder below another home's folder that the person shared it from (`/crossings join`) has a line of its own in the record. It names the folder and the home, and no project, so it switches nothing on (see the store page).
 - **Beside the record.** The mark of each home's index (`switched.indexes`), and the receipts of what the door wrote into each home (`switched.receipts`).
+- **The strike history.** A line for a home each time its strikes change (`switched.history`, below).
 - **A home switched off before.** The record also keeps what that home's record of when it was off held (below).
 
 | Event | What follows |
@@ -183,12 +184,25 @@ What was struck stays in `struck.txt`. So a transcript that still holds the mess
 
 The receipts outside the project count strike lines, including each message a session's strike took. For an older home the first build counts the lines still there. A short file brings a warning on `status`, which cannot restore the missing strikes.
 
+#### The strike history
+
+A copy of a home made before a strike still holds what was struck. So each strike also leaves a line outside the project, in `switched.history` beside the person's record. A tool that puts a copy back can then tell an older copy from the home as it stands.
+
+- **A line.** The home's folder, an identifier of the home, how many strike lines it holds, and a digest of them in their order. It holds no id of a message and no word.
+- **Keyed.** The identifier and the digest are keyed with the home's own key (`said/runs.key`). A home that moves keeps its identifier.
+- **When it is written.** At a strike, and at a build that finds a strike with no line. The key is made then, where the home has none.
+- **An adopted home.** One that comes with a key gets its line as it is adopted. One with no key and no strike is left as it is.
+- **The strike comes first.** A strike is made even where its line cannot be written. The next build, strike or `status` writes it.
+- **Read by another program.** The file is written whole and renamed into place, under the record's lock. One that holds a line of another shape is left as it is.
+- **Where none is kept.** On Windows, where the record has no lock another program can share.
+
 #### What a strike says
 
 A strike's answer names what it left, and what no strike can reach.
 
 - **The labels left.** It names, by key, the labels left resting on what it took. It leaves them for the person to strike too.
 - **What no strike can reach.** The answer ends by naming it. That is the harness's own transcript, an earlier second copy or a backup, and the history of a repository that holds the home.
+- **A line not written.** Where the strike's line is not in the strike history, the answer says why. `status` says it too, with the count, until it is written.
 - **A strike that strikes nothing.** It says why in one sentence, and writes nothing.
 
 The one other way anything is struck is a mark that writes a misaligned stack again (see the store page). It never strikes a message. A session's mark cannot so strike a stack of the person's.

@@ -68,7 +68,7 @@ except ImportError:  # Windows: the lock is a file made only where none is there
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from crossing import off, record, transcript  # noqa: E402
+from crossing import history, off, record, transcript  # noqa: E402
 from crossing.handover import MOST as SAID_MOST  # noqa: E402  (a words page's bound for one message)
 from crossing.handover import named  # noqa: E402
 from crossing.record import Linked, within  # noqa: E402,F401  (every file of a home is reached through `within`)
@@ -753,6 +753,8 @@ def _switched(
             build(folder)
         else:  # it cannot be made here, and one that came from elsewhere is not read: it goes, as it may at any time
             within(folder, "store.db").unlink()
+    if adopted:  # known from its first moment here, where it came with strikes or a key
+        strikes_kept(folder, first=True)
     return "restored" if was_lost else "again" if closed else "on"
 
 
@@ -3185,6 +3187,7 @@ def _noticed(folder: Path) -> None:
     count = len(_strike_lines(folder))
     if count and not _strike_count(folder):
         _receipted(folder, strikes=count)
+    strikes_kept(folder)
     signs = _model_lines(folder)
     _signs_known(folder, signs)
     gone = struck(folder)
@@ -3264,6 +3267,96 @@ def _strike_count(folder: Path) -> int:
 
 def fewer_strikes(folder: Path) -> bool:
     return len(_strike_lines(folder)) < _strike_count(folder)
+
+
+# The person's record also keeps each home's strike history (see crossing/history.py): a line for a
+# home each time its strikes change, in a file beside the record, `switched.history`. A copy of a home
+# made before a strike can be told by it from a later one, wherever the home has moved since. Another
+# program reads and writes the same file under the same lock, so nothing here appends to it.
+HISTORY = "history"
+RECORD_HELD = "the record is held by another program"
+RECORD_UNREAD = "the record cannot be read"
+RECORD_UNWRITTEN = "the record cannot be written"
+KEY_UNREAD = "this home's key cannot be read"
+UNSPELLED = "this home's folder has a name that is no text"
+
+# The homes whose history could not be brought up to date, logged once a process: how many strikes
+# it lacks, why, and the file the reason is about.
+_strikes_behind: dict[str, tuple[int, str, str]] = {}
+
+
+def _history_path() -> Path:
+    return switched().with_name(switched().name + "." + HISTORY)
+
+
+def strikes_kept(folder: Path, first: bool = False) -> tuple[int, str, str]:
+    """Bring the person's strike history up to date with this home: where it holds no line for the
+    home as it stands, one is written. The caller holds the home's lock, so that no strike is read
+    half written; the record's is taken here, after it. Gives how many of the home's strikes the
+    history lacks, why, and the file the reason is about: none and nothing where it is up to date.
+
+    A home with no strike is given no line, and no key is made for it. One that came with a key
+    and no strike is given its line at the `first` moment this computer takes it as its own, so
+    that a home put back from a copy is known from then. A history that is no history whole is left as it is
+    (history.Unread). The token in struck.txt is what strikes: a line that cannot be written takes
+    nothing back, and the next act that holds the home writes it. Nothing is kept where the system
+    has no file locks of its own, as on Windows: no other program reads the file there."""
+    if fcntl is None:
+        return 0, "", ""
+    tokens = _strike_lines(folder)
+    if not tokens and not (first and folder.joinpath(*record.KEY).is_file()):
+        return 0, "", ""
+    home = spelled(folder)
+    out = _strikes_tried(folder, home, tokens)
+    if out[1]:
+        if home not in _strikes_behind:
+            record.log(f"a home's strike history could not be kept beside the person's record: {out[1]}")
+        _strikes_behind[home] = out
+    else:
+        _strikes_behind.pop(home, None)
+    return out
+
+
+def _strikes_tried(folder: Path, home: str, tokens: list[str]) -> tuple[int, str, str]:
+    """`strikes_kept`, for a home that is to have a line."""
+    try:
+        home.encode("utf-8")
+    except UnicodeEncodeError:  # before any key is made: such a home gets no line
+        return len(tokens), UNSPELLED, ""
+    try:
+        key = record.runs_key(folder)
+    except Linked:  # said/ is a link: nothing is read through it
+        key = None
+    if key is None:
+        return len(tokens), KEY_UNREAD, str(folder.joinpath(*record.KEY))
+    now, made, path = history.line(home, key, tokens), history.steps(key, tokens), _history_path()
+    lacking = len(tokens)
+    try:
+        lines = history.read(path)  # with no lock: a file renamed into place is always whole
+        if now in lines:
+            return 0, "", ""
+        lacking = history.missing(lines, now, made)
+        with _recording():
+            history.add(path, now)  # read again under the lock: another program may have written meanwhile
+    except history.Unread:
+        return lacking, RECORD_UNREAD, str(path)
+    except OSError as err:
+        if err.errno is None:  # the lock was not had (see `_recording`)
+            return lacking, RECORD_HELD, ""
+        return lacking, f"{RECORD_UNWRITTEN}, {os.strerror(err.errno).lower()}", str(path)
+    return 0, "", ""
+
+
+def strikes_behind(folder: Path) -> tuple[int, str, str]:
+    """For the person's `status`: the history brought up to date where the home's lock can be had,
+    and what `strikes_kept` then gives; where it cannot, what the last act that held it found."""
+    held = _locked(folder)
+    if held is None:
+        return _strikes_behind.get(spelled(folder), (0, "", ""))
+    try:
+        return strikes_kept(folder)
+    finally:
+        _unlocked(folder, held)
 
 
 def _receipts(folder: Path) -> dict[str, set[str]] | None:
@@ -4677,13 +4770,15 @@ def strike(folder: Path, token: str, why: str = "") -> dict:
         # A message is noted by its whole id, so that a later one that shares its eight characters is kept.
         out = _struck_out(folder, twins[0], why, typed=token) if twins else _struck_out(folder, token, why)
         build(folder)
+        # the build has brought the strike history up to date, or found why not; asked here where it made none
+        behind = _strikes_behind.get(spelled(folder)) or strikes_kept(folder)
     finally:
         _unlocked(folder, held)
     taken, wholes = out.pop("ids"), set(out.pop("wholes"))
     resting = [
         label["id"] for label in labels(folder) if _resting_on(label, rested, taken, wholes)
     ]  # left as they are, and named
-    return {"struck": True, "token": token, **out, "resting": resting}
+    return {"struck": True, "token": token, **out, "resting": resting, **({"behind": behind} if behind[0] else {})}
 
 
 def _resting_on(label: dict, rested: dict, taken: set[str], wholes: set[str]) -> bool:

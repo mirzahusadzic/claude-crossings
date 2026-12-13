@@ -111,7 +111,7 @@ The hooks and the door write these alone.
 | `welcomed.txt`, `told.txt` | The sessions welcomed, and those told the switch was turned. |
 | `passed-over.txt`, `ignore-told.txt`, `copy-told.txt`, `damaged-told.txt` | That a sentence meant once was said. |
 | `reached.jsonl` | What was pulled through the door: when, which verb, which ids. It is read again where [the record weighs](frame.md#what-the-record-weighs) what no label rests on. |
-| `said/runs.key` | The home's key for the digests of a summary's runs, made at the first cut that needs it. |
+| `said/runs.key` | The home's key for the digests of a summary's runs and for its strike history. It is made at the first cut or strike that needs it. |
 | `archive.lock` | Held by one act at a time (see Markers and the lock). |
 | `copy.lock` | Held by one second copy at a time, from its first file read to its image's place. |
 | `copy-stage.txt` | Where a second copy stages its files, while it is made or after one was killed. It holds the stage's path, and the token a file beside the stage holds. |
@@ -431,6 +431,6 @@ An act that cannot have the lock within five seconds writes nothing, and says so
 
 #### The person's record's lock
 
-The person's record of switches has a lock of its own, `switched.lock` beside it. It is taken after the home's lock, and never before it.
+The person's record of switches has a lock of its own, `switched.lock` beside it. It is taken after the home's lock, and never before it. The strike history beside the record is written under it too.
 
 Where there is no `flock`, as on Windows, a lock is a file made only where none is there. One older than 120 seconds is taken for one a process left.

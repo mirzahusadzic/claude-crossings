@@ -312,6 +312,7 @@ From the person's own terminal or command, `status` says more than the server do
 - **Model lines by no signing.** The lines of `models.txt` that came by no signing through the door, once each.
 - **A shared id.** An id two messages share, once.
 - **A short record of strikes.** A warning while the home holds fewer strike lines than the receipts count.
+- **Strikes not in the strike history.** How many, and why, while a line of the home's is not written ([Privacy](privacy.md)). The terminal's `status` names the file the reason is about.
 - **A line that is no text.** A file of the home that holds one, once.
 - **While switched off.** The sentences said once wait until the home is on again.
 

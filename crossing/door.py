@@ -140,6 +140,30 @@ FEWER = (
     "This home's list of struck messages (struck.txt) is shorter than it was. "
     "A message struck before may be kept again."
 )
+# While a home holds a strike its history does not (see store.strikes_kept): said after the strike, and by `status`.
+BEHIND_NOW = (
+    "It is not in your record of strikes yet ({}), so an older copy could still bring it back. Crossings writes it {}."
+)
+BEHIND = (
+    "{} not in your record of strikes yet ({}), so an older copy of this home could still bring {} back. "
+    "Crossings writes {} {}."
+)
+NEXT_TIME, ONCE_MENDED = "the next time it runs here", "once that is mended"
+
+
+def behind(found: tuple[int, str, str], named: bool, now: bool = False) -> str:
+    """What is said of a home ahead of its strike history: how many strikes the history lacks, or `now`
+    the one just made, and why, with the file the reason is about where it is `named`. A record another
+    program holds is free again by itself; anything else waits to be mended."""
+    count, why, where = found
+    reason = why + (f": {where}" if named and where else "")
+    when = NEXT_TIME if why == store.RECORD_HELD else ONCE_MENDED
+    if now:
+        return BEHIND_NOW.format(reason, when)
+    it = "it" if count == 1 else "them"
+    return BEHIND.format(f"{count} strike is" if count == 1 else f"{count} strikes are", reason, it, it, when)
+
+
 UNBUILT = (
     "The home was held by another act for five seconds, so the index was not made again this time; "
     "the plain files are as they were, and the next read or build makes it."
@@ -1131,6 +1155,8 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
     elif args.verb in ("status", "build"):
         held = store.status(folder, facing)
         apart = store.refusals(folder, facing)
+        # the strike history is brought up to date here too, in a home that is on: a home switched off is only read
+        lacking = store.strikes_behind(folder) if on and folder.is_dir() else (0, "", "")
         # What is said once is said only where it can be noted as told: a home switched off is read, and nothing
         # is written to it, so those sentences wait until it is on (see store.once).
         quiet = args.bare or not on
@@ -1199,6 +1225,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
             " " + COPY_KEY if os.environ.get("CROSSING_COPY_KEY") and not args.bare else "",
             " " + LOST if held["lost"] else "",
             " " + FEWER if store.fewer_strikes(folder) else "",
+            " " + behind(lacking, named=not args.bare) if lacking[0] else "",
             (
                 " "
                 + SHELLED.format(
@@ -1383,6 +1410,7 @@ def struck(out: dict) -> str:
     some = len(out["dropped"]) > 1
     return (
         f"struck {out['token']}: {many(out['removed'], 'line')} removed, and it will not come back at a build."
+        + (" " + behind(out["behind"], named=False, now=True) if out.get("behind") else "")
         + (f" Its words were taken out of {', '.join(out['mended'])}." if out["mended"] else "")
         + (
             f" The hand-over words page{'s' if some else ''} {', '.join(out['dropped'])} could not be mended "

@@ -1,0 +1,206 @@
+{
+ "about": "Strike history of a Crossings home, on a made-up key. tokens and count are what crossing/store.py reads of struck.txt; home_id and history are what crossing/history.py makes of them.",
+ "key_hex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+ "home_id": "2bc4b2b4d0dd5e820eb55f014afb5fa55ce2a78e5d5e8d3eefc54622e3fe96f0",
+ "home_id_rule": "HMAC-SHA256(key, b'crossings home id v1'), hex",
+ "history_rule": "d0 = HMAC-SHA256(key, b'crossings strike history v1'); dn = HMAC-SHA256(key, d(n-1) + token_n as UTF-8); history = dn, hex",
+ "cases": [
+  {
+   "case": "no file",
+   "struck_txt_hex": null,
+   "tokens": [],
+   "count": 0,
+   "history": "e171ab368c45563732b7be1ef9057fad8fd33caf8c23c79bffc663ac82707084"
+  },
+  {
+   "case": "an empty file",
+   "struck_txt_hex": "",
+   "tokens": [],
+   "count": 0,
+   "history": "e171ab368c45563732b7be1ef9057fad8fd33caf8c23c79bffc663ac82707084"
+  },
+  {
+   "case": "blank lines and comments alone",
+   "struck_txt_hex": "0a2020200a23206e6f7468696e672073747275636b207965740a202023206e6f7220686572650a",
+   "tokens": [],
+   "count": 0,
+   "history": "e171ab368c45563732b7be1ef9057fad8fd33caf8c23c79bffc663ac82707084"
+  },
+  {
+   "case": "one whole id",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d3030303030303030303030310a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "a reason after the token",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d303030303030303030303031202023206f662030613061306130610a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "spaces around the token, and no line feed at the end",
+   "struck_txt_hex": "202030613061306130612d313131312d343030302d383030302d3030303030303030303030310920",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "a line feed with a carriage return before it",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d3030303030303030303030310d0a30623062306230622d323232322d343030302d383030302d3030303030303030303030320d0a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001",
+    "0b0b0b0b-2222-4000-8000-000000000002"
+   ],
+   "count": 2,
+   "history": "4c07a73667b6f7f2c6f0fb58576244efc0ff6d6ac29bf6f16ba07ddca2292036"
+  },
+  {
+   "case": "a label's key and a session",
+   "struck_txt_hex": "5731320a73657373696f6e3a30613061306130610a",
+   "tokens": [
+    "W12",
+    "session:0a0a0a0a"
+   ],
+   "count": 2,
+   "history": "c2a04fadb918c10f66b9be4600c4fcafb441962d5303420d4b3b505e9ebc8864"
+  },
+  {
+   "case": "the same token twice",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d3030303030303030303030310a30613061306130612d313131312d343030302d383030302d3030303030303030303030310a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001",
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 2,
+   "history": "d58f724644bf34fa2b7d27b8044903f69edf1fe7f85e0c51ad35b15c9cf62c19"
+  },
+  {
+   "case": "the same token twice, with a comment between",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d3030303030303030303030310a2320616761696e0a30613061306130612d313131312d343030302d383030302d303030303030303030303031202023206f6e6365206d6f72650a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001",
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 2,
+   "history": "d58f724644bf34fa2b7d27b8044903f69edf1fe7f85e0c51ad35b15c9cf62c19"
+  },
+  {
+   "case": "two tokens, first order",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d3030303030303030303030310a30623062306230622d323232322d343030302d383030302d3030303030303030303030320a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001",
+    "0b0b0b0b-2222-4000-8000-000000000002"
+   ],
+   "count": 2,
+   "history": "4c07a73667b6f7f2c6f0fb58576244efc0ff6d6ac29bf6f16ba07ddca2292036"
+  },
+  {
+   "case": "the same two tokens, the other order",
+   "struck_txt_hex": "30623062306230622d323232322d343030302d383030302d3030303030303030303030320a30613061306130612d313131312d343030302d383030302d3030303030303030303030310a",
+   "tokens": [
+    "0b0b0b0b-2222-4000-8000-000000000002",
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 2,
+   "history": "42ca6aee7f8bc96f0615bbf935d0bfe70bf7bf77fff905f0f132e889df3eb449"
+  },
+  {
+   "case": "a token that is not ASCII",
+   "struck_txt_hex": "73657373696f6e3a427261c48d0a",
+   "tokens": [
+    "session:Brač"
+   ],
+   "count": 1,
+   "history": "75794d8a186ad08e239c7a2a0aaaa5f9c665b526d241420d092fdccf52ea4879"
+  },
+  {
+   "case": "the same letters decomposed: another token",
+   "struck_txt_hex": "73657373696f6e3a42726163cc8c0a",
+   "tokens": [
+    "session:Brač"
+   ],
+   "count": 1,
+   "history": "3e5b7524e00d543446c20632daa5efacaeaa22dc30144ea1972b624c7fefa7dc"
+  },
+  {
+   "case": "a reason that is not ASCII",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d303030303030303030303031202023206f62726973616e6f3a20427261c48d2c20e4b896e7958c0a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "a line separator inside a reason does not end the line",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d303030303030303030303031202023206f6e65e280a874776f0a30623062306230622d323232322d343030302d383030302d3030303030303030303030320a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001",
+    "0b0b0b0b-2222-4000-8000-000000000002"
+   ],
+   "count": 2,
+   "history": "4c07a73667b6f7f2c6f0fb58576244efc0ff6d6ac29bf6f16ba07ddca2292036"
+  },
+  {
+   "case": "a reason with a byte that is no text still strikes",
+   "struck_txt_hex": "30613061306130612d313131312d343030302d383030302d30303030303030303030303120202320ff0a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "a token with a byte that is no text is passed over",
+   "struck_txt_hex": "fffe0a30623062306230622d323232322d343030302d383030302d3030303030303030303030320a",
+   "tokens": [
+    "0b0b0b0b-2222-4000-8000-000000000002"
+   ],
+   "count": 1,
+   "history": "5f25ad2640aebb65d73b8cd3c2eca402da8609bf8f1b25bd64e164b37209940f"
+  },
+  {
+   "case": "a number sign alone, and one at the start",
+   "struck_txt_hex": "230a2330613061306130612d313131312d343030302d383030302d3030303030303030303030310a",
+   "tokens": [],
+   "count": 0,
+   "history": "e171ab368c45563732b7be1ef9057fad8fd33caf8c23c79bffc663ac82707084"
+  },
+  {
+   "case": "a no-break space and an ideographic space around the token",
+   "struck_txt_hex": "c2a030613061306130612d313131312d343030302d383030302d303030303030303030303031e380800a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "a unit separator (U+001F) around the token: Python trims it as a space",
+   "struck_txt_hex": "1f30613061306130612d313131312d343030302d383030302d3030303030303030303030311f0a",
+   "tokens": [
+    "0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "e2ed85c50cbfc8cd1805c2736f9a9a210e437ff765181806bf4db12bd950601c"
+  },
+  {
+   "case": "a zero-width space is no space, and stays in the token",
+   "struck_txt_hex": "e2808b30613061306130612d313131312d343030302d383030302d3030303030303030303030310a",
+   "tokens": [
+    "​0a0a0a0a-1111-4000-8000-000000000001"
+   ],
+   "count": 1,
+   "history": "04ea3727ada9f7f8bb8be2e9b167ebf4a230624c43f828e451921b281866facb"
+  }
+ ]
+}
