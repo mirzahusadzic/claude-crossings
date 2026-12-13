@@ -13,6 +13,7 @@ Crossings has been tried in few places so far.
 - **macOS and Linux only.** Windows is not supported yet.
 - **Linux, by its tests.** The tests pass on Linux, and it has not been loaded in a session there yet.
 - **The second copy needs macOS.** The encrypted backup of a home uses `hdiutil`, the Keychain and the system's own file locks.
+- **Past readings need frame-loop.** They are recalled only where the frame-loop plugin keeps a project's readings, in a run that sets recoil ([The door](door.md#past-readings-of-frame-loops)).
 - **Loaded from a folder.** There is no marketplace entry.
 - **One harness.** It works through Claude Code's hooks and its hooks module, and has run in no other harness.
 - **Few homes so far.** It has been loaded only by its author and by the sessions that built it.
