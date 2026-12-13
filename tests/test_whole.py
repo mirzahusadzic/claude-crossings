@@ -33,18 +33,16 @@ ADDED = (
     "abc-cut-3.json",  # a session whose id is shorter than eight characters
     "a_b-c-cut-2.md",
 )
+# how the home is set, and the words pages: with them a home put back cuts, carries and quotes as it did
+PREFS = ("mode", "carry", "frame-size", "retelling-length", "retelling-share")
+WORDS = ("hand-over.words.md", "abcdef01-cut-1.words.md")
 # what it took before, and still takes
 BEFORE = ("said/session-.jsonl", "hand-over.md", "labels/2026-01-02.md", "struck.txt", "models.txt", "off.txt")
 # made again, or one computer's: each stays behind
 BEHIND = (
-    "hand-over.words.md",
-    "abcdef01-cut-1.words.md",
     "store.db",
     "store.db-wal",
     "switch",
-    "mode",
-    "carry",
-    "frame-size",
     "copy",
     "copy.lock",
     "copy-stage.txt",
@@ -82,7 +80,7 @@ BEHIND = (
 
 def a_full_home(tmp_path: Path) -> Path:
     crossings, _ = home(tmp_path)
-    for name in ADDED + BEFORE + BEHIND:
+    for name in ADDED + BEFORE + BEHIND + PREFS + WORDS:
         path = crossings.joinpath(*name.split("/"))
         path.parent.mkdir(exist_ok=True)
         if not path.exists():
@@ -125,23 +123,61 @@ def test_copy_holds_what_is_there_and_no_more(tmp_path):
     assert second.plain(tmp_path / "no-home") == []
 
 
-def test_copy_leaves_words_pages_and_one_computers_files_behind(tmp_path):
-    """A words page is made again from a transcript, and the rest belongs to the computer the home
-    is on: none of them is in the copy's list."""
+def test_copy_leaves_one_computers_files_behind(tmp_path):
+    """What is made again or belongs to the computer the home is on is not in the copy's list, and
+    nothing is in it that this file does not name."""
     found = listed(a_full_home(tmp_path))
     for name in BEHIND:
         assert name not in found, name
     at_the_top = [name for name in found if "/" not in name]
-    assert sorted(at_the_top) == sorted(name for name in ADDED + BEFORE if "/" not in name)
+    assert sorted(at_the_top) == sorted(name for name in ADDED + BEFORE + PREFS + WORDS if "/" not in name)
 
 
-def test_copy_pages_name_each_kind():
+def test_prefs_of_a_home_go_into_its_copy(tmp_path):
+    """How a home cuts, carries and retells is in the copy's list, each file that is there; a home
+    that sets none of them lists none."""
+    found = listed(a_full_home(tmp_path))
+    for name in PREFS:
+        assert name in found, name
+    plain_home, _ = home(tmp_path / "plain")
+    for name in PREFS:
+        (plain_home / name).unlink(missing_ok=True)
+    assert not any(name in listed(plain_home) for name in PREFS)
+
+
+def test_prefs_alone_are_nothing_to_copy(tmp_path):
+    """A home switched on a moment ago holds its settings and nothing said: there is nothing to copy yet."""
+    crossings = tmp_path / "fresh"
+    crossings.mkdir()
+    for name in PREFS + WORDS:
+        (crossings / name).write_text("made up\n", encoding="utf-8")
+    assert second.plain(crossings) == []
+
+
+def test_words_travel_in_the_copy(tmp_path):
+    """Each words page of the home is in the copy's list, the hand-over's and one made beside a cut's page."""
+    found = listed(a_full_home(tmp_path))
+    for name in WORDS:
+        assert name in found, name
+    assert found.count("hand-over.words.md") == 1
+
+
+def test_stay_behind_the_switch_the_copys_folder_and_the_projects_path(tmp_path):
+    """Whether the home is on, where its copy goes and which project it belongs to are one computer's."""
+    found = listed(a_full_home(tmp_path))
+    for name in ("switch", "copy", "project", "store.db"):
+        assert name not in found, name
+
+
+def test_told_in_docs_each_kind_the_copy_holds():
     """The privacy page says what a copy holds, kind by kind, and no longer says a home put back lacks them."""
     page = (ROOT / "docs" / "privacy.md").read_text(encoding="utf-8")
     held = page.split("#### What it holds")[1].split("####")[0]
     for name in ("said/runs.key", "flagged.txt", "unattended.txt", "unsaid.txt", "reached.jsonl", "struck.txt"):
         assert f"`{name}`" in held, name
-    assert "cut" in held and "words page" in held
+    for name in PREFS:
+        assert f"`{name}`" in held, name
+    assert "cut" in held and "words pages" in held
     assert "One put back by hand lacks" not in page and "an older second copy" in page
 
 

@@ -241,14 +241,17 @@ Where the home's `copy` file names a folder, the plain files go there as one enc
 
 #### What it holds
 
-A copy holds the plain files a home put back from it needs, and the index never goes.
+A copy holds the plain files a home put back from it needs to be the home it was. The index never goes.
 
 - **What was said.** The archive's pages and their counts, and the home's key (`said/runs.key`).
 - **The labels.** The label pages, the hand-over page and `models.txt`.
 - **The cuts.** Each cut's page and the counts beside it.
 - **What is kept out.** `struck.txt`, `off.txt`, `unsaid.txt` and `unattended.txt`, so a home put back keeps out what this one does.
 - **What is marked.** `flagged.txt`, and the log of pulls, `reached.jsonl`.
-- **What stays behind.** A words page, the switch, the settings, and every note of one computer or one session.
+- **The words pages.** Each hand-over's words page, so a home put back quotes as it did.
+- **How the home is set.** `mode`, `carry`, `frame-size`, `retelling-length` and `retelling-share`, where the home has them.
+- **What stays behind.** The switch, the copy's folder (`copy`), the project's path (`project`), and every note of one computer or one session.
+- **A home with nothing kept.** One that holds its settings and nothing said, marked or struck has nothing to copy yet.
 
 - **Replaced whole.** The image is replaced whole each time, and only once it reads back the same.
 - **Between two acts.** The plain files are read and staged while no other act writes the home. So a copy holds the home as it stood between two acts, never halfway through a strike.

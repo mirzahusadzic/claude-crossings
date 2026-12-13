@@ -132,21 +132,30 @@ CUT = re.compile(r"[A-Za-z0-9_-]{1,8}-cut-[1-9][0-9]*\.(?:md|json)")
 # switch was off and what was said then by id, what looks like a key, what no person sat in, and
 # what was pulled through the door.
 SMALL = ("struck.txt", store.MODELS, store.off.FILE, store.off.UNSAID, store.FLAGGED, store.UNHELD, "reached.jsonl")
+# How the home cuts, carries and retells, as its person set it: a home put back without them would
+# do each by the default. The switch, the copy's folder and the project's path are one computer's.
+PREFERENCES = ("mode", "carry", "frame-size", "retelling-length", "retelling-share")
 
 
 def plain(folder: Path) -> list[Path]:
     """The plain files of a home, which are all that a copy holds: everything a home put back from
-    it needs and no other computer can make again. That is what was said and its counts, the
-    home's key, the label pages, each cut's page and counts, and the small files (SMALL).
+    it needs to be the home it was. That is what was said and its counts, the home's key, the
+    label pages, each cut's page and counts, the small files (SMALL); and, with any of those, the
+    words pages and how the home is set (PREFERENCES). A home that holds nothing said, marked or
+    struck yet has nothing to copy, whatever it is set to.
 
-    What stays behind is what is made again or belongs to one computer: the index, a words page,
-    the switch and the settings, the copy's own files, the locks, and each note of where a
-    transcript stood or what a session was told."""
+    What stays behind is what is made again or belongs to one computer: the index, the switch,
+    the copy's own files and its folder's name, the project's path, the locks, and each note of
+    where a transcript stood or what a session was told."""
     files = store.said_pages(folder) + store.count_pages(folder)
     files += [store.within(folder, *record.KEY)] if store.within(folder, *record.KEY).exists() else []
     files += store.pages(folder)
     files += [store.within(folder, each.name) for each in sorted(folder.glob("*-cut-*")) if CUT.fullmatch(each.name)]
-    return files + [store.within(folder, name) for name in SMALL if store.within(folder, name).exists()]
+    files += [store.within(folder, name) for name in SMALL if store.within(folder, name).exists()]
+    if not files:
+        return []
+    files += [store.within(folder, each.name) for each in sorted(folder.glob("*.words.md"))]
+    return files + [store.within(folder, name) for name in PREFERENCES if store.within(folder, name).exists()]
 
 
 def digest(path: Path) -> str:
