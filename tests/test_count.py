@@ -14,12 +14,18 @@ import random
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from crossing import count, handover, hook, read, record, show, store, transcript  # noqa: E402
+
+# A home's key for the digests of a summary's runs is random, and a digest is four bytes long. Under a random key
+# about one run of these tests in two hundred saw two passages share a digest, and a count came out one run too
+# high. The tests hold counts to the character, so every home they make is given this one key.
+record.secrets = types.SimpleNamespace(token_hex=lambda size: "5a" * size)
 
 # No test reaches the real home: what would go to the plugin's data folder goes here, and so
 # does the home of a project that has no crossings/ folder of its own. A home named outright,
