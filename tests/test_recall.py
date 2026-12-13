@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from test_store import at_terminal, home, own_folder, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import after_a_cut, at_terminal, home, in_person, own_folder, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
-from crossing import door, feedback, record  # noqa: E402
+from crossing import door, feedback, hook, record  # noqa: E402
 
 ROW = {
     "claim": "a" * 64,
@@ -201,6 +201,46 @@ def test_a_refused_history_is_logged_once(tmp_path):
         kept(other, [ROW] * 2000)
         assert feedback.recall(other) == "" and logged() == before + 1 + 1  # each folder its own line
         assert feedback.folder(other).name in (record.data() / "errors.log").read_text(encoding="utf-8")
+
+
+@in_person
+def test_a_frame_ends_with_two_readings_where_it_left_room(tmp_path):
+    """Nothing a frame carries gives way to the readings: they come after it, and only into room it left."""
+    own = tmp_path.resolve()
+    crossings, _, event = after_a_cut(own)
+    project = crossings.parent
+    with own_folder(own):
+        alone = json.loads(hook.carried(event))["hookSpecificOutput"]["additionalContext"]
+        assert feedback.TITLE not in alone  # nothing kept, and the frame is as it was
+        kept(project, [dict(ROW, source=f"{n:032x}") for n in range(5)])
+        last = [LINE.replace("b" * 32, f"{n:032x}") for n in (3, 4)]
+        past = "\n".join([feedback.TITLE, *last])
+        given = json.loads(hook.carried(event))
+        assert given["hookSpecificOutput"]["additionalContext"] == alone + "\n\n" + past
+        assert f"{len(alone) + 2 + len(past)} characters" in given["systemMessage"]  # counted as it crossed
+        assert feedback.carried(alone, project, len(alone) + 2 + len(past)) == alone + "\n\n" + past
+        assert feedback.carried(alone, project, len(alone) + 1 + len(past)) == alone  # one character short of room
+        assert feedback.carried(alone, project / "no-such", len(alone) * 2) == alone  # nothing kept for it
+
+
+@in_person
+def test_crossing_shows_the_frame_a_session_is_given(tmp_path):
+    """The door's frame is the one the hook carries, to the last character, with the readings or without."""
+    own = tmp_path.resolve()
+    crossings, path, event = after_a_cut(own)
+    project = crossings.parent
+    with own_folder(own):
+        for rows in ((), (ROW, ROW)):
+            kept(project, rows)
+            given = json.loads(hook.carried(event))["hookSpecificOutput"]["additionalContext"]
+            shown = through("frame", "--cwd", str(project), "--transcript", str(path))
+            assert shown.startswith(given), rows
+            assert (feedback.TITLE in given) == bool(rows) and shown.count(feedback.TITLE) == given.count(
+                feedback.TITLE
+            )
+            assert not shown[len(given) :].strip() or shown[len(given) :].startswith(
+                "\n"
+            )  # only the trade's telling after
 
 
 if __name__ == "__main__":

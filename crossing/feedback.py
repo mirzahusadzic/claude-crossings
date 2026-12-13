@@ -101,6 +101,13 @@ def recall(project: Path, limit: int = 8) -> str:
     return "\n".join([TITLE, *rows]) if rows else ""
 
 
+def carried(text: str, project: Path, size: int) -> str:
+    """A frame with the project's last two readings after it, where the frame left room for them within
+    its size; else the frame as it is. Nothing the frame carries gives way to them."""
+    past = recall(project, limit=2)
+    return f"{text}\n\n{past}" if past and len(text) + len(past) + 2 <= size else text
+
+
 def _left_out(root: Path, err: Exception) -> str:
     """Nothing, and one line in the error log for this folder, once a process."""
     if root.name not in _refused:

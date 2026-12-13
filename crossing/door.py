@@ -1125,6 +1125,8 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 if telling
                 else (frame.compose(folder, size, model=facing, session=session), "")
             )
+            if on and not ours:  # with frame-loop's readings where the frame left room, as a hook carries it
+                made = feedback.carried(made, cwd, frame.size_of(folder) if size is None else size)
             print(made + (f"\n{traded}\n" if traded else ""), end="")
     elif args.verb in ("status", "build"):
         held = store.status(folder, facing)

@@ -48,7 +48,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from crossing import count, frame, layer, off, record, second, store, transcript  # noqa: E402
+from crossing import count, feedback, frame, layer, off, record, second, store, transcript  # noqa: E402
 
 DOOR = Path(__file__).resolve().parent / "door.py"
 # One empty file a session Crossings is loaded in, at a place that does not depend on how
@@ -585,6 +585,7 @@ def carried(event: dict) -> str | None:
     text = frame.compose(folder, size, new=new, model=model, session=named(event, path))
     if not text:  # a new session, and nothing in the store to carry to it
         return None
+    text = feedback.carried(text, cwd, size)  # what frame-loop kept of this project's checks, where there is room
     labels = frame.carried(text)
     trace = store.within(folder, "last-carry.json")
     try:
