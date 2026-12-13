@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "project": "notes-b9c5ef133aecc073",
+ "rows": [
+  {
+   "claim": "b0f22ca043cdfb62b44279e38abe623004cd4827ebd66c0ced968ca3c0c97c94",
+   "source": "00000000000000000000000000000001",
+   "records": "ac22711bb83cf3af2d24e45507d98cc5126380f311cd6c5af67481df12db83a3",
+   "kind": "part",
+   "predicted": "fulfilled",
+   "observed": "rests",
+   "baseline": "yes",
+   "repeat": "yes"
+  },
+  {
+   "claim": "7f123b37607a62e29ff9663aa7448656bef2d9af1394f49038de9019cfa3796a",
+   "source": "00000000000000000000000000000002",
+   "records": "d5a7bb18c419175d164151fd8a7f550497d296b32026a00dee8e2aef67b857bd",
+   "kind": "task",
+   "predicted": "fulfilled",
+   "observed": "gap",
+   "baseline": "no",
+   "repeat": "unclear"
+  },
+  {
+   "claim": "ed93fae718cba12ffcbdae768371b4a3060113899800c1d317a3cf01ed54323d",
+   "source": "00000000000000000000000000000003",
+   "records": "d3c7a6ccd19ac64843640ee381c90409046c4f52353a65a4502d40aa61205547",
+   "kind": "part",
+   "predicted": "fulfilled",
+   "observed": "doubt",
+   "baseline": null,
+   "repeat": null
+  }
+ ]
+}

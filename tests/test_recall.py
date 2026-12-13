@@ -77,6 +77,33 @@ def test_the_folder_is_named_as_frame_loop_names_it(tmp_path):
         assert feedback.folder(Path("/srv/___")) == claude / f"project-{nameless}"
 
 
+def test_the_readings_frame_loop_wrote_are_read_as_they_are(tmp_path):
+    """The file under tests/recoil-v1 was written by frame-loop's own writer for the project /srv/notes, and
+    frame-loop's suite holds the same bytes. So the two tools agree on the folder's name, on the file's place
+    and on every word of a reading, and neither can change one alone."""
+    written = next((ROOT / "tests" / "recoil-v1").iterdir())
+    raw = (written / feedback.INDEX).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == "9df1a671e4afeb563108ab86975af5414fe9bcfe695bdb936139a53977315fff"
+    own = tmp_path.resolve()
+    with own_folder(own):
+        where = feedback.folder(Path("/srv/notes"))
+        assert (
+            where
+            == own / ".frame" / "loop" / "claude" / written.name
+            == own / ".frame/loop/claude/notes-b9c5ef133aecc073"
+        )
+        where.mkdir(parents=True)
+        (where / feedback.INDEX).write_bytes(raw)
+        watch = {"content": {feedback.INDEX: hashlib.sha256(raw).hexdigest()}}
+        (where / feedback.WATCH).write_text(json.dumps(watch), encoding="utf-8")
+        assert feedback.recall(Path("/srv/notes")).split("\n") == [
+            feedback.TITLE,
+            "part b0f22ca043cd · fulfilled → rests · baseline yes · repeat yes · runs/00000000000000000000000000000001",
+            "task 7f123b37607a · fulfilled → gap · baseline no · repeat unclear · runs/00000000000000000000000000000002",
+            "part ed93fae718cb · fulfilled → doubt · runs/00000000000000000000000000000003",
+        ]
+
+
 def test_look_lists_the_last_eight_readings(tmp_path):
     own = tmp_path.resolve()
     crossings, _ = home(own)
