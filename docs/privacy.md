@@ -231,7 +231,7 @@ What the plugin writes is its owner's alone, and no file of a home is read or wr
 
 ### The second copy
 
-Where the home's `copy` file names a folder, the plain files go there as one encrypted disk image (AES-256, by macOS's `hdiutil`). The passphrase is a random one, kept in the Keychain under `crossing-archive`.
+Where the home's `copy` file names a folder, the plain files go there as one encrypted disk image (AES-256, by macOS's `hdiutil`). The passphrase is a random one, kept in the Keychain under `crossing-archive`. The file is one line written by hand, as the settings page says, and each home has its own.
 
 #### When it is made
 
@@ -271,6 +271,25 @@ A copy holds the plain files a home put back from it needs to be the home it was
 - **`CROSSING_COPY_KEY`.** It is the passphrase instead only at the person's own terminal. Anywhere else it is passed over, with a line in the error log.
 - **A failure.** It is said in one sentence that names no command, since the Keychain's call holds the passphrase. A copy a hook could not make, or gave up on, is a line in the error log.
 - **An older image.** One named by the project's folder alone is left as it is, and `status` names it once.
+
+#### Opening a copy
+
+The image lies in the copy's folder, named by the project's folder and eight characters of its path's SHA-256. `door.py copy` names it as it makes one.
+
+- **The password asked for.** Finder asks for a password and offers none. It is the passphrase in the Keychain, which Keychain Access shows under `crossing-archive`.
+- **One for every home.** The Keychain keeps one passphrase for an account, for the copies of all its homes.
+- **On another computer.** The Keychain's item is this computer's. A copy opened elsewhere needs the passphrase taken there first.
+
+#### Putting a home back
+
+A home is put back by hand. No verb of the door writes a home from an image.
+
+1. Open the image.
+2. Copy what it holds into the home's folder, as it lies there. The store page says where a home's folder is.
+3. Run `/crossings adopt` in the project, where this computer has no record of switching the home on.
+
+- **What `adopt` does.** It takes the home as the person's own and switches it on. The index is made anew from the plain files.
+- **What is set again.** The copy's folder did not travel. A home put back makes no copy until its `copy` file names one.
 
 #### A backup only
 
