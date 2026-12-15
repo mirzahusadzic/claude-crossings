@@ -28,11 +28,20 @@ HEAD = (
     "# One line a span; a line with one moment alone is a span still open.\n"
 )
 UTC = datetime.timezone.utc
-STAMP = re.compile(r"(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:[.,](\d{1,9}))?(Z|[+-]\d\d:?\d\d)", re.I)
+# A digit is one of the ten plain ones: `\d` takes the digits of every script, and `int` reads them as numbers. A
+# zone's minutes are below sixty, as an hour's are.
+D = "[0-9]"
+STAMP = re.compile(
+    rf"({D}{{4}})-({D}{{2}})-({D}{{2}})[T ]({D}{{2}}):({D}{{2}}):({D}{{2}})(?:[.,]({D}{{1,9}}))?"
+    rf"(Z|[+-]{D}{{2}}:?[0-5]{D})",
+    re.I,
+)
 
 # The shape of a moment as a transcript writes one, its zone given or not: a time of any other shape is
 # no time, and the archive keeps none for it (see store.archive).
-SHAPE = re.compile(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:[.,]\d{1,9})?(?:Z|[+-]\d\d:?\d\d)?", re.I)
+SHAPE = re.compile(
+    rf"{D}{{4}}-{D}{{2}}-{D}{{2}}[T ]{D}{{2}}:{D}{{2}}:{D}{{2}}(?:[.,]{D}{{1,9}})?(?:Z|[+-]{D}{{2}}:?{D}{{2}})?", re.I
+)
 
 Span = tuple  # (start, end): two moments, the end None while the span is open
 
@@ -62,8 +71,8 @@ def moment(value) -> datetime.datetime | None:
             int((fraction or "0")[:6].ljust(6, "0")),
             tzinfo=datetime.timezone(offset),
         ).astimezone(UTC)
-    except ValueError:  # a month, a day, an hour or a zone that is none
-        return None
+    except (ValueError, OverflowError):  # a month, a day, an hour or a zone that is none, or a date its zone carries
+        return None  # out of the calendar
 
 
 def now() -> str:

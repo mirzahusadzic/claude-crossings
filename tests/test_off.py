@@ -513,6 +513,28 @@ def test_times_are_read_in_utc_and_what_is_no_time_is_not_one():
         assert moment(nothing) is None, nothing
 
 
+def test_a_time_is_made_of_plain_digits_a_zone_within_its_hour_and_a_date_its_zone_leaves_in_the_calendar():
+    """Guard: `moment` read a stamp in the digits of another script as a time, since `\\d` takes every script's digits
+    and `int` reads them as numbers; it took a zone of `+01:60` for `+02:00`; and on the first or the last second of
+    the calendar, where the zone carries the date out of it, it raised an OverflowError that nothing caught. Each is
+    no time now, and the archive keeps none for a stamp in such digits (`SHAPE`)."""
+    moment, shape = store.off.moment, store.off.SHAPE
+    wide = "\uff12\uff10\uff12\uff16-11-11T09:41:00Z"
+    for nothing in (
+        wide,
+        "2026-11-11T09:41:0\u0660Z",
+        "2026-11-11T09:41:00+01:60",
+        "2026-11-11T09:41:00-0160",
+        "0001-01-01T00:00:00+01:00",
+        "9999-12-31T23:59:59-01:00",
+    ):
+        assert moment(nothing) is None, nothing
+    assert shape.fullmatch(wide) is None and shape.fullmatch("2026-11-11T09:41:00Z")
+    # The ends of the calendar are times themselves, and so is a zone one minute short of its hour.
+    assert moment("0001-01-01T00:00:00Z").year == 1 and moment("9999-12-31T23:59:59Z").year == 9999
+    assert moment("2026-11-11T09:41:00+01:59") == moment("2026-11-11T07:42:00Z")
+
+
 # --- a home written before the plugin said its name as Crossings ---------------------------------
 
 # The headers the plugin wrote into a home's files before then, word for word.
