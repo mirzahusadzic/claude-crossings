@@ -33,7 +33,7 @@ jobs:
       - name: Lint and format
         run: uvx ruff@0.17.4 check . && uvx ruff@0.17.4 format --check .
       - name: Full-text search is in this Python's sqlite3
-        run: uv run --no-project --python ${{ matrix.python }} python -c "import sqlite3; sqlite3.connect(':memory:').execute('create virtual table t using fts5(x)')"
+        run: uv run --no-project --python ${{ matrix.python }} python scripts/fts5.py
       - name: Test, each file on its own; no network, no model, no key
         run: |
           failed=0

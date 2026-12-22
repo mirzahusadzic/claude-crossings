@@ -39,6 +39,7 @@ sh scripts/coverage.sh
 claude plugin validate .
 python3 scripts/figure.py
 python3 scripts/told.py > docs/told.md
+python3 scripts/fts5.py
 uvx ruff@0.17.4 check .
 uvx ruff@0.17.4 format --check .
 git diff vX.Y.Z.. -- docs/told.md
@@ -53,6 +54,7 @@ git diff vX.Y.Z.. -- docs/told.md
 | `claude plugin validate .` | Checks the manifests. |
 | `python3 scripts/figure.py` | Draws the README's figure, `docs/images/crossings-light.svg` and `-dark.svg`. |
 | `python3 scripts/told.py > docs/told.md` | Makes the page of everything a session is told. `tests/test_told.py` holds it to the code. |
+| `python3 scripts/fts5.py` | The pipeline's check that a Python's `sqlite3` has FTS5. Says nothing where it is there, else one sentence, with exit status 1. |
 | `uvx ruff@0.17.4 …` | The pipeline's lint and format check, at the version it pins. |
 | `git diff vX.Y.Z.. -- docs/told.md` | What a session is told now that it was not at release X.Y.Z, for the release's notes. |
 
@@ -187,6 +189,7 @@ Which file holds what, and the names to look for.
 | `.claude-plugin/plugin.json` | The manifest. |
 | `scripts/coverage.sh`, `.coveragerc` | Coverage. |
 | `scripts/figure.py`, `scripts/told.py` | The README's figure; `docs/told.md`. |
+| `scripts/fts5.py` | The check for FTS5. Tested in `tests/test_checks.py`. |
 | `.github/workflows/ci.yml` | The pipeline. |
 | `README.md` | What it is, install, the switch, develop. |
 | `docs/store.md` | Homes, files, messages, labels, stacks, refusals, states, the index, markers. |

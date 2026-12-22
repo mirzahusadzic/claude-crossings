@@ -28,7 +28,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "scripts"))
 
+import fts5  # noqa: E402
 from test_edges import as_the_module, ran, set_to, through  # noqa: E402
 from test_guards import repository  # noqa: E402
 from test_homes import public  # noqa: E402
@@ -726,6 +728,18 @@ def test_where_sqlite3_has_no_full_text_search_it_is_said_in_a_sentence_and_what
                 raise AssertionError("not raised")
             except sqlite3.OperationalError as err:
                 assert str(err) == "disk I/O error" and not store.unsearchable(err)
+
+
+def test_the_pipelines_check_says_nothing_where_fts5_is_there_and_one_sentence_where_it_is_not():
+    """The pipeline asks each Python for FTS5 before the tests, by the exit status of scripts/fts5.py."""
+    script = [sys.executable, str(ROOT / "scripts" / "fts5.py")]
+    done = subprocess.run(script, capture_output=True, text=True, timeout=30)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+    out, err = io.StringIO(), io.StringIO()
+    with without_fts5(), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        assert fts5.main() == 1
+    assert out.getvalue() == ""
+    assert err.getvalue() == "This Python's sqlite3 could not make a full-text (FTS5) table: no such module: fts5.\n"
 
 
 # --- S13: a mark is added to the index -------------------------------------------------------------------------
