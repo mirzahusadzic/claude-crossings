@@ -239,7 +239,7 @@ def test_a_release_is_named_by_one_version_wherever_it_is_named():
     cited = re.findall(r"^version: (\S+)$", (ROOT / "CITATION.cff").read_text(encoding="utf-8"), re.M)
     assert cited == [version], (cited, version)
     badges = re.findall(
-        r"!\[([^\]]*)\]\(https://img\.shields\.io/badge/status-([^)]*)\)",
+        r"!\[([^\]]*)\]\([^)]*/badge/status-([^)]*)\)",  # by its path, whatever address stands before it
         (ROOT / "README.md").read_text(encoding="utf-8"),
     )
     assert badges == [(f"alpha {version}", f"alpha%20{version}-e5a50a")], (badges, version)
