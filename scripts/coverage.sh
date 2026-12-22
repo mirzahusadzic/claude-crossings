@@ -24,7 +24,7 @@ echo "import coverage; coverage.process_startup()" > "$site/crossing_coverage.pt
 mkdir -p "$root/tests/.work/coverage"
 cd "$root"
 export COVERAGE_ROOT="$root" COVERAGE_PROCESS_START="$root/.coveragerc"
-export PATH="$venv/bin:$PATH" # hooks/run.sh starts `python3`: this venv's, so its lines are counted too
+export PATH="$venv/bin:$PATH" # the hooks' one entry starts `python3`: this venv's, so its lines are counted too
 "$python" -m coverage erase
 # Each suite's lines but its `ok` ones. A suite that fails is named after the report, and the measure
 # fails with it: a suite cut short walks less, and the floor alone would not always say so.
