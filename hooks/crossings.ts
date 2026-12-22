@@ -1,6 +1,10 @@
 import type { Register } from 'claude-code'
 
 // One hooks module a plugin, so the cut and the person's command live in this one file.
+//
+// The plugin directory checks this file's source as it is written, and only as far as it can tell how to read it. So
+// a function that takes `$` shares its name with nothing else here, a declaration that a `type` follows ends in a
+// semicolon, and a regular expression after a `!` stands in parentheses.
 
 // --- the cut -------------------------------------------------------------------------------
 //
@@ -366,7 +370,7 @@ const trimmed = (folder: string) => folder.replace(/\\/g, '/').replace(/\/+$/, '
 // The plugin's own settings that say where the homes and the person's record lie (see `places` and
 // `recordOf`): a command can name a path through them as it can through $HOME, and the shell spells
 // out each that is set before the command runs.
-const SETTINGS = ['CROSSING_HOMES', 'CROSSING_HOME', 'CROSSING_OURS', 'CROSSING_SWITCHED'] as const
+const SETTINGS = ['CROSSING_HOMES', 'CROSSING_HOME', 'CROSSING_OURS', 'CROSSING_SWITCHED'] as const;
 type Settings = Record<(typeof SETTINGS)[number], string>
 
 // The paths and commands a call names, as one text, with a separator of one kind and the
@@ -445,7 +449,7 @@ const askHome = async ($: any): Promise<void> => {
     ran = null
   }
   const said = ran !== null && typeof ran.stdout === 'string' ? ran.stdout.trim() : ''
-  if (ran !== null && ran.exitCode === 0 && !/[\r\n]/.test(said) && /^(?:\/|[A-Za-z]:[\\/])/.test(said)) {
+  if (ran !== null && ran.exitCode === 0 && !(/[\r\n]/).test(said) && /^(?:\/|[A-Za-z]:[\\/])/.test(said)) {
     known = trimmed(said)
     return
   }
@@ -457,7 +461,7 @@ const askHome = async ($: any): Promise<void> => {
   } catch {
     // a log that cannot be written is nothing to stop for
   }
-}
+};
 
 // The places a home's rules hold over: the homes the settings name or the plugin keeps by default,
 // and this project's home as the door named it, by its whole path and by the path to it from the
@@ -510,11 +514,11 @@ const runsTheirs = (command: string): boolean =>
 const READS = new Set(['cat', 'head', 'tail', 'less', 'more', 'grep', 'egrep', 'fgrep', 'rg', 'wc', 'ls', 'stat', 'file',
   'diff', 'cmp', 'nl', 'cut', 'md5', 'md5sum', 'shasum', 'sha256sum'])
 const commandOf = (part: string): string[] =>
-  part.trim().split(/\s+/).filter(word => !/^[A-Za-z_]\w*=/.test(word)) // an assignment before the command
+  part.trim().split(/\s+/).filter(word => !(/^[A-Za-z_]\w*=/).test(word)) // an assignment before the command
 const plainRead = (part: string): boolean => {
   const said = part.replace(/\d*>\s*\/dev\/null|\d*>&\d/g, ' ') // what is sent to nowhere writes nothing
   const first = (commandOf(said)[0] ?? '').replace(/^.*\//, '')
-  return READS.has(first) && !/>/.test(said)
+  return READS.has(first) && !(/>/).test(said)
 }
 // A shell command that runs the hand-over's words script (crossing/handover.py), which writes a words
 // page into a home, or the reader (crossing/read.py), which reads a transcript back: the person's to run,
@@ -548,7 +552,7 @@ const inputs = (given: Record<string, unknown>): string[] => {
   const strings: string[] = []
   while (values.length) {
     const value = values.pop()
-    if (typeof value === 'string' && !/\s/.test(value)) strings.push(value)
+    if (typeof value === 'string' && !(/\s/).test(value)) strings.push(value)
     else if (value && typeof value === 'object') values.push(...Object.values(value))
   }
   return strings
@@ -558,7 +562,7 @@ const registerGuard = (on: Parameters<Register>[0]) => {
   on('tool.call', async ($, e, next) => {
     if (e.tool.startsWith('mcp__plugin_crossings_door__') &&
         ['look', 'labels', 'find', 'thread', 'mark', 'leave', 'status', 'crossing'].includes(e.tool.slice('mcp__plugin_crossings_door__'.length))) return next(e)
-    const given = e as unknown as Record<string, unknown>
+    const given = (e as unknown as Record<string, unknown>)
     const home = trimmed((await $.env.get('HOME')) ?? '')
     const settings: Settings = { // each by its own name, as the harness lists what a module reads
       CROSSING_HOMES: trimmed((await $.env.get('CROSSING_HOMES')) ?? ''),
