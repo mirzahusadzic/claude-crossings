@@ -113,6 +113,7 @@ What must stay true, with the code that keeps it where one place does.
 
 - **The server's verbs.** The door's server offers no verb of the person's (`switch`, `strike`, `layer`, `copy`), nor `home`, `trace` or `welcome`. Its answers name no file or folder (`--bare`).
 - **The person's gate.** The person's verbs and options (`door.PERSONAL`, which holds `trace` and `welcome` too, and `--transcript`, `--session`, `--model`) run only at a real terminal or for the plugin's own hooks and module (`door.personal`). `--model` runs also for the server in its own process.
+- **The module's command.** `--stdin` hides the verb from whoever reads the command. So the door takes it only as the module's one command (`door.MODULES`), with the plugin's folder in `CLAUDE_PLUGIN_ROOT`, and not from a terminal either. The module refuses a session's shell command that starts the door with it.
 - **The person's scripts.** The same gate holds `crossing/handover.py`, which writes only into a home the door believes (`handover.believed`). It holds `crossing/read.py`, which gives a message only for an id that names one row and nothing the believed home keeps out. The module refuses a session's shell command that calls them.
 - **The protocol.** The server speaks MCP over stdio, by hand, with the standard library alone. Its eight tools are loaded in front of a session, not searched for.
 - **An id as written.** An id is taken as it is written: `%` and `_` stand for no character.
@@ -129,6 +130,7 @@ What must stay true, with the code that keeps it where one place does.
 - **No hook at every prompt.** `UserPromptSubmit` is not wired.
 - **A note asks nothing.** A note to a session asks for no inventory, no numbers of its own and no account.
 - **The module opens no file.** The module opens no file of a home itself: it reads and writes a home through `door.py`.
+- **One command for the door.** The module starts the door in one place (`started`), by `python3 -I crossing/door.py --by-module --stdin` from the plugin's folder, written out whole at the call. What it asks goes on standard input, as a JSON list of what a command line would hold (`door.on_stdin`). A new verb, option or word goes into that list, never into the command.
 - **When the module asks `home`.** It asks `door.py home` only as a session starts, after its own `/crossings` has turned the switch, and at a cut. It keeps the answer for the session: a tool call starts no process and opens no file.
 - **A cut's frame, carried whole.** The module asks for it as `frame --session` does, and carries what it gives whole. So the sentence after the frame comes only at a terminal, through the server, or with `--trade`, which `/crossings frame` gives.
 - **The command's status, in lines.** The module asks `status --short`, and the door answers the person in lines: what is kept, then each notice. The shell's `status` and the server's stay one paragraph. A new sentence of the status goes into the door's list of notices, so that both forms say it.
@@ -163,7 +165,7 @@ Which file holds what, and the names to look for.
 | --- | --- |
 | `hooks/hooks.json` | The wired hooks. Each starts `python3 -I` on `crossing/hook.py`, its arguments in `args`, with no shell between. A word after the script (`frame`) asks for the frame hook. |
 | `crossing/hook.py` | Every hook: the notes a session is told, the line shown to the person, the retelling line, the frame hook. `main`; `LONG` and `MOSTLY`, the retelling line's 20,000 characters and 60%. |
-| `crossing/door.py` | The door's verbs, the person's gate (`PERSONAL`, `personal`), every sentence the door answers with (`UNSEATED` for a session no person sits in). |
+| `crossing/door.py` | The door's verbs, the person's gate (`PERSONAL`, `personal`), what the module asks on standard input (`MODULES`, `on_stdin`), every sentence the door answers with (`UNSEATED` for a session no person sits in). |
 | `crossing/door.py`, the module's verbs | `for_the_module`: `words` (the one-word settings), `page`, `trace` (writes `last-cut.json`). `words` and `page` read and write nothing and run from any shell. `welcome`: the note due as the switch is turned. |
 | `crossing/door.py`, `handed_over` | What `page` gives: the hand-over page's label rows, and the archive's words for what they rest on (`store.worded`), within `frame.MOST`. |
 | `crossing/serve.py` | The door's server, started by `.mcp.json`: tools, their descriptions, its instructions, refusals. `tool` marks each tool to be loaded (`anthropic/alwaysLoad`). |
@@ -185,7 +187,7 @@ Which file holds what, and the names to look for.
 | `crossing/handover.py` | A hand-over's words page, written through `record.within`; `believed`; `MOST`, the 700 characters of one message. |
 | `crossing/read.py` | Reading a message back from a transcript. |
 | `crossing/show.py` | The cuts on record, in a few lines. |
-| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings`, `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
+| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings`, the door's one start (`started`), `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
 | `.claude-plugin/plugin.json` | The manifest. |
 | `scripts/coverage.sh`, `.coveragerc` | Coverage. |
 | `scripts/figure.py`, `scripts/told.py` | The README's figure; `docs/told.md`. |

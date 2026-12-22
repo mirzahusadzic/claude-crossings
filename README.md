@@ -121,8 +121,10 @@ The licence is for the code. What a store holds is its person's alone.
 The hooks, the server and the hooks module each run the `python3` on your path, on the plugin's own scripts. The module starts nothing else, and always by this command, which no shell reads:
 
 ```sh
-python3 -I <the plugin's folder>/crossing/door.py <a verb and what it takes> --by-module --cwd <the project> [-- <your words>]
+python3 -I crossing/door.py --by-module --stdin
 ```
+
+It is started in the plugin's folder. What the module asks goes to it on standard input, as one line: the verb, the project and your own words.
 
 - **Why the module starts it.** To learn where the project's home is and how it answers a cut, to fetch the frame, and to note what a cut did. It also hands over what you type after `/crossings`.
 - **Other programs.** Where a home names a folder for a second copy, making the copy runs macOS's `security` and `hdiutil`. The hooks or your own terminal start that, never the module.

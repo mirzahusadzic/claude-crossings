@@ -43,9 +43,17 @@ def ran(script: str, *argv: str, stdin: str = "", cwd: Path | None = None, **env
 
 
 def as_the_module(*argv: str, **env: str) -> subprocess.CompletedProcess:
-    """The door as a process of its own, as the hooks module starts it: with its flag, and the
-    plugin's folder in CLAUDE_PLUGIN_ROOT (see door.personal)."""
-    return ran("door.py", *argv, "--by-module", CLAUDE_PLUGIN_ROOT=str(ROOT), **env)
+    """The door as a process of its own, as the hooks module starts it: by one command, from the plugin's
+    folder, which CLAUDE_PLUGIN_ROOT names too, with what it asks on standard input (see door.on_stdin)."""
+    return subprocess.run(
+        [sys.executable, "-I", "crossing/door.py", "--by-module", "--stdin"],
+        input=json.dumps(argv, ensure_ascii=False) + "\n",
+        cwd=ROOT,
+        capture_output=True,
+        encoding="utf-8",
+        timeout=60,
+        env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT), **env},
+    )
 
 
 def words_script(*argv: str) -> subprocess.CompletedProcess:

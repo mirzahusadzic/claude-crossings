@@ -103,12 +103,17 @@ const before = (argv: string[], options: string[]): string[] => {
   return [...argv.slice(0, split), ...options, ...argv.slice(split)]
 }
 // The door's process, as the module starts it, and what it gave back; a throw where it could not be started.
+// It is one command, written out whole and the same at every start. What the door is asked goes on its standard
+// input, as one line of JSON: the list of what a command line would hold after the script's name. The script is
+// named from the plugin's folder, where the process starts; the project is named in the list.
 const started = async ($: any, argv: string[]): Promise<{ exitCode: number; stdout: string; stderr: string }> => {
   const cwd = await root($)
-  return await $.process.run(
-    ['python3', '-I', `${$.plugin.root}/crossing/door.py`, ...before(argv, ['--by-module', '--cwd', cwd])],
-    { timeoutMs: 60000, env: { ...(await entrypoint($)), CLAUDE_PLUGIN_ROOT: $.plugin.root } },
-  )
+  return await $.process.run(['python3', '-I', 'crossing/door.py', '--by-module', '--stdin'], {
+    cwd: $.plugin.root,
+    stdin: `${JSON.stringify(before(argv, ['--cwd', cwd]))}\n`,
+    timeoutMs: 60000,
+    env: { ...(await entrypoint($)), CLAUDE_PLUGIN_ROOT: $.plugin.root },
+  })
 }
 const door = async ($: any, argv: string[]): Promise<{ ok: boolean; text: string }> => {
   try {
@@ -337,7 +342,7 @@ const registerCommand = (on: Parameters<Register>[0]) => {
 // What is the person's alone is guarded the same way. A shell command that runs door.py with one
 // of the person's verbs (switch, strike, layer, copy), with a verb that writes a kept file for the
 // hooks module (trace, welcome), or with an option that hands it a transcript, names a model or
-// speaks for the plugin (--transcript, --session, --model, --by-hook, --by-module) is refused; so
+// speaks for the plugin (--transcript, --session, --model, --by-hook, --by-module, --stdin) is refused; so
 // is a shell command, or a call of a tool that writes a file, that names the person's record of
 // switches, or a small file of a home a hook or the door alone writes (KEPT). The files of a home
 // that the door alone writes and the person reads (WRITTEN_BY_DOOR: the label pages, the hand-over
@@ -502,10 +507,11 @@ const places = (at: Where, files: string, byName: string): RegExp[] => {
 // A shell command that runs the door with what is the person's alone: in any one of its commands
 // (split at ; & | and line breaks), door.py, or the module crossing.door, and, after it, a verb or
 // an option of theirs. Its quotes and backslashes are taken out first, as the shell takes them out:
-// `sw''itch` and `st\rike` are the verbs they spell.
+// `sw''itch` and `st\rike` are the verbs they spell. With --stdin the verb is not on the line at all, so the
+// option is refused by itself.
 const DOOR = /door\.py\b|\bcrossing\.door\b/i
 const THEIRS =
-  /(?:^|[\s'"=])(?:switch|strike|layer|copy|trace|welcome|--transcript|--session|--model|--by-hook|--by-module)(?=$|[\s'"=])/i
+  /(?:^|[\s'"=])(?:switch|strike|layer|copy|trace|welcome|--transcript|--session|--model|--by-hook|--by-module|--stdin)(?=$|[\s'"=])/i
 const PARTS = /[;&|\n]/ // where one command of a shell's line ends and the next begins
 const runsTheirs = (command: string): boolean =>
   command.replace(/['"\\]/g, '').split(PARTS).some(part => DOOR.test(part) && THEIRS.test(part.slice(part.search(DOOR))))

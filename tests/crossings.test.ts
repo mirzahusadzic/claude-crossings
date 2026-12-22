@@ -41,7 +41,11 @@ type World = {
   below?: string // the door's sentence where no home is believed and the folder lies below another home's
 }
 
-const verb = (argv: string[]) => argv[3] // after python3 -I <door.py>
+// The one command the module starts the door by. What the door is asked is on its standard input: a line of JSON, the
+// list of what a command line would hold after the script's name, the verb first.
+const COMMAND = ['python3', '-I', 'crossing/door.py', '--by-module', '--stdin']
+const askedOn = (init: any): string[] => JSON.parse(init.stdin)
+const verb = (argv: string[]) => argv[0]
 
 // The door's verbs for the module, as the door answers them from the home's files: where the home is, its
 // words, its page and the trace.
@@ -66,7 +70,7 @@ const forModule = (argv: string[], home: string, files: Files, given: World): Ra
     return page ? answer(`${page}${words ? `\n\n${words}` : ''}\n`) : answer('', 1)
   }
   if (given.readOnly) return { exitCode: 1, stdout: '', stderr: 'read-only' }
-  const did = argv[4]
+  const did = argv[1]
   if (did === undefined) return { exitCode: 2, stdout: '', stderr: 'trace needs what was done' }
   files[`${home}/last-cut.json`] = did
   return answer('')
@@ -74,7 +78,9 @@ const forModule = (argv: string[], home: string, files: Files, given: World): Ra
 
 const world = (on: any, given: World = {}) => {
   const seen = {
-    ran: [] as string[][], inits: [] as any[], files: { ...(given.files ?? {}) } as Files, registered: [] as string[], opened: [] as string[],
+    started: [] as string[][], // each command the module started, as it stands
+    ran: [] as string[][], // what the door was asked at each
+    inits: [] as any[], files: { ...(given.files ?? {}) } as Files, registered: [] as string[], opened: [] as string[],
     logged: [] as string[], handed: [] as (string | undefined)[], // what each cut the harness made was told to keep
   }
   const home = given.home ?? HOME
@@ -90,11 +96,13 @@ const world = (on: any, given: World = {}) => {
     throw new Error('the module writes no file of its own')
   })
   on('process.run', (_: unknown, e: { argv: readonly string[]; init?: unknown }) => {
-    seen.ran.push([...e.argv])
+    seen.started.push([...e.argv])
     seen.inits.push(e.init)
-    const played = forModule([...e.argv], home, seen.files, given)
+    const argv = askedOn(e.init)
+    seen.ran.push(argv)
+    const played = forModule(argv, home, seen.files, given)
     if (played !== null) return { value: played }
-    return { value: (given.script ?? (() => ({ exitCode: 0, stdout: FRAME, stderr: '' })))([...e.argv]) }
+    return { value: (given.script ?? (() => ({ exitCode: 0, stdout: FRAME, stderr: '' })))(argv) }
   })
   on('session.compact', (_: unknown, e: { instructions?: string }) => {
     seen.handed.push(e.instructions)
@@ -148,15 +156,17 @@ test('with the word message, the frame goes into the answer after the summary', 
   expect(verbs(seen)).toEqual(['home', 'words', 'frame', 'trace']) // where the home is, for the guard, then the cut's own
   expect(seen.opened).toEqual([]) // every file of the home was the door's to read and write
   for (const [n, argv] of seen.ran.entries()) {
-    expect(argv.slice(-3)).toEqual(['--by-module', '--cwd', '/project']) // the door is given the project's root, not the shell's directory
+    expect(argv.slice(-2)).toEqual(['--cwd', '/project']) // the door is given the project's root, not the shell's directory
     expect(argv).not.toContain('/elsewhere')
-    // and it is told the plugin's own module calls it: the flag, with the plugin's folder in CLAUDE_PLUGIN_ROOT
+    // and it is told the plugin's own module calls it: the flag, with the plugin's folder in CLAUDE_PLUGIN_ROOT, where
+    // the process starts too, since the script is named from there
+    expect(seen.started[n]).toEqual(COMMAND)
     const root = seen.inits[n]?.env?.CLAUDE_PLUGIN_ROOT
-    expect(typeof root === 'string' && root.length > 0 && argv[2] === `${root}/crossing/door.py`).toBe(true)
+    expect(typeof root === 'string' && root.length > 0 && seen.inits[n]?.cwd === root).toBe(true)
   }
   // The frame a cut carries is asked for without --trade: the sentence of what the session's turns set in it take
   // is the person's command's and the server's, after the frame, and never carried in it.
-  expect(seen.ran[2].slice(3)).toEqual(['frame', '--session', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
+  expect(seen.ran[2]).toEqual(['frame', '--session', 'abcdef01-0000', '--cwd', '/project'])
   expect(trace(seen)).toEqual({ did: 'beside', carried: 'message', what: 'frame', chars: FRAME.length, trigger: 'auto', messagesBefore: 2 })
 })
 
@@ -406,32 +416,32 @@ test('on a build with no project root, the directory the session runs in is used
   expect(seen.ran.map(argv => argv.slice(-2))).toEqual([['--cwd', '/elsewhere'], ['--cwd', '/elsewhere'], ['--cwd', '/elsewhere'], ['--cwd', '/elsewhere']])
 })
 
-const asked = (seen: { ran: string[][] }) => (seen.ran[seen.ran.length - 1] ?? []).slice(3) // after python3 -I <door.py>; [] where nothing ran
+const asked = (seen: { ran: string[][] }) => seen.ran[seen.ran.length - 1] ?? [] // what the door was asked last; [] where nothing ran
 
 // --- the switch ----------------------------------------------------------------------------
 
 const start = ($: any) => $.session.start({ cwd: '/elsewhere', surface: 'terminal', isInteractive: true })
 const say = async ($: any, args: string) => (await $.command.run({ command: 'crossings', args })).text
 // The door's own switch, as far as the module can tell: it says what it was told to do.
-// What the door was last asked by a verb, after python3 -I <door.py>.
-const lastOf = (seen: { ran: string[][] }, name: string) => ([...seen.ran].reverse().find(argv => verb(argv) === name) ?? []).slice(3)
-const switching = (argv: string[]): Ran => ({ exitCode: 0, stdout: `the door said: ${argv.slice(3, 5).join(' ')}\n`, stderr: '' })
+// What the door was last asked by a verb.
+const lastOf = (seen: { ran: string[][] }, name: string) => [...seen.ran].reverse().find(argv => verb(argv) === name) ?? []
+const switching = (argv: string[]): Ran => ({ exitCode: 0, stdout: `the door said: ${argv.slice(0, 2).join(' ')}\n`, stderr: '' })
 
 test('a session that starts is given the command, and no tool: the door is a server now', async ($, on) => {
   const seen = world(on)
   expect(await start($)).toEqual({ cwd: '/elsewhere' })
   expect(seen.registered).toEqual(['command crossings'])
   // The door is asked where the home is, for the guard on the archive's files, and nothing is made.
-  expect(seen.ran.map(argv => argv.slice(3))).toEqual([['home', '--by-module', '--cwd', '/project']])
+  expect(seen.ran).toEqual([['home', '--cwd', '/project']])
   expect(seen.files).toEqual({})
 })
 
 test("the switch is turned by the door, and the door's sentence is the answer", async ($, on) => {
   const seen = world(on, { home: '', script: switching }) // a project with no home yet: the door makes it, not the module
   await start($)
-  // The session, so that what it said while the switch was off is noted as the span closes; the module's flag; and
-  // the project's root, not where the shell stands.
-  const tail = ['--session', 'abcdef01-0000', '--by-module', '--cwd', '/project']
+  // The session, so that what it said while the switch was off is noted as the span closes; and the project's root,
+  // not where the shell stands.
+  const tail = ['--session', 'abcdef01-0000', '--cwd', '/project']
   expect(await say($, 'off')).toBe('the door said: switch off')
   expect(lastOf(seen, 'switch')).toEqual(['switch', 'off', ...tail]) // then where the home is, then what the session is told
   expect(await say($, '  ON ')).toBe('the door said: switch on')
@@ -468,7 +478,7 @@ test('switching on from inside a session gives it the welcome as context, where 
   const made = await run($, 'on')
   expect(made.text).toBe('Crossings is on for this project.') // what the person reads is the switch's sentence
   expect(made.context).toEqual([WELCOME]) // and the session reads the welcome after it
-  expect(asked(seen)).toEqual(['welcome', 'abcdef01-0000', '--by-module', '--cwd', '/project']) // for this session, by its id
+  expect(asked(seen)).toEqual(['welcome', 'abcdef01-0000', '--cwd', '/project']) // for this session, by its id
   expect((await run($, '')).context).toBe(undefined)
   due = false // told once, or not due: the door says nothing, and nothing is added
   const again = await run($, 'on')
@@ -492,7 +502,7 @@ test('switching off from inside a session tells it, as context, that nothing is 
   const made = await run($, 'off')
   expect(made.text).toBe('Crossings is off for this project.') // what the person reads is the switch's sentence
   expect(made.context).toEqual([UNKEPT]) // and the session reads the note after it
-  expect(asked(seen)).toEqual(['welcome', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
+  expect(asked(seen)).toEqual(['welcome', 'abcdef01-0000', '--cwd', '/project'])
   now = 'on again'
   expect((await run($, 'on')).context).toEqual([AGAIN])
   expect(verbs(seen)).toEqual(['home', 'switch', 'home', 'welcome', 'switch', 'home', 'welcome'])
@@ -505,7 +515,7 @@ test('a session whose id cannot be told is switched on and not welcomed', async 
   expect(made.text).toBe('the door said: switch on')
   expect(made.context).toBe(undefined)
   expect(verbs(seen)).toEqual(['home', 'switch', 'home'])
-  expect(lastOf(seen, 'switch')).toEqual(['switch', 'on', '--by-module', '--cwd', '/project']) // and no session is named
+  expect(lastOf(seen, 'switch')).toEqual(['switch', 'on', '--cwd', '/project']) // and no session is named
 })
 
 test('a switch the door could not turn is said so, in what came back from it', async ($, on) => {
@@ -524,7 +534,7 @@ test('status says whether Crossings is on and what the store holds', async ($, o
   expect(await say($, '')).toBe(await say($, 'status'))
   expect(verbs(seen).includes('switch')).toBe(false)
   // asked short: the door answers the person in lines, and the switch stands on a line of its own above them
-  expect(asked(seen)).toEqual(['status', '--short', '--session', 'abcdef01-0000', '--by-module', '--cwd', '/project'])
+  expect(asked(seen)).toEqual(['status', '--short', '--session', 'abcdef01-0000', '--cwd', '/project'])
   seen.files[`${HOME}/switch`] = 'off\n' // the switch is the home's own file, wherever the door says the home is
   expect(await say($, 'status')).toBe('Crossings is off for this project.\nThe store holds 2 messages.')
   expect(await say($, '   ')).toBe(await say($, 'status'))
@@ -559,7 +569,7 @@ test('status in a folder below another home is the door\'s own sentence, with th
 test('his own command shows the store through the same script', async ($, on) => {
   let out = 'what the door said\n'
   const seen = world(on, { script: () => ({ exitCode: 0, stdout: out, stderr: '' }) })
-  const tail = ['--session', 'abcdef01-0000', '--by-module', '--cwd', '/project']
+  const tail = ['--session', 'abcdef01-0000', '--cwd', '/project']
   await start($)
   expect(await say($, 'look')).toBe('what the door said')
   expect(asked(seen)).toEqual(['look', ...tail]) // and not --touch: his looking is not the session's pull
@@ -588,6 +598,25 @@ test('his own command shows the store through the same script', async ($, on) =>
   expect(asked(seen)).toEqual(['labels', ...tail, '--', '-R3'])
   out = ''
   expect(await say($, 'look')).toBe('Nothing came back.')
+})
+
+test('every start of the door is one command, the same each time, and what the door is asked goes on its standard input', async ($, on) => {
+  const seen = world(on, { files: asks('beside', 'message', { [`${HOME}/hand-over.md`]: '| R1 | a label |\n' }), script: failing })
+  await start($)
+  for (const args of ['', 'on', 'off', 'adopt', 'join', 'here', 'look', 'frame', 'labels W1 door', 'find --stdin "a b" -- $(x) café']) await say($, args)
+  await $.session.compact({ trigger: 'auto', messages: BEFORE }) // no frame can be made here, so the page is asked for too
+  answering(seen, 'own', 'message')
+  await $.session.compact({ trigger: 'manual', messages: BEFORE })
+  expect([...new Set(verbs(seen))].sort()).toEqual(['find', 'frame', 'home', 'labels', 'look', 'page', 'status', 'switch', 'trace', 'welcome', 'words'])
+  expect(seen.started).toEqual(seen.ran.map(() => COMMAND))
+  for (const init of seen.inits) {
+    expect(Object.keys(init).sort()).toEqual(['cwd', 'env', 'stdin', 'timeoutMs'])
+    expect(init.stdin.endsWith('\n') && init.stdin.split('\n').length === 2).toBe(true) // one line
+    expect(askedOn(init).every(each => typeof each === 'string')).toBe(true)
+  }
+  // The person's words are among what is asked, as they were typed, and after the door's own --.
+  expect(lastOf(seen, 'find')).toEqual(
+    ['find', '--session', 'abcdef01-0000', '--cwd', '/project', '--', '--stdin', '"a', 'b"', '--', '$(x)', 'café'])
 })
 
 test('the command takes no word for a sampler: sample is a word it does not know, and the door is not asked', async ($, on) => {
@@ -629,10 +658,11 @@ const tools = async ($: any, on: any, places: Record<string, string> = PLACES, b
     logged.push(e.text)
     return { value: undefined }
   })
-  on('process.run', (_: unknown, e: { argv: readonly string[] }) => {
-    ran.push([...e.argv])
+  on('process.run', (_: unknown, e: { init?: unknown }) => {
+    const argv = askedOn(e.init)
+    ran.push(argv)
     if (believed === null) throw new Error('no python3 here')
-    return { value: verb([...e.argv]) === 'home' && believed ? { exitCode: 0, stdout: `${believed}\n`, stderr: '' } : { exitCode: 1, stdout: '', stderr: '' } }
+    return { value: verb(argv) === 'home' && believed ? { exitCode: 0, stdout: `${believed}\n`, stderr: '' } : { exitCode: 1, stdout: '', stderr: '' } }
   })
   on('tool.call', (_: unknown, e: { tool: string }) => {
     reached.push(e.tool)
@@ -708,6 +738,20 @@ test("a shell command that runs the door with what is the person's alone is refu
     expect(refused(await $.tool.call({ tool: 'Bash', command }))).toBe(command === 'python3 door.py find "the switch on the mast"' ? PERSONS : undefined)
   }
   expect(reached.length).toBe(3)
+})
+
+test("a shell command that starts the door as the module does, with what it asks on standard input, is refused", async ($, on) => {
+  const reached = await tools($, on)
+  // The verb is not on the door's own part of the line, or not on the line at all: the option is refused by itself.
+  for (const command of [`echo '["switch","off"]' | python3 crossing/door.py --by-module --stdin`, 'python3 -I crossing/door.py --stdin < asked.json',
+    `CLAUDE_PLUGIN_ROOT=/p python3 -I /p/crossing/door.py --by-module --stdin <<< '["strike","aaaaaaaa"]'`, 'python3 -m crossing.door --stdin',
+    'python3 crossing/door.py --by-module < asked.json', 'cd /p && python3 crossing/door.py --st""din < asked.json']) {
+    expect(refused(await $.tool.call({ tool: 'Bash', command }))).toBe(PERSONS)
+  }
+  expect(reached).toEqual([])
+  // Another program's option of that name is its own.
+  expect(refused(await $.tool.call({ tool: 'Bash', command: 'git hash-object --stdin < notes.md; python3 door.py look' }))).toBe(undefined)
+  expect(reached).toEqual(['Bash'])
 })
 
 test("a shell command that runs the door's find with the word sample is the session's own, and runs", async ($, on) => {
@@ -1135,7 +1179,7 @@ test('where the door cannot be asked as the session starts, the guard knows no h
 
 test('the door is asked where the home is once as the session starts, and never at a tool call', async ($, on) => {
   const reached = await tools($, on, PLACES, OWN)
-  expect(reached.ran.map(argv => argv.slice(3))).toEqual([['home', '--by-module', '--cwd', '/project']])
+  expect(reached.ran).toEqual([['home', '--cwd', '/project']])
   for (const file_path of ['/project/crossings/said/x.jsonl', '/project/crossings/labels/2026-11-12.md', '/project/src/crossings/models.py']) {
     await $.tool.call({ tool: 'Read', file_path })
     await $.tool.call({ tool: 'Write', file_path, content: '' })

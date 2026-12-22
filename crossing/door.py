@@ -46,7 +46,11 @@ for the hooks module, and --transcript, --session and --model on any verb, are t
 run where the door stands at a real terminal, or where the plugin's own hooks or module call it
 (--by-hook, --by-module, with the plugin's folder in CLAUDE_PLUGIN_ROOT), and --model also for the
 door's server in its own process; anywhere else they say in one sentence that this is the
-person's to run (see `personal`). `frame` and `page` carry nothing where no person sits in the
+person's to run (see `personal`). The module starts the door by one command alone,
+`door.py --by-module --stdin`, and hands it on standard input what a command line would hold after
+the script's name, as a JSON list of strings (see `on_stdin`). That command is the module's: with
+any other argument, or where CLAUDE_PLUGIN_ROOT does not name the plugin's folder, a terminal
+included, it is refused in the same sentence. `frame` and `page` carry nothing where no person sits in the
 session (record.attended) and the door stands at no terminal. `words` and `page` read and write
 nothing, and `build` writes the index alone, which is made from the plain files. With --touch a
 thread, with a role or without, or a mark is noted in the home's plain log of what was pulled. With
@@ -210,6 +214,14 @@ SIGNS_CAME = "came into this home without a signing through the door, and"
 COLLIDED = "Two messages of this home share the id {0}: thread {0} names both, and a strike takes one by its whole id."
 # The verbs that are the person's alone, or the hooks module's: those that write a kept file of the home.
 PERSONAL = ("switch", "strike", "layer", "copy", "trace", "welcome")
+# The arguments the hooks module starts the door with, the same at every start; what it asks comes on standard input
+# (see `on_stdin`), in at most so many bytes: as much as a Mac lets a whole command line hold.
+MODULES = ["--by-module", "--stdin"]
+MOST_ASKED = 1024 * 1024
+UNREAD = (
+    f"What the door was handed on standard input is no JSON list of its arguments, or is over {MOST_ASKED:,} bytes, "
+    "so nothing was done."
+)
 # The roles `thread` is asked with to show a pair (see store.tied), named from the side of the session, which calls:
 # me, the session; them, the person. Each by the voice whose turn heads the pair.
 ROLES = {"pair:me": store.OWN, "pair:them": store.HIS}
@@ -822,9 +834,35 @@ def rested(places: list[tuple[list[str], str]], left: list[str], lead: str, alon
     return " ".join(sentences)
 
 
+def on_stdin() -> list[str] | None:
+    """What the hooks module asks, as it hands it over on standard input: a JSON list of the strings a command line
+    would hold; None for anything else, for more than MOST_ASKED bytes, and for a string with a NUL in it, which no
+    command line holds. Half a surrogate pair, which JSON can spell and no text can hold, is taken as a question
+    mark."""
+    try:
+        said = sys.stdin.buffer.read(MOST_ASKED + 1)
+        asked = json.loads(said.decode("utf-8")) if len(said) <= MOST_ASKED else None
+    except (AttributeError, OSError, ValueError, RecursionError):  # no input, no text, no JSON, or nested too deep
+        return None
+    if not isinstance(asked, list) or not all(isinstance(each, str) and "\0" not in each for each in asked):
+        return None
+    return [each.encode("utf-8", "replace").decode("utf-8") for each in asked]
+
+
 def main(argv: list[str] | None = None, served: bool = False, caller: str = "") -> int:
     """The door. `served` is the door's server calling in its own process (crossing/serve.py), which
     no command line can say: a label it marks is shown to the person by the hook after it."""
+    given = sys.argv[1:] if argv is None else argv
+    options = given[: given.index("--")] if "--" in given else given  # after a `--`, it is a word like any other
+    if "--stdin" in options and not served:  # judged before anything is parsed: the verb, too, is on standard input
+        if given != MODULES or not record.from_plugin():
+            print(PERSONS)
+            return 1
+        asked = on_stdin()
+        if asked is None:
+            print(UNREAD)
+            return 1
+        argv = ["--by-module", *asked]
     parser = argparse.ArgumentParser(prog="door.py", description="The door to the Crossings store.")
     parser.add_argument(
         "verb",

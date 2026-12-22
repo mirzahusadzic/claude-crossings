@@ -321,6 +321,157 @@ def test_the_persons_verbs_and_options_are_refused_to_a_sessions_shell(tmp_path)
     assert shell("look", "--cwd", project)[0] == 0  # what any session may read stays open
 
 
+def called(argv: list[str], aside: bool) -> tuple[int, str, str]:
+    """The door in this process, called by the plugin's own module for a session a person sits in: with its arguments
+    on the command line, or `aside`, on standard input as the module hands them over."""
+    out, err, was = io.StringIO(), io.StringIO(), sys.stdin
+    sys.stdin = io.TextIOWrapper(io.BytesIO(json.dumps(argv, ensure_ascii=False).encode("utf-8") if aside else b""))
+    try:
+        with set_to(CLAUDE_PLUGIN_ROOT=str(ROOT)), started_by("cli"), contextlib.redirect_stdout(out):
+            with contextlib.redirect_stderr(err):
+                code = door.main(["--by-module", "--stdin"] if aside else ["--by-module", *argv])
+    finally:
+        sys.stdin = was
+    return code, out.getvalue(), err.getvalue()
+
+
+def test_what_the_module_asks_on_standard_input_is_answered_as_by_arguments(tmp_path):
+    """Each verb the hooks module asks, in the order a session might, of two homes made alike: the one asked by arguments
+    and the other on standard input give the same answers, and are left with the same words in their files."""
+    house = tmp_path / "house"
+    kept = house / ".claude" / "projects" / "made-up"
+    kept.mkdir(parents=True)
+    later = row("user", "99999999", 30, "The café by the mooring closes in May.")
+    session, did = ["--session", "session-0001"], '{"did": "beside", "what": "frame"}'
+    asks = [
+        (["home"], []),
+        (["words"], []),
+        (["page"], []),
+        (["status", "--short", *session], []),
+        (["look", *session], []),
+        (["find", *session], ["café", "closes"]),
+        (["find", *session], ["-x", "--stdin"]),
+        (["labels", *session], []),
+        (["labels", "--kind", "relation", *session], []),
+        (["labels", *session], ["W1"]),
+        (["frame", *session], []),
+        (["frame", "--trade", *session], []),
+        (["trace", did], []),
+        (["switch", "off", *session], []),
+        (["welcome", "session-0001"], []),
+        (["words"], []),
+        (["switch", "on", *session], []),
+        (["welcome", "session-0001"], []),
+        (["trace", "not json"], []),
+    ]
+    answers = {}
+    for aside in (False, True):
+        folder = tmp_path / ("aside" if aside else "by-line")
+        crossings, path = home(folder)
+        (kept / path.name).write_text(path.read_text(encoding="utf-8") + json.dumps(later) + "\n", encoding="utf-8")
+        with own_folder(house):
+            answers[aside] = [
+                called([*verb, "--cwd", str(crossings.parent), *(["--", *words] if words else [])], aside)
+                for verb, words in asks
+            ]
+        answers[aside] = [
+            (code, out.replace(str(folder), "<folder>"), err.replace(str(folder), "<folder>"))
+            for code, out, err in answers[aside]
+        ]
+        assert (crossings / "last-cut.json").read_text(encoding="utf-8") == did
+        assert "café by the mooring closes" in (crossings / "said" / "session-.jsonl").read_text(encoding="utf-8")
+    for (verb, _), by_line, aside in zip(asks, answers[False], answers[True]):
+        assert aside == by_line, verb
+        assert (by_line[1] or verb == ["trace", did]) and not by_line[2], verb  # each but a trace kept says something
+    assert [code for code, _, _ in answers[True]] == [0] * (len(asks) - 1) + [2]
+
+
+def test_the_modules_command_is_refused_to_all_but_the_module_and_is_the_one_it_writes(tmp_path):
+    """`--stdin` hides the verb from whoever reads the command, so it is no way round the person's gate: it is taken from
+    the module alone, as the one command the module writes, and not from a terminal either."""
+    crossings, _ = home(tmp_path)
+    project = str(crossings.parent)
+    before = inside(tmp_path)
+    asked = json.dumps(["switch", "off", "--cwd", project])
+    for line, root in (
+        (["--by-module", "--stdin"], ""),
+        (["--by-module", "--stdin"], str(tmp_path)),
+        (["--stdin"], str(ROOT)),
+        (["--by-hook", "--stdin"], str(ROOT)),
+        (["look", "--by-module", "--stdin"], str(ROOT)),
+        (["--by-module", "--stdin", "--cwd", project], str(ROOT)),
+    ):
+        done = ran("door.py", *line, stdin=asked, CLAUDE_PLUGIN_ROOT=root)
+        assert (done.returncode, done.stdout, done.stderr) == (1, PERSONS, ""), (line, root)
+    with set_to(CLAUDE_PLUGIN_ROOT=None):
+        assert through("--by-module", "--stdin") == (1, PERSONS)  # at a terminal, where the person has the verbs
+    assert inside(tmp_path) == before and store.active(crossings)
+    # After a `--` it is a word like any other, for the person and for a session at the server.
+    assert through("find", "--cwd", project, "--", "--stdin")[0] == 0
+    with set_to(CLAUDE_PROJECT_DIR=project):
+        assert said("find", words="--stdin")[1] is False
+    source = (ROOT / "hooks" / "crossings.ts").read_text(encoding="utf-8")
+    assert door.MODULES == ["--by-module", "--stdin"] and source.count("$.process.run(") == 1
+    assert "$.process.run(['python3', '-I', 'crossing/door.py', '--by-module', '--stdin'], {" in source
+
+
+def test_the_door_finds_its_package_and_its_folder_by_the_name_the_module_starts_it_with(tmp_path):
+    """The script is named from the plugin's folder, where the process starts, and `-I` keeps that folder off Python's
+    path: the door still imports its own package, knows the plugin's folder, and takes the project from what is asked."""
+    crossings, _ = home(tmp_path)
+    project = str(crossings.parent)
+    found = as_the_module("home", "--cwd", project)
+    assert (found.returncode, found.stdout, found.stderr) == (0, f"{crossings.resolve()}\n", "")
+    assert as_the_module("switch", "off", "--cwd", project).stdout == door.SWITCHED["off"] + "\n"  # the person's gate
+    assert not store.active(crossings)
+
+
+def test_what_is_no_list_of_arguments_on_standard_input_is_said_in_one_sentence(tmp_path):
+    crossings, _ = home(tmp_path)
+    project = str(crossings.parent)
+    unread = (
+        "What the door was handed on standard input is no JSON list of its arguments, or is over 1,048,576 bytes, so "
+        "nothing was done.\n"
+    )
+
+    def handed(given: bytes) -> tuple[int, str, str]:
+        done = subprocess.run(
+            [sys.executable, "-I", "crossing/door.py", "--by-module", "--stdin"],
+            input=given,
+            cwd=ROOT,
+            capture_output=True,
+            timeout=60,
+            env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)},
+        )
+        return done.returncode, done.stdout.decode("utf-8"), done.stderr.decode("utf-8")
+
+    asked = json.dumps(["words", "--cwd", project]).encode("utf-8")
+    for given in (
+        b"",
+        b"words --cwd .",
+        b'{"argv": ["words"]}',
+        b'"words"',
+        b'["words", 1]',
+        b'["words", ["--cwd"]]',
+        b'["words", "a\\u0000b"]',  # no command line holds a NUL
+        b'["words", "\xff\xfe"]',  # no text
+        b"[" * 100_000,  # nested deeper than it can be read
+        asked + b" " * (door.MOST_ASKED + 1 - len(asked)),  # one byte too long
+    ):
+        assert handed(given) == (1, unread, ""), given[:40]
+    assert handed(asked + b" " * (door.MOST_ASKED - len(asked)))[0] == 0  # and as long as it may be, it is read
+    # Half a surrogate pair, as JSON can spell one, is no reason to fail: it is read as a question mark.
+    half = json.dumps(["find", "--cwd", project, "--", "Tern \ud83d"]).encode("ascii")
+    code, out, err = handed(half)
+    assert code == 0 and A in out and err == ""
+    was, sys.stdin = sys.stdin, None  # a process started with no input at all
+    try:
+        with set_to(CLAUDE_PLUGIN_ROOT=str(ROOT)):
+            assert through("--by-module", "--stdin") == (1, unread)
+    finally:
+        sys.stdin = was
+
+
 def test_a_label_marked_from_a_shell_for_the_person_is_said_by_the_persons_next_status(tmp_path):
     crossings, path = home(tmp_path)
     project = str(crossings.parent)
