@@ -118,7 +118,7 @@ The licence is for the code. What a store holds is its person's alone.
 
 ### What it runs, reads and answers on your machine
 
-The hooks, the server and the hooks module each run the `python3` on your path, on the plugin's own scripts. The module starts nothing else, and always by this command, which no shell reads:
+The hooks, the server and the hooks module each run the `python3` on your path, on the plugin's own scripts. The module starts nothing else: its one call of `process.run` is always this command, which no shell reads:
 
 ```sh
 python3 -I crossing/door.py --by-module --stdin
@@ -127,9 +127,9 @@ python3 -I crossing/door.py --by-module --stdin
 It is started in the plugin's folder. What the module asks goes to it on standard input, as one line: the verb, the project and your own words.
 
 - **Why the module starts it.** To learn where the project's home is and how it answers a cut, to fetch the frame, and to note what a cut did. It also hands over what you type after `/crossings`.
-- **Other programs.** Where a home names a folder for a second copy, making the copy runs macOS's `security` and `hdiutil`. The hooks or your own terminal start that, never the module.
-- **What the module reads from the environment.** `HOME`, `CROSSING_HOME`, `CROSSING_HOMES`, `CROSSING_OURS` and `CROSSING_SWITCHED`, to know the paths a call names. `CLAUDE_CODE_ENTRYPOINT`, which says how the session was started, goes on to the door. The door reads [its own settings](docs/settings.md#environment-variables) from the environment it is started in.
-- **What is sent.** Nothing by the module or the scripts in `crossing/`: neither opens a connection. What the plugin gives a session joins the conversation, which Claude Code sends to the model. A second copy goes to the folder you name, and from there wherever that folder is synced.
+- **Other programs.** Where a home names a folder for a second copy, making the copy runs macOS's `security` and `hdiutil`. The hooks or your own terminal start that, never the module. The copy goes to the folder you name, and from there wherever that folder is synced.
+- **What the module reads from the environment.** With `env.get`, it reads `HOME`, `CROSSING_HOME`, `CROSSING_HOMES`, `CROSSING_OURS` and `CROSSING_SWITCHED`, to know the paths a call names. `CLAUDE_CODE_ENTRYPOINT`, which says how the session was started, goes on to the door. The door reads [its own settings](docs/settings.md#environment-variables) from the environment it is started in.
+- **What is sent.** The module's only way out is that `process.run`, which hands the door your request on this computer. Neither the module nor the scripts in `crossing/` open a connection. What the plugin gives a session joins the conversation, which Claude Code sends to the model.
 
 The module has four hooks:
 
