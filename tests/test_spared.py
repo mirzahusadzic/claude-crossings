@@ -2,7 +2,7 @@
 label that speaks for the person is shown to them as it is written; what a label is for is said
 where labels are; a message noted as looking like a key is not quoted by the frame; and a session
 that comes back is told the store moved on. The guard on the archive's own files is the hooks
-module's, and is tested in hooks/crossings.test.ts. No model, no network.
+module's, and is tested in tests/crossings.test.ts. No model, no network.
 
 Run with pytest, or without it:  python3 tests/test_spared.py
 """

@@ -48,7 +48,7 @@ git diff vX.Y.Z.. -- docs/told.md
 | --- | --- |
 | `python3 tests/test_<name>.py` | Runs one file, offline, on made-up transcripts and temporary homes. Needs a `python3` with FTS5 in its `sqlite3`, and nothing else. |
 | `pytest` | Runs them all. |
-| `claude plugin test .` | Runs `hooks/crossings.test.ts`, the module's tests. |
+| `claude plugin test .` | Runs `tests/crossings.test.ts`, the module's tests. |
 | `sh scripts/coverage.sh` | Measures branch coverage of `crossing/` with the hooks' own processes, against the floor in `.coveragerc`. Needs `uv`. `UV_PYTHON` picks the Python it measures on, 3.13 where unset. |
 | `claude plugin validate .` | Checks the manifests. |
 | `python3 scripts/figure.py` | Draws the README's figure, `docs/images/crossings-light.svg` and `-dark.svg`. |
@@ -183,7 +183,7 @@ Which file holds what, and the names to look for.
 | `crossing/handover.py` | A hand-over's words page, written through `record.within`; `believed`; `MOST`, the 700 characters of one message. |
 | `crossing/read.py` | Reading a message back from a transcript. |
 | `crossing/show.py` | The cuts on record, in a few lines. |
-| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings`, `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `hooks/crossings.test.ts`. |
+| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings`, `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
 | `.claude-plugin/plugin.json` | The manifest. |
 | `scripts/coverage.sh`, `.coveragerc` | Coverage. |
 | `scripts/figure.py`, `scripts/told.py` | The README's figure; `docs/told.md`. |
@@ -207,7 +207,7 @@ What is easy to get wrong.
 | --- | --- |
 | A new form in the plain files | A label row, an archive line, a line of `models.txt`, `off.txt` or the person's record keeps its form. Something new goes beside them in a file of its own (as `models.txt` went beside the pages), or as an optional field (as `model` went into the archive's lines). |
 | The index's make | The index may change freely: raise `store.MADE`. An index of another make is made again from the plain files before it is read. |
-| A new small file of a home | One a session must neither write nor name in a shell goes in the module's `KEPT` pattern. One it may read and must not write goes in `WRITTEN_BY_DOOR` and `READABLE`; one it must not read, in `ARCHIVE`. Each comes with a test in `hooks/crossings.test.ts`. |
+| A new small file of a home | One a session must neither write nor name in a shell goes in the module's `KEPT` pattern. One it may read and must not write goes in `WRITTEN_BY_DOOR` and `READABLE`; one it must not read, in `ARCHIVE`. Each comes with a test in `tests/crossings.test.ts`. |
 | What the guard refuses | A path below a home the guard knows that `READABLE` does not name is refused to every call of a session's. It knows the homes the settings name or the plugin keeps by default, and this project's home as the door last named it. |
 | Other `crossings/` folders | Below any other folder named `crossings/`, only `said/` one step below it, `store.db` and a words page are refused. Every other path there runs. |
 | Two `spelled` | `record.spelled` gives a path as the disk spells it. `store.spelled` resolves it first and gives the text the person's record names a folder by. |
@@ -252,7 +252,7 @@ The model is the README and AGENTS.md of `unified-model-router`: a brief README,
 
 ### Tests and the pipeline
 
-Each test file runs its own `test_` functions in a temporary folder, with or without pytest. The pipeline, `.github/workflows/ci.yml`, runs on every push and pull request.
+Each Python test file runs its own `test_` functions in a temporary folder, with or without pytest. The pipeline, `.github/workflows/ci.yml`, runs on every push and pull request.
 
 - **Tests.** On macOS and Linux, on Python 3.9, 3.13 and 3.14: ruff's lint and format check, a check that `sqlite3` has FTS5, and each test file on its own.
 - **Coverage.** On macOS and Linux, on Python 3.9, 3.13 and 3.14: `scripts/coverage.sh`, held to the floor of 100 in each of the six cells.
