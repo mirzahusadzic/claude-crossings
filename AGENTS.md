@@ -161,7 +161,7 @@ Which file holds what, and the names to look for.
 
 | Path | Holds |
 | --- | --- |
-| `hooks/hooks.json`, `hooks/run.sh` | The wired hooks, and the one entry that starts `crossing/hook.py` for every hook. A word after it (`frame`) asks for the frame hook. |
+| `hooks/hooks.json` | The wired hooks. Each starts `python3 -I` on `crossing/hook.py`, its arguments in `args`, with no shell between. A word after the script (`frame`) asks for the frame hook. |
 | `crossing/hook.py` | Every hook: the notes a session is told, the line shown to the person, the retelling line, the frame hook. `main`; `LONG` and `MOSTLY`, the retelling line's 20,000 characters and 60%. |
 | `crossing/door.py` | The door's verbs, the person's gate (`PERSONAL`, `personal`), every sentence the door answers with (`UNSEATED` for a session no person sits in). |
 | `crossing/door.py`, the module's verbs | `for_the_module`: `words` (the one-word settings), `page`, `trace` (writes `last-cut.json`). `words` and `page` read and write nothing and run from any shell. `welcome`: the note due as the switch is turned. |

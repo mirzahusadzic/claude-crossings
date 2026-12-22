@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import through  # noqa: E402
-from test_store import ROWS, D, home, started_by, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import ROWS, D, as_wired, home, started_by, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, hook, record, store, transcript  # noqa: E402
 
@@ -200,9 +200,10 @@ def test_no_hook_runs_at_every_prompt_and_the_welcome_comes_from_the_hooks_scrip
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
 
     def ran(**more) -> str:
+        event = starting(project, "harbour0-0009")
         done = subprocess.run(
-            ["sh", str(ROOT / "hooks" / "run.sh")],
-            input=json.dumps(starting(project, "harbour0-0009")),
+            as_wired(event),
+            input=json.dumps(event),
             capture_output=True,
             text=True,
             env={**env, **more},

@@ -567,21 +567,54 @@ def test_a_frame_never_outgrows_what_a_hook_may_carry(tmp_path):
     assert len(text) <= frame.MOST < 10000 and "more labels about the work: `labels` lists them." in text
 
 
+def as_wired(event: dict, *words: str) -> list[str]:
+    """The command line the harness starts for a hook's input, as hooks/hooks.json wires it: `command` and its `args`,
+    no shell between them, with the plugin's folder where `${CLAUDE_PLUGIN_ROOT}` stands. A matcher is read against the
+    source of a start or the trigger of a cut. `words` are what the hook meant takes after its script: one hook alone
+    is wired so for the event, or the wiring and what a test runs have come apart."""
+    groups = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"][event["hook_event_name"]]
+    named = event.get("source") or event.get("trigger") or ""
+    lines = [
+        [part.replace("${CLAUDE_PLUGIN_ROOT}", str(ROOT)) for part in (one["command"], *one["args"])]
+        for group in groups
+        if re.fullmatch(group.get("matcher", ".*"), named)
+        for one in group["hooks"]
+    ]
+    meant = [line for line in lines if line[3:] == list(words)]
+    assert len(meant) == 1, (event["hook_event_name"], named, words, lines)
+    return meant[0]
+
+
+def test_every_hook_is_started_as_python3_on_the_hooks_script_and_the_frame_hook_alone_with_a_word():
+    """Each command hook names its program and that program's arguments apart, so that no shell reads them. `-I` stands
+    before the script: after it, it would be a word for the hook, and a project's settings could steer what Python
+    imports."""
+    hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+    wired = [(event, group, one) for event, groups in hooks.items() for group in groups for one in group["hooks"]]
+    assert len(wired) == 7
+    for event, _, one in wired:
+        assert (one["type"], one["command"]) == ("command", "python3"), event
+        assert one["args"][:2] == ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"], event
+    more = [(event, group.get("matcher"), one["args"][2:]) for event, group, one in wired if one["args"][2:]]
+    assert more == [("SessionStart", "startup|compact", ["frame"])]
+
+
 def test_the_frame_hook_is_wired_to_new_sessions_and_cuts_and_runs_from_its_script(tmp_path):
     import subprocess
 
     wired = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["SessionStart"]
-    framed = [group["matcher"] for group in wired for h in group["hooks"] if h["command"].endswith('run.sh" frame')]
+    framed = [group["matcher"] for group in wired for h in group["hooks"] if h["args"][2:] == ["frame"]]
     assert framed == ["startup|compact"] and sum(len(group["hooks"]) for group in wired) == 2
     assert [group["matcher"] for group in wired if group["matcher"] != "startup|compact"] == [
         "startup|resume|clear|compact|fork"
     ]
     _, _, event = after_a_cut(tmp_path)
+    # The hook finds the plugin's folder from its own path, whichever folder the environment names, or none.
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
 
     def ran(*argv, given=event, **more):
         done = subprocess.run(
-            ["sh", str(ROOT / "hooks" / "run.sh"), *argv],
+            as_wired(given, *argv),
             input=json.dumps(given),
             capture_output=True,
             text=True,

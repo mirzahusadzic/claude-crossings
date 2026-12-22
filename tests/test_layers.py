@@ -804,7 +804,8 @@ def test_the_one_who_arrives_is_told_once_a_change_and_never_where_nothing_chang
     crossings, north = held(tmp_path)
     project = str(crossings.parent)
     wired = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]["PostModelSwitch"]
-    assert [h["command"] for g in wired for h in g["hooks"]] == ['"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh"']
+    started = [[h["command"], *h.get("args", [])] for g in wired for h in g["hooks"]]
+    assert started == [["python3", "-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]]
     switch = {
         "hook_event_name": "PostModelSwitch",
         "transcript_path": str(north),

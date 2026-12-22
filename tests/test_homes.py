@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from test_edges import ran, set_to, through  # noqa: E402
 from test_serve import said  # noqa: E402
-from test_store import ROWS, A, D, E, home, in_person, own_folder, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
+from test_store import ROWS, A, D, E, as_wired, home, in_person, own_folder, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import hook, record, second, serve, show, store, transcript  # noqa: E402
 
@@ -321,7 +321,7 @@ def test_where_crossing_was_never_switched_on_no_hook_keeps_anything(tmp_path):
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PLUGIN_ROOT"}
     for argv, sent in (([], counted), ([], cut), (["frame"], cut)):  # and as the harness starts them
         done = subprocess.run(
-            ["sh", str(ROOT / "hooks" / "run.sh"), *argv],
+            as_wired(sent, *argv),
             input=json.dumps(sent),
             capture_output=True,
             text=True,

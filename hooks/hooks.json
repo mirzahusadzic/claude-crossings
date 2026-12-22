@@ -9,7 +9,8 @@
             "type": "command",
             "timeout": 30,
             "statusMessage": "Crossings \u00b7 counting the cut",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]
           }
         ]
       }
@@ -21,7 +22,8 @@
           {
             "type": "command",
             "timeout": 30,
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]
           }
         ]
       },
@@ -32,7 +34,8 @@
             "type": "command",
             "timeout": 30,
             "statusMessage": "Crossings \u00b7 bringing the frame across",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" frame"
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py", "frame"]
           }
         ]
       }
@@ -43,7 +46,8 @@
           {
             "type": "command",
             "timeout": 5,
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]
           }
         ]
       }
@@ -55,7 +59,8 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]
           }
         ]
       }
@@ -67,7 +72,8 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]
           }
         ]
       }
@@ -78,7 +84,8 @@
           {
             "type": "command",
             "timeout": 10,
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\""
+            "command": "python3",
+            "args": ["-I", "${CLAUDE_PLUGIN_ROOT}/crossing/hook.py"]
           }
         ]
       }
