@@ -116,6 +116,30 @@ The licence is for the code. What a store holds is its person's alone.
 
 ---
 
+### What it runs, reads and answers on your machine
+
+The hooks, the server and the hooks module each run the `python3` on your path, on the plugin's own scripts. The module starts nothing else, and always by this command, which no shell reads:
+
+```sh
+python3 -I <the plugin's folder>/crossing/door.py <a verb and what it takes> --by-module --cwd <the project> [-- <your words>]
+```
+
+- **Why the module starts it.** To learn where the project's home is and how it answers a cut, to fetch the frame, and to note what a cut did. It also hands over what you type after `/crossings`.
+- **Other programs.** Where a home names a folder for a second copy, making the copy runs macOS's `security` and `hdiutil`. The hooks or your own terminal start that, never the module.
+- **What the module reads from the environment.** `HOME`, `CROSSING_HOME`, `CROSSING_HOMES`, `CROSSING_OURS` and `CROSSING_SWITCHED`, to know the paths a call names. `CLAUDE_CODE_ENTRYPOINT`, which says how the session was started, goes on to the door. The door reads [its own settings](docs/settings.md#environment-variables) from the environment it is started in.
+- **What is sent.** Nothing by the module or the scripts in `crossing/`: neither opens a connection. What the plugin gives a session joins the conversation, which Claude Code sends to the model. A second copy goes to the folder you name, and from there wherever that folder is synced.
+
+The module has four hooks:
+
+- **As a session starts** (`session.start`). It adds the `/crossings` command, and asks the door where the project's home is.
+- **`/crossings`** (`command.run`). It answers that command alone, with what the door says. As you turn the switch, it may also give the session a note of what that means.
+- **At a cut** (`session.compact`). It changes a cut only where the home's `mode` asks for it, as the home that `/crossings on` makes does. It asks the harness's summary for a ledger, and may set the frame beside it. In the mode `own`, the frame answers a cut you ask for, and no summary is made.
+- **At a tool call** (`tool.call`). It checks the paths and commands of every call but the door's own, in every project the plugin is loaded in, switched on or not. It passes a call on unchanged, or refuses it with one sentence in the tool's place.
+
+It refuses any call that names the archive's own files, a write to a file the plugin keeps, and a shell command that is yours alone to run. It answers for a tool in no other way. [Privacy](docs/privacy.md#the-archives-own-files) has every case.
+
+---
+
 ### Develop
 
 The tests write their own transcripts and use temporary homes alone. They need no network and no model.
