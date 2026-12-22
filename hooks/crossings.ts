@@ -80,8 +80,8 @@ const root = async ($: any): Promise<string> => {
 // that the door carries no frame or hand-over to a session no person sits in.
 const entrypoint = async ($: any): Promise<Record<string, string>> => {
   try {
-    const started = await $.env.get('CLAUDE_CODE_ENTRYPOINT')
-    return typeof started === 'string' ? { CLAUDE_CODE_ENTRYPOINT: started } : {}
+    const startedAs = await $.env.get('CLAUDE_CODE_ENTRYPOINT')
+    return typeof startedAs === 'string' ? { CLAUDE_CODE_ENTRYPOINT: startedAs } : {}
   } catch {
     return {}
   }
@@ -89,8 +89,8 @@ const entrypoint = async ($: any): Promise<Record<string, string>> => {
 // A session the harness says it started otherwise than as `cli`: one no person sits in. Where the harness does
 // not say, it is not taken for one.
 const unseated = async ($: any): Promise<boolean> => {
-  const started = (await entrypoint($)).CLAUDE_CODE_ENTRYPOINT
-  return started !== undefined && started !== 'cli'
+  const startedAs = (await entrypoint($)).CLAUDE_CODE_ENTRYPOINT
+  return startedAs !== undefined && startedAs !== 'cli'
 }
 // The options of a command line put before its `--`, where it has one: what follows the `--` are the
 // person's own words, whatever they begin with, and the door takes them as words.
@@ -524,13 +524,13 @@ const PYTHON = /^python(?:3(?:\.\d+)?)?$/
 const HELPER = /(?:^|\/)handover\.py$|(?:^|\/)crossing\/read\.py$/
 const runsHelper = (command: string): boolean =>
   command.split(PARTS).some(part => {
-    const words = commandOf(part.replace(/['"\\]/g, ''))
-    const first = words[0] ?? ''
+    const called = commandOf(part.replace(/['"\\]/g, ''))
+    const first = called[0] ?? ''
     if (HELPER.test(first)) return true // the script itself, by its own first line
     if (!PYTHON.test(first.replace(/^.*\//, ''))) return false
-    const at = words.findIndex((word, n) => n > 0 && !word.startsWith('-'))
-    return (at > 0 && HELPER.test(words[at] ?? '')) ||
-      words.some((word, n) => word === '-m' && ['crossing.handover', 'crossing.read'].includes(words[n + 1] ?? ''))
+    const at = called.findIndex((word, n) => n > 0 && !word.startsWith('-'))
+    return (at > 0 && HELPER.test(called[at] ?? '')) ||
+      called.some((word, n) => word === '-m' && ['crossing.handover', 'crossing.read'].includes(called[n + 1] ?? ''))
   })
 // A shell command that names a file of `places` in any part of it that is not a plain read.
 const writesTo = (command: string, home: string, settings: Settings, found: RegExp[]): boolean =>
