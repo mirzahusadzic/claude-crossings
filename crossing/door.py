@@ -863,7 +863,9 @@ def main(argv: list[str] | None = None, served: bool = False, caller: str = "") 
             print(UNREAD)
             return 1
         argv = ["--by-module", *asked]
-    parser = argparse.ArgumentParser(prog="door.py", description="The door to the Crossings store.")
+    # An option is taken by its whole name alone: the module's guard on a session's shell knows the names whole, and a
+    # beginning of one, as argparse would take it, went by that guard.
+    parser = argparse.ArgumentParser(prog="door.py", description="The door to the Crossings store.", allow_abbrev=False)
     parser.add_argument(
         "verb",
         choices=[

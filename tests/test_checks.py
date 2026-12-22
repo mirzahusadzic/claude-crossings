@@ -321,6 +321,35 @@ def test_the_persons_verbs_and_options_are_refused_to_a_sessions_shell(tmp_path)
     assert shell("look", "--cwd", project)[0] == 0  # what any session may read stays open
 
 
+def test_an_option_is_taken_by_its_whole_name_alone(tmp_path):
+    """Guard: the door took an option by any beginning of its name that no other shares. So a line that named the
+    plugin's folder in CLAUDE_PLUGIN_ROOT and ended in `--by-mod` was taken for the plugin's own call, and the module's
+    guard on a session's shell, which knows the names whole, let it run."""
+    crossings, _ = home(tmp_path)
+    project = str(crossings.parent)
+    other = tmp_path / "f0f0f0f0-1111.jsonl"
+    other.write_text(json.dumps(row("user", "f0f0f0f0", 30, "Another project's words.")) + "\n", encoding="utf-8")
+    before = inside(tmp_path)
+    taken = {}
+    for argv in (
+        ["look", "--trans", str(other), "--by-mod"],
+        ["build", "--trans", str(other), "--by-h"],
+        ["status", "--sess", "session-0001", "--by-mod"],
+        ["mark", "--anchors", A, "A label.", "--mod", "made-up-model", "--by-mod"],
+        ["status", "--by-m"],
+    ):
+        done = ran("door.py", *argv, "--cwd", project, CLAUDE_PLUGIN_ROOT=str(ROOT))
+        if (done.returncode, done.stdout) != (2, "") or "unrecognized arguments: " not in done.stderr:
+            taken[" ".join(argv).replace(str(tmp_path), "<folder>")] = (done.returncode, done.stdout, done.stderr)
+    assert not taken, json.dumps(taken, indent=1)
+    assert inside(tmp_path) == before and "f0f0f0f0" not in [r["id"] for r in store._archived(crossings)]
+    # By their whole names the same options are the plugin's, as before.
+    whole = ran(
+        "door.py", "look", "--transcript", str(other), "--by-module", "--cwd", project, CLAUDE_PLUGIN_ROOT=str(ROOT)
+    )
+    assert whole.returncode == 0 and "f0f0f0f0" in [r["id"] for r in store._archived(crossings)]
+
+
 def called(argv: list[str], aside: bool) -> tuple[int, str, str]:
     """The door in this process, called by the plugin's own module for a session a person sits in: with its arguments
     on the command line, or `aside`, on standard input as the module hands them over."""
