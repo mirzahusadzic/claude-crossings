@@ -123,6 +123,16 @@ def test_every_handle_is_a_small_tool_kept_in_front_of_a_session():
     }
 
 
+def test_the_instructions_reach_a_session_whole_and_within_the_size_they_are_held_to():
+    """Guard: Claude Code cuts a server's instructions at 4,096 characters and tells the model
+    nothing of it, and these end on what was told in confidence. They are held far below the cut,
+    as the listing is, so that a line added to them is weighed first."""
+    for root in (None, str(ROOT)):  # given alone to another harness, and started by the plugin
+        with set_to(CLAUDE_PLUGIN_ROOT=root):
+            first = serve.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})["result"]
+        assert len(first["instructions"]) < 1600
+
+
 def test_what_a_session_is_told_names_the_handles_that_exist_and_no_file(tmp_path):
     """Nothing a session reads is to point a hand at the file system: no path, no script's name
     and no shell command, in the instructions, the tools, a frame, the waking note or any answer."""
