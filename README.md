@@ -7,7 +7,7 @@
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20%C2%B7%20stdlib%20only-3776ab?logo=python&logoColor=white)
 ![macOS · Linux](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux-lightgrey)
-![beta 0.8.0](https://img.shields.io/badge/status-beta%200.8.0-e5a50a)
+![beta 0.9.0](https://img.shields.io/badge/status-beta%200.9.0-e5a50a)
 
 A Claude Code plugin for what a context cut keeps.
 
