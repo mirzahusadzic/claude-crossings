@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: 24
       - name: Install Claude Code, the version the module is tested with
-        run: npm install -g @anthropic-ai/claude-code@2.1.325
+        run: npm install -g @anthropic-ai/claude-code@2.1.358
       - name: Validate the manifests
         run: claude plugin validate .
       - name: The module's tests
