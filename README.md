@@ -7,7 +7,7 @@
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20%C2%B7%20stdlib%20only-3776ab?logo=python&logoColor=white)
 ![macOS · Linux](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux-lightgrey)
-![alpha 0.8.0](https://img.shields.io/badge/status-alpha%200.8.0-e5a50a)
+![beta 0.8.0](https://img.shields.io/badge/status-beta%200.8.0-e5a50a)
 
 A Claude Code plugin for what a context cut keeps.
 
@@ -59,7 +59,7 @@ It needs Claude Code with hooks modules, and a `python3` of 3.9 or later on the 
 
 It runs on macOS and Linux. On Linux the tests pass, and it has not been loaded in a session there yet. The second copy needs macOS, and Windows is not supported yet.
 
-Crossings is an alpha. [Known limits](docs/limits.md) says where it runs and what it cannot hold.
+Crossings is a beta. [Known limits](docs/limits.md) says where it runs and what it cannot hold.
 
 There is no marketplace entry. Load the plugin from a copy of this folder:
 

@@ -1,6 +1,6 @@
 # Known limits
 
-Where Crossings runs, and what it cannot hold. Crossings is an alpha. A fault is no limit: it is mended before a release, and what a test or a real run can settle is settled before one.
+Where Crossings runs, and what it cannot hold. Crossings is a beta. A fault is no limit: it is mended before a release, and what a test or a real run can settle is settled before one.
 
 [Privacy](privacy.md) says what the guards check and what they cannot keep out.
 

@@ -252,7 +252,7 @@ def test_a_release_is_named_by_one_version_wherever_it_is_named():
         r"!\[([^\]]*)\]\([^)]*/badge/status-([^)]*)\)",  # by its path, whatever address stands before it
         (ROOT / "README.md").read_text(encoding="utf-8"),
     )
-    assert badges == [(f"alpha {version}", f"alpha%20{version}-e5a50a")], (badges, version)
+    assert badges == [(f"beta {version}", f"beta%20{version}-e5a50a")], (badges, version)
 
 
 def test_each_handle_answers_as_the_door_does(tmp_path):
