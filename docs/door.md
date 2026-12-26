@@ -268,6 +268,8 @@ A refused link is noted in the plugin's own error log, outside the home. A refus
 
 A word the command does not know changes nothing, and says what it takes. The words that show the store bring the archive up to the moment first.
 
+As you type `/crossings`, the prompt shows the words it takes after the name. Tab completes a word from its first letters, as `st` to `status`, and each word offered comes with what it does. After `labels` it offers the kinds the same way, by either name.
+
 ---
 
 ### The person's verbs

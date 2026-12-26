@@ -233,6 +233,51 @@ const registerCut = (on: Parameters<Register>[0]) => {
 // that has none, and where that home lies is the door's to say. Switching off also keeps the
 // moment, and switching on again closes the span: nothing said inside one is ever kept.
 
+// What can be typed after /crossings, in the order the command names it: each word, what it takes after it where it
+// takes something, and what it does, as the line the prompt shows beside the word. The hint after the command's name,
+// the rows tab offers and the sentence that answers a word the command does not know are made of this one list, so
+// that none of them names a word another leaves out.
+const COMMAND_WORDS: readonly { word: string; takes?: string; does: string }[] = [
+  { word: 'on', does: 'switch Crossings on, so what is said in this project is kept' },
+  { word: 'off', does: 'switch Crossings off, so nothing said is kept until it is on again' },
+  { word: 'adopt', does: 'switch on a home that came with the project' },
+  { word: 'join', does: "below another home's folder: share that home from here" },
+  { word: 'here', does: "below another home's folder: give this folder a home of its own" },
+  { word: 'status', does: 'show whether Crossings is on and what is kept' },
+  { word: 'look', does: 'show the room: the days, the kinds of label and the newest labels' },
+  { word: 'find', takes: '<words>', does: 'find messages and labels by word' },
+  { word: 'labels', does: 'list labels by kind, by day or by id' },
+  { word: 'frame', does: 'show the frame as it would be made now' },
+]
+// The kinds `labels` takes, each by either of its names, with the name the door knows it by.
+const LABEL_KINDS: readonly { word: string; kind: string; does: string }[] = [
+  { word: 'relation', kind: 'relation', does: 'the standing lines, about the two of you' },
+  { word: 'standing', kind: 'relation', does: 'the standing lines, about the two of you' },
+  { word: 'work', kind: 'work', does: 'the labels about the work' },
+  { word: 'door', kind: 'next', does: 'the lines left at the door' },
+  { word: 'next', kind: 'next', does: 'the lines left at the door' },
+  { word: 'refused', kind: 'refused', does: 'what a session declined, each with its reason' },
+]
+const HINT = `[${COMMAND_WORDS.map(each => each.word).join('|')}]`
+const TAKES = COMMAND_WORDS.map(each => (each.takes ? `${each.word} ${each.takes}` : each.word)).join(', ')
+const kindOf = (word: string) => LABEL_KINDS.find(each => each.word === word)?.kind
+
+// What tab offers after /crossings for the letters typed so far, in any case: the command's words for its first word,
+// and the kinds for a word after `labels` where no kind stands before it, since the door takes one. A word is offered
+// only where nothing but blanks follows the cursor, as the host writes it over what stands before the cursor, and never
+// once it is whole. The draft is read here and goes nowhere: nothing is started for it and nothing of it is kept.
+const offered = (text: string, cursor: number): { text: string; description: string }[] => {
+  const drafted = /^\/crossings[ \t]+(\S[^\n]*)$/.exec(text.slice(0, cursor))?.[1]
+  if (!drafted || /\s$/.test(drafted) || text.slice(cursor).trim()) return []
+  const parts = drafted.toLowerCase().split(/[ \t]+/)
+  const typed = parts[parts.length - 1] ?? ''
+  const hasKind = parts.slice(1, -1).some(part => kindOf(part) !== undefined)
+  const among = parts.length === 1 ? COMMAND_WORDS : parts[0] === 'labels' && !hasKind ? LABEL_KINDS : []
+  return among
+    .filter(each => each.word !== typed && each.word.startsWith(typed))
+    .map(each => ({ text: each.word, description: each.does }))
+}
+
 const registerCommand = (on: Parameters<Register>[0]) => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
@@ -241,10 +286,18 @@ const registerCommand = (on: Parameters<Register>[0]) => {
         'Switch Crossings on or off for this project (/crossings on or off, bare for status; adopt takes a home that came ' +
         'with the project; in a folder below another home, join shares it and here gives the folder its own), or see what its store holds: ' +
         '/crossings status, look, find <words>, labels [relation|work|door|refused|a day|ids], frame',
+      argumentHint: HINT, // dim after the name, as the person types it
     })
     await askHome($) // where this project's home is, for the guard on the archive's files, before any tool call
     return next(e)
   })
+
+  // Tab after /crossings: the words that fit the letters typed join the rows of the plugins beneath. The hook is handed
+  // a draft only where it begins with the command and a blank.
+  on('prompt.autocomplete', { text: /^\/crossings[ \t]/ }, async ($, e, next) => {
+    const below = await next(e)
+    return { suggestions: [...below.suggestions, ...offered(e.text, e.cursor)] }
+  }).catch(($, e, next) => next(e)) // a fault here leaves the prompt its other rows
 
   on('command.run', { command: 'crossings' }, async ($, e) => {
     const [first = '', ...rest] = e.args.trim().split(/\s+/)
@@ -270,11 +323,8 @@ const registerCommand = (on: Parameters<Register>[0]) => {
       const argv = ['labels']
       const keys: string[] = []
       for (const one of rest) {
-        const low = one.toLowerCase()
-        if (low === 'relation' || low === 'standing') argv.push('--kind', 'relation')
-        else if (low === 'work') argv.push('--kind', 'work')
-        else if (low === 'door' || low === 'next') argv.push('--kind', 'next')
-        else if (low === 'refused') argv.push('--kind', 'refused')
+        const kind = kindOf(one.toLowerCase())
+        if (kind) argv.push('--kind', kind)
         else if (/^\d{4}-\d\d-\d\d$/.test(one)) argv.push('--day', one)
         else keys.push(one)
       }
@@ -283,7 +333,7 @@ const registerCommand = (on: Parameters<Register>[0]) => {
     // A word the command does not know changes nothing:
     // a slip of the hand must not switch Crossings off.
     if (said !== 'on' && said !== 'off' && said !== 'adopt' && said !== 'join' && said !== 'here') {
-      return { text: `/crossings takes: on, off, adopt, join, here, status, look, find <words>, labels, frame. "${first}" is none of these; nothing was changed.` }
+      return { text: `/crossings takes: ${TAKES}. "${first}" is none of these; nothing was changed.` }
     }
     // The session the person turns the switch from is told what it now means, as context after
     // the answer, which the person is not shown: switched off, that nothing said from now until

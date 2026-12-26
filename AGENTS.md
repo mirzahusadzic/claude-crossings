@@ -131,6 +131,8 @@ What must stay true, with the code that keeps it where one place does.
 - **A note asks nothing.** A note to a session asks for no inventory, no numbers of its own and no account.
 - **The module opens no file.** The module opens no file of a home itself: it reads and writes a home through `door.py`.
 - **One command for the door.** The module starts the door in one place (`started`), by `python3 -I crossing/door.py --by-module --stdin` from the plugin's folder, written out whole at the call. What it asks goes on standard input, as a JSON list of what a command line would hold (`door.on_stdin`). A new verb, option or word goes into that list, never into the command.
+- **The words after the command.** One list holds them (`COMMAND_WORDS`, and `LABEL_KINDS` for the kinds `labels` takes). The hint after the command's name, the rows tab offers and the sentence for a word it does not know are made of that list.
+- **The prompt's draft.** The module's hook on the prompt is handed a draft only where it begins with `/crossings` and a blank. It starts no process for it and keeps nothing of it (`offered`).
 - **When the module asks `home`.** It asks `door.py home` only as a session starts, after its own `/crossings` has turned the switch, and at a cut. It keeps the answer for the session: a tool call starts no process and opens no file.
 - **A cut's frame, carried whole.** The module asks for it as `frame --session` does, and carries what it gives whole. So the sentence after the frame comes only at a terminal, through the server, or with `--trade`, which `/crossings frame` gives.
 - **The command's status, in lines.** The module asks `status --short`, and the door answers the person in lines: what is kept, then each notice. The shell's `status` and the server's stay one paragraph. A new sentence of the status goes into the door's list of notices, so that both forms say it.
@@ -187,7 +189,7 @@ Which file holds what, and the names to look for.
 | `crossing/handover.py` | A hand-over's words page, written through `record.within`; `believed`; `MOST`, the 700 characters of one message. |
 | `crossing/read.py` | Reading a message back from a transcript. |
 | `crossing/show.py` | The cuts on record, in a few lines. |
-| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings`, the door's one start (`started`), `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
+| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings` with its words, hint and tab rows (`COMMAND_WORDS`, `LABEL_KINDS`, `offered`), the door's one start (`started`), `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
 | `.claude-plugin/plugin.json` | The manifest. |
 | `scripts/coverage.sh`, `.coveragerc` | Coverage. |
 | `scripts/figure.py`, `scripts/told.py` | The README's figure; `docs/told.md`. |
@@ -222,10 +224,12 @@ What is easy to get wrong.
 | What a session is told | It is read whole, not only piece by piece. Each sentence is reviewed on its own, and what they do together shows only where they are read together. |
 | The server's process | The door's server is one long-lived process a session. A new version is picked up when it is reconnected or in a new session. |
 | The ledger, with `note` | Under `beside` with `note` the module asks for the ledger before the hook makes the frame. It cannot see whether one comes. |
+| A new word of the command | It goes into `COMMAND_WORDS` and is answered in `command.run`. A test holds that each word shown is taken, and `tests/test_seams.py` that the command's two tables name it. |
+| The kit and the prompt's rows | The test kit raises `prompt.autocomplete` and has no rows of its own. A test answers the event beneath the module with `on('prompt.autocomplete', …)`, before its first use of `$`. The kit's types leave the event out. |
 | The types | `tsconfig.json` extends the types the harness lays in `.claude-plugin/types/` when the plugin is loaded. Git ignores that folder on purpose. |
 | One suite at a time | Run one suite at a time on a machine. A test of the second copy counts the stage folders in the system's temporary folder, and fails where another run makes one meanwhile. |
 | The second copy on GitHub's Macs | Its tests run the system's `hdiutil`. On a runner where that tool fails to open an image, no copy is made and they fail, one with "the image did not read back the same". Rerun the cell. |
-| Pages read by tests | `tests/test_seams.py` holds two phrases of the Labels section of `docs/store.md`, on how a mark bounds a sentence's length. It also holds a sentence on `adopt` in `README.md` and `docs/settings.md`. |
+| Pages read by tests | `tests/test_seams.py` holds two phrases of the Labels section of `docs/store.md`, on how a mark bounds a sentence's length. It also holds a sentence on `adopt` in `README.md` and `docs/settings.md`, and the command's tables in `README.md` and `docs/door.md` to the module's list of words. |
 | The scale test | `CROSSING_SCALE=0` leaves out the scale test of `tests/test_reading.py`. It is unset by default, and is for the tests alone. |
 | Coverage on 3.9 | The script picks coverage 7.10.7 on 3.9 and 7.17.2 from 3.11 on, with a venv for each Python. 3.9's compiler steps over a bare `continue` or `break` that a jump lands on, so that line is reported never run on 3.9 alone. Write such a branch as an `if`/`else`, and see that a test makes each half of an `or` true by itself. No `pragma: no cover`, no exclusion. |
 

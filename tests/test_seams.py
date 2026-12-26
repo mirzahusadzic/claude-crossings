@@ -17,6 +17,7 @@ import inspect
 import io
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -2663,6 +2664,34 @@ def test_the_readme_and_settings_say_what_switch_on_does_with_a_crossings_folder
         text = " ".join((ROOT / page).read_text(encoding="utf-8").split())
         assert "is switched on as it is" not in text, page
         assert "`/crossings on` names what it holds and leaves it, and `adopt` takes it" in text, page
+
+
+def test_the_commands_two_tables_name_each_word_the_prompt_offers_and_tab_is_told_as_it_works():
+    """The module's one list of what can be typed after /crossings is what the prompt shows after the name and what
+    tab completes. The command's table in the door page and the README's each name every word of that list, and
+    the door page's example of a completion is one the list gives: one word alone begins with those letters."""
+    module = (ROOT / "hooks" / "crossings.ts").read_text(encoding="utf-8")
+    words = re.findall(r"\{ word: '(\w+)'", module.split("const COMMAND_WORDS", 1)[1].split("\n]\n", 1)[0])
+    assert len(words) == 10 and len(set(words)) == 10, words
+    door_page = (ROOT / "docs" / "door.md").read_text(encoding="utf-8")
+    section = door_page.split("\n### The person's command\n", 1)[1].split("\n### ", 1)[0]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    table = readme.split("\n### Switch it on\n", 1)[1].split("\n### ", 1)[0]
+    for word in words:
+        assert re.search(rf"^\| `/crossings {word}\b", section, re.MULTILINE), word
+        assert re.search(rf"`(?:/crossings )?{word}(?: <words>)?`", table), word
+    told = " ".join(section.split())
+    shown = re.search(r"Tab completes a word from its first letters, as `(\w+)` to `(\w+)`", told)
+    assert shown is not None, told
+    assert [word for word in words if word.startswith(shown.group(1))] == [shown.group(2)]
+    assert "each word offered comes with what it does" in told
+    assert "tab completes one from its first letters" in " ".join(table.split())
+    # The kinds tab offers after `labels` are the ones the door page says it takes.
+    kinds = re.findall(r"\{ word: '(\w+)', kind:", module)
+    takes = re.search(r"^\| `/crossings labels \[words\]` \| (.*) \|$", section, re.MULTILINE)
+    assert len(kinds) == 6 and takes is not None, (kinds, takes)
+    for kind in kinds:
+        assert f"`{kind}`" in takes.group(1), kind
 
 
 def test_a_read_whose_rebuild_cannot_have_the_home_makes_the_index_in_memory(tmp_path):

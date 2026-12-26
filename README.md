@@ -88,6 +88,8 @@ Crossings keeps nothing for a project until you switch it on there. The switch i
 | `/crossings` | shows status without switching |
 | `/crossings status`, `look`, `find <words>`, `labels`, `frame` | show what the store holds |
 
+The prompt shows these words after `/crossings`, and tab completes one from its first letters.
+
 A project with a `crossings/` folder of its own keeps its home there, beside the work. Any other gets a home outside it, under `~/.claude/crossing/homes/`.
 
 Where a folder holds files this computer has no record of switching on, `/crossings on` names what it holds and leaves it, and `adopt` takes it. Its plain files are left as they are ([Settings](docs/settings.md)). A session started in a folder below another home's keeps nothing of it until you answer once for that folder, with `join` or `here`.
@@ -131,10 +133,11 @@ It is started in the plugin's folder. What the module asks goes to it on standar
 - **What the module reads from the environment.** With `env.get`, it reads `HOME`, `CROSSING_HOME`, `CROSSING_HOMES`, `CROSSING_OURS` and `CROSSING_SWITCHED`, to know the paths a call names. `CLAUDE_CODE_ENTRYPOINT`, which says how the session was started, goes on to the door. The door reads [its own settings](docs/settings.md#environment-variables) from the environment it is started in.
 - **What is sent.** The module's only way out is that `process.run`, which hands the door your request on this computer. Neither the module nor the scripts in `crossing/` open a connection. What the plugin gives a session joins the conversation, which Claude Code sends to the model.
 
-The module has four hooks:
+The module has five hooks:
 
 - **As a session starts** (`session.start`). It adds the `/crossings` command, and asks the door where the project's home is.
 - **`/crossings`** (`command.run`). It answers that command alone, with what the door says. As you turn the switch, it may also give the session a note of what that means.
+- **As you type after `/crossings`** (`prompt.autocomplete`). It is handed your draft only where it begins with `/crossings`, and offers the words that fit the letters typed. It keeps nothing of the draft and starts nothing for it.
 - **At a cut** (`session.compact`). It changes a cut only where the home's `mode` asks for it, as the home that `/crossings on` makes does. It asks the harness's summary for a ledger, and may set the frame beside it. In the mode `own`, the frame answers a cut you ask for, and no summary is made.
 - **At a tool call** (`tool.call`). It checks the paths and commands of every call but the door's own, in every project the plugin is loaded in, switched on or not. It passes a call on unchanged, or refuses it with one sentence in the tool's place.
 

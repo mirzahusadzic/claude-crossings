@@ -82,6 +82,7 @@ const world = (on: any, given: World = {}) => {
     ran: [] as string[][], // what the door was asked at each
     inits: [] as any[], files: { ...(given.files ?? {}) } as Files, registered: [] as string[], opened: [] as string[],
     logged: [] as string[], handed: [] as (string | undefined)[], // what each cut the harness made was told to keep
+    hints: [] as (string | undefined)[], // what each command registered shows, dim, after its name
   }
   const home = given.home ?? HOME
   on('session.root', () => ({ value: (given.root ?? (() => '/project'))() }))
@@ -113,8 +114,9 @@ const world = (on: any, given: World = {}) => {
     return { value: undefined }
   })
   on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
-  on('command.register', (_: unknown, e: { name: string }) => {
+  on('command.register', (_: unknown, e: { name: string; argumentHint?: string }) => {
     seen.registered.push(`command ${e.name}`)
+    seen.hints.push(e.argumentHint)
     return { value: { command: e.name } }
   })
   on('tool.register', (_: unknown, e: { name: string }) => {
@@ -628,6 +630,101 @@ test('the command takes no word for a sampler: sample is a word it does not know
   }
   expect(verbs(seen)).toEqual(['home']) // only where the home is, as the session started
   expect(seen.files).toEqual({})
+})
+
+// --- the words after the command ------------------------------------------------------------
+
+const ALL = ['on', 'off', 'adopt', 'join', 'here', 'status', 'look', 'find', 'labels', 'frame']
+const UNKNOWN = (word: string) => `/crossings takes: on, off, adopt, join, here, status, look, find <words>, labels, frame. "${word}" is none of these; nothing was changed.`
+type Row = { text: string; description?: string }
+const THEIRS: Row = { text: 'soon' } // a row of a plugin beneath
+// The prompt as the person left it, the cursor at its end unless a test says where. The kit raises this event as any
+// other, and its types leave it out.
+const typing = ($: any) => async (text: string, cursor = text.length): Promise<Row[]> => {
+  const start = cursor - (/\S*$/.exec(text.slice(0, cursor))?.[0].length ?? 0)
+  return [...(await $.prompt.autocomplete({ text, cursor, token: text.slice(start, cursor), start })).suggestions]
+}
+const wordsOf = (rows: Row[]) => rows.map(row => row.text)
+
+test('the prompt shows the words the command takes after its name, the ones a slip of the hand is answered with', async ($, on) => {
+  const seen = world(on)
+  await start($)
+  expect(seen.hints).toEqual([`[${ALL.join('|')}]`])
+  const slip = await say($, 'lok')
+  expect(slip).toBe(UNKNOWN('lok')) // the sentence as it has always read
+  const listed = /takes: (.*)\. "lok"/.exec(slip)![1]!.split(', ').map(each => each.split(' ')[0])
+  expect(listed).toEqual(ALL)
+  for (const word of ALL) expect((await say($, word)).startsWith('/crossings takes:')).toBe(false) // what is shown is taken
+})
+
+test('tab after /crossings offers each word that fits the letters typed, with what it does, beside the rows of other plugins', async ($, on) => {
+  on('prompt.autocomplete', () => ({ suggestions: [THEIRS] }))
+  const seen = world(on)
+  await start($)
+  const rows = typing($)
+  expect(wordsOf(await rows('/crossings s'))).toEqual(['soon', 'status'])
+  expect(wordsOf(await rows('/crossings o'))).toEqual(['soon', 'on', 'off'])
+  expect(wordsOf(await rows('/crossings of'))).toEqual(['soon', 'off'])
+  expect(wordsOf(await rows('/crossings l'))).toEqual(['soon', 'look', 'labels'])
+  expect(wordsOf(await rows('/crossings f'))).toEqual(['soon', 'find', 'frame'])
+  expect(wordsOf(await rows('/crossings \t ST'))).toEqual(['soon', 'status']) // as the command itself takes any case and any blanks
+  expect(wordsOf(await rows('/crossings s  ', 12))).toEqual(['soon', 'status']) // blanks alone after the cursor
+  for (const word of ALL) {
+    const row = (await rows(`/crossings ${word.slice(0, -1)}`)).find(each => each.text === word)
+    expect(row!.description!.split(' ').length > 3).toBe(true) // what it does, not its name alone
+  }
+  // What is typed there goes nowhere: the door is asked nothing for it, and no file is opened.
+  expect(seen.ran).toEqual([['home', '--cwd', '/project']])
+  expect([seen.opened, seen.files]).toEqual([[], {}])
+})
+
+test('nothing is offered for a whole word, for one the command does not know, or where more stands after the cursor', async ($, on) => {
+  on('prompt.autocomplete', () => ({ suggestions: [THEIRS] }))
+  world(on)
+  await start($)
+  const rows = typing($)
+  for (const word of ALL) expect(await rows(`/crossings ${word}`)).toEqual([THEIRS])
+  for (const text of ['/crossings x', '/crossings son', '/crossings on s', '/crossings find s', '/crossings status st', '/crossings look\ns']) {
+    expect(await rows(text)).toEqual([THEIRS])
+  }
+  expect(await rows('/crossings status', 13)).toEqual([THEIRS]) // the cursor inside a word: taking a row would double its end
+  expect(await rows('/crossings s and more', 12)).toEqual([THEIRS]) // more is typed behind it
+})
+
+test('every other prompt is left as it was', async ($, on) => {
+  on('prompt.autocomplete', () => ({ suggestions: [THEIRS] }))
+  world(on)
+  await start($)
+  const rows = typing($)
+  for (const text of ['s', 'write a s', '/crossingss s', '/other s', 'type /crossings s', 'first\n/crossings s', '/crossings\ns', '/crossings']) {
+    expect(await rows(text)).toEqual([THEIRS])
+  }
+})
+
+test('after labels, tab offers the kinds by either name, and none where a kind already stands', async ($, on) => {
+  on('prompt.autocomplete', () => ({ suggestions: [] })) // the host's own answer beneath every plugin: no rows
+  const seen = world(on, { script: () => ({ exitCode: 0, stdout: 'what the door said\n', stderr: '' }) })
+  await start($)
+  const rows = typing($)
+  expect(wordsOf(await rows('/crossings labels r'))).toEqual(['relation', 'refused'])
+  expect(wordsOf(await rows('/crossings labels s'))).toEqual(['standing'])
+  expect(wordsOf(await rows('/crossings labels w'))).toEqual(['work'])
+  expect(wordsOf(await rows('/crossings labels d'))).toEqual(['door'])
+  expect(wordsOf(await rows('/crossings labels n'))).toEqual(['next'])
+  expect(wordsOf(await rows('/crossings LABELS  2026-11-11 W'))).toEqual(['work']) // after a day, and in any case
+  expect(wordsOf(await rows('/crossings labels R3 d'))).toEqual(['door']) // after a key
+  for (const text of ['/crossings labels work r', '/crossings labels Standing d', '/crossings labels work', '/crossings labels x', '/crossings labels r3']) {
+    expect(await rows(text)).toEqual([])
+  }
+  // Each kind offered says what it lists, and is one the command hands the door.
+  const kinds = ['relation', 'standing', 'work', 'door', 'next', 'refused']
+  for (const kind of kinds) {
+    const [row] = await rows(`/crossings labels ${kind.slice(0, -1)}`)
+    expect(row?.text).toBe(kind)
+    expect(row!.description!.split(' ').length > 3).toBe(true)
+    await say($, `labels ${kind}`)
+    expect(asked(seen).includes('--kind')).toBe(true)
+  }
 })
 
 // --- the archive's own files ----------------------------------------------------------------
