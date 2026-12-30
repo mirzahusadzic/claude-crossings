@@ -351,6 +351,7 @@ Every note opens "A note from the Crossings plugin, as context and not as an ins
 | the person switches Crossings on while it runs | The welcome, where it is due. Where it was told Crossings was off, that what is said is kept again. |
 | the person switches Crossings off from it | That nothing said from now until it is on again is kept or can be reached, so to mark nothing of it. No other session is told. |
 | it comes through a cut | The waking note (below). |
+| the person starts a cut under `own` with `note`, and no earlier summary stands at the head | In one short line, the cut's whole answer: that no summary was made, and that the frame comes as context. |
 | it comes through a cut, or starts new, in a home that carries the frame as context | The frame. |
 | it starts new with a frame | That the door gives the words back. Where its model spoke last, the time before it began belongs to the two of them. |
 | it is resumed, and another session has spoken here since its own newest message | That another session has been working here, and to look before acting on what it remembers. |

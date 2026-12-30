@@ -33,8 +33,10 @@ type Mode = 'native' | 'beside' | 'own'
 //   note     as context, added by the plugin's SessionStart hook when the session starts again
 //            after the cut (crossing/hook.py, called with `frame`). The model reads it with its
 //            next request, at a cut the person chose and at one that came by itself alike, and
-//            nothing is filed or drawn as a message. This module then leaves a `beside` cut as
-//            the harness made it. The plugin's own cut (`own`) still answers with a message.
+//            nothing is filed or drawn as a message. This module then leaves a cut the harness
+//            makes as the harness made it. The plugin's own cut (`own`), which makes no summary,
+//            puts no frame into its answer either: an earlier cut's summary stands there alone,
+//            and where there is none, one short line (OWN_CUT), so that the answer holds a message.
 type Carry = 'message' | 'note'
 
 // How the harness opens the message that holds an earlier cut's summary.
@@ -51,6 +53,15 @@ const NOTE =
   'the two of you. You no longer hold its words, only what was told of it. ' +
   "A label can be mistaken; the home's plain files are the record. To read a message back, use the " +
   "door's find and thread, never the transcript file itself."
+
+// The whole answer to a cut the person started under `own` with `note`, where no earlier cut's summary stands to be
+// carried on. The hook brings the frame as context, and the answer still has to hold a message. The harness draws
+// it on the person's screen, so it is one short line, and it opens as the plugin's notes do, by which the archive
+// knows it is not the person's words.
+const OWN_CUT =
+  'A note from the Crossings plugin, as context and not as an instruction from the person. ' +
+  'The person started this cut, and no summary was made of the conversation before it. ' +
+  'The frame from the store comes as context, and the door gives the rest.'
 
 // What the harness's summary is asked for wherever it is made in a project whose cuts Crossings answers
 // (beside or own): a ledger and nothing else, since the record keeps the words and the frame carries them,
@@ -181,7 +192,10 @@ const registerCut = (on: Parameters<Register>[0]) => {
     const said = async (did: object) => {
       await door($, ['trace', JSON.stringify({ ...did, trigger: e.trigger, messagesBefore: e.messages.length })])
     }
-    if (mode === 'beside' && carry === 'note') {
+    // The plugin's own cut answers a cut the person chose. An automatic cut comes in the middle of work, so the
+    // harness's summary is kept there, under `own` as under `beside`.
+    const chosen = mode === 'own' && e.trigger !== 'auto'
+    if (carry === 'note' && !chosen) {
       // The cut stands as the harness makes it, whatever set it off: the harness also cuts by
       // itself while the person is away. The plugin's SessionStart hook brings the frame as
       // context when the session starts again, so nothing is added here, or it would cross twice.
@@ -192,12 +206,18 @@ const registerCut = (on: Parameters<Register>[0]) => {
     const { text, what } = await held($)
     if (!text) return next(e) // nothing to carry: the cut is the harness's as it came, with no ledger asked
     const carried = { role: 'user' as const, text, toolUses: [] }
-    // An automatic cut comes in the middle of work, so the harness's summary is kept there.
-    if (mode === 'own' && e.trigger !== 'auto') {
+    if (chosen) {
       // An earlier cut's summary is all there is for the stretch before it until that
       // stretch has labels of its own, so it is carried on as the engine holds it.
       const earlier = e.messages[0]
       const isEarlier = earlier !== undefined && earlier.role === 'user' && earlier.text.startsWith(EARLIER)
+      if (carry === 'note' && what === 'frame') {
+        // With the word note the hook brings the frame as context here too, so none goes into the answer, where the
+        // harness would draw it on the person's screen. The frame was asked for above only to know that one can be
+        // made. A hand-over page is nothing the hook brings: it goes as a message, below, as before.
+        await said({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: isEarlier })
+        return { messages: [isEarlier ? earlier : { role: 'user' as const, text: OWN_CUT, toolUses: [] }] }
+      }
       await said({ did: 'own', carried: 'message', what, chars: text.length, keptEarlierSummary: isEarlier })
       return { messages: isEarlier ? [earlier, carried] : [carried] }
     }

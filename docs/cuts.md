@@ -133,10 +133,11 @@ Two plain files of the home decide how a cut is answered, `mode` and `carry`, on
 | `native`, missing, or a word not known | either | The cut is the harness's as it made it, and no frame crosses. The count and the waking note still come. |
 | `beside` | `note` | The cut stands as the harness made it, whatever set it off. The hook brings the frame as context when the session starts again. |
 | `beside` | `message`, missing, or a word not known | The frame goes into the cut's answer as a message, after the harness's summary. |
-| `own` | either | At a cut the harness did not start by itself, the frame takes the summary's place. An earlier cut's summary at the head of the conversation is carried on before it. |
-| `own` | either | At an automatic cut, as `beside` with `message`. |
+| `own` | `note` | At a cut the harness did not start by itself, no summary is made. The hook brings the frame as context when the session starts again, and the cut's answer holds no frame ([below](#how-the-frame-is-carried)). |
+| `own` | `message`, missing, or a word not known | At a cut the harness did not start by itself, the frame takes the summary's place, as a message. An earlier cut's summary at the head of the conversation is carried on before it. |
+| `own` | either | At an automatic cut, as `beside` with the same `carry`. |
 
-Under `beside` and `note`, the same files give a session started new its frame.
+Under `note`, with `beside` or `own`, the same files give a session started new its frame.
 
 #### The summary's ledger
 
@@ -174,10 +175,11 @@ A home `/crossings on` makes outside the project starts with `beside` and `note`
 
 #### How the frame is carried
 
-A frame carried as a message is handed to the harness as a user message in the cut's answer. Carried as a note, nothing is filed as a message.
+A frame carried as a message is handed to the harness as a user message in the cut's answer. The harness draws such a message on the person's screen. Carried as a note, nothing is filed as a message.
 
 - **Its opening.** It opens "A note from the Crossings plugin". The plugin's reader never takes such a row for the person's words, nor one that opens with the older "A note from the Crossing plugin".
-- **No frame.** Where a message is to carry the frame and the door gives none, the home's `hand-over.md` goes instead. It goes as `door.py page` gives it (its label rows, with the archive's words for the messages they rest on), after a note that says what it is.
+- **No frame.** Where a message is to carry the frame and the door gives none, the home's `hand-over.md` goes instead. It goes as `door.py page` gives it (its label rows, with the archive's words for the messages they rest on), after a note that says what it is. So it does at a cut the person starts under `own` with `note`.
+- **One short line.** Under `own` with `note`, a cut the person starts is answered with an earlier cut's summary alone. Where none stands at the head, one short line of the plugin's is the whole answer, so that the answer holds a message. It says that no summary was made and that the frame comes as context.
 - **Neither.** The cut is left as the harness made it.
 - **What was done.** The module writes what it did into `last-cut.json`, and the frame hook into `last-carry.json`. Neither is needed for the cut to go on.
 

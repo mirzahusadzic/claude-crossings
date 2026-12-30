@@ -547,8 +547,10 @@ def carried(event: dict) -> str | None:
     as a message at every automatic cut, and the harness cuts by itself while the person is away.
 
     The hook is not told what set the cut off, so the plain files of the project's home
-    decide alone: `beside` in `mode` and `note` in `carry`, where Crossings is on. The hooks
-    module then adds nothing of its own.
+    decide alone: `note` in `carry`, with `beside` or `own` in `mode`, where Crossings is on.
+    The hooks module then puts no frame into the cut's answer. Under `own` the word note was
+    not read before, and the frame went into the answer of a cut the person started, where
+    the harness drew all of it on their screen.
 
     A session started new gets the frame by the same files, in words true for it, where a person
     sits in it and the store holds a label to carry. A resumed or forked session holds its own
@@ -565,7 +567,7 @@ def carried(event: dict) -> str | None:
     if (
         folder is None
         or not store.active(folder)
-        or store.word(folder, "mode") != "beside"
+        or store.word(folder, "mode") not in ("beside", "own")
         or store.word(folder, "carry") != "note"
     ):
         return None

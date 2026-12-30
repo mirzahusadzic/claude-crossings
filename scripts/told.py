@@ -553,6 +553,8 @@ def page() -> str:
         + fenced(frame.compose(prior, new=True, model="made-up-model")),
         "## A new session on another model\n\n" + fenced(frame.compose(prior, new=True, model="another-model")),
         ledger(),
+        "## A cut the person started under `own` with `note`, where no earlier summary stands: the hooks module's "
+        "one line, the whole answer to the cut\n\n" + fenced(module_said("OWN_CUT")),
         "## After a cut: the waking note\n\n" + fenced(hook.waking({"cut": 2})),
         "## After a cut: the frame\n\n" + fenced(frame.compose(crossings)),
         "## After a cut, for the session that was cut: the person's sentences, each with what was told of it\n\n"

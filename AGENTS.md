@@ -136,6 +136,7 @@ What must stay true, with the code that keeps it where one place does.
 - **The prompt's draft.** The module's hook on the prompt is handed a draft only where it begins with `/crossings` and a blank. It starts no process for it and keeps nothing of it (`offered`).
 - **When the module asks `home`.** It asks `door.py home` only as a session starts, after its own `/crossings` has turned the switch, and at a cut. It keeps the answer for the session: a tool call starts no process and opens no file.
 - **A cut's frame, carried whole.** The module asks for it as `frame --session` does, and carries what it gives whole. So the sentence after the frame comes only at a terminal, through the server, or with `--trade`, which `/crossings frame` gives.
+- **Under `note`, no frame in a cut's answer.** With `note` in `carry` the hook brings the frame (`hook.carried`), under `beside` and `own` alike, after a cut and to a session started new. The module's own cut then answers with an earlier summary alone, or with one short line (`OWN_CUT`). A hand-over page still goes as a message.
 - **The command's status, in lines.** The module asks `status --short`, and the door answers the person in lines: what is kept, then each notice. The shell's `status` and the server's stay one paragraph. A new sentence of the status goes into the door's list of notices, so that both forms say it.
 
 #### Locks and the index
@@ -190,7 +191,7 @@ Which file holds what, and the names to look for.
 | `crossing/handover.py` | A hand-over's words page, written through `record.within`; `believed`; `MOST`, the 700 characters of one message. |
 | `crossing/read.py` | Reading a message back from a transcript. |
 | `crossing/show.py` | The cuts on record, in a few lines. |
-| `hooks/crossings.ts` | The cut in the module (`session.compact`), `/crossings` with its words, hint and tab rows (`COMMAND_WORDS`, `LABEL_KINDS`, `offered`), the door's one start (`started`), `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
+| `hooks/crossings.ts` | The cut in the module (`session.compact`), with the one line of its own cut under `note` (`OWN_CUT`), `/crossings` with its words, hint and tab rows (`COMMAND_WORDS`, `LABEL_KINDS`, `offered`), the door's one start (`started`), `askHome`, and the guard on the archive's files (`KEPT`, `WRITTEN_BY_DOOR`, `READABLE`, `ARCHIVE`). Tested in `tests/crossings.test.ts`. |
 | `.claude-plugin/plugin.json` | The manifest. |
 | `scripts/coverage.sh`, `.coveragerc` | Coverage. |
 | `scripts/figure.py`, `scripts/told.py` | The README's figure; `docs/told.md`. |
@@ -224,7 +225,7 @@ What is easy to get wrong.
 | A change during the count | Both readings hold the home's lock. A writer outside the plugin may ignore that lock. |
 | What a session is told | It is read whole, not only piece by piece. Each sentence is reviewed on its own, and what they do together shows only where they are read together. |
 | The server's process | The door's server is one long-lived process a session. A new version is picked up when it is reconnected or in a new session. |
-| The ledger, with `note` | Under `beside` with `note` the module asks for the ledger before the hook makes the frame. It cannot see whether one comes. |
+| The ledger, with `note` | Under `note`, at a cut the harness summarizes (`beside`, and `own` at an automatic cut), the module asks for the ledger before the hook makes the frame. It cannot see whether one comes. |
 | A new word of the command | It goes into `COMMAND_WORDS` and is answered in `command.run`. A test holds that each word shown is taken, and `tests/test_seams.py` that the command's two tables name it. |
 | The kit and the prompt's rows | The test kit raises `prompt.autocomplete` and has no rows of its own. A test answers the event beneath the module with `on('prompt.autocomplete', …)`, before its first use of `$`. The kit's types leave the event out. |
 | The types | `tsconfig.json` extends the types the harness lays in `.claude-plugin/types/` when the plugin is loaded. Git ignores that folder on purpose. |

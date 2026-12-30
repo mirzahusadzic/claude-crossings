@@ -244,7 +244,8 @@ for (const [trigger, kind] of [['manual', 'a chosen cut'], ['auto', 'a cut that 
     for (const [mode, carry] of modes) {
       answering(seen, mode, carry)
       const made = await $.session.compact({ trigger, messages: BEFORE })
-      expect(texts(made)).toEqual(carry === 'note' && mode === 'beside' ? [SUMMARY.text, KEPT.text] : [SUMMARY.text, FRAME, KEPT.text])
+      // With the word note the hook brings the frame, under either mode: nothing is added to the harness's cut.
+      expect(texts(made)).toEqual(carry === 'note' ? [SUMMARY.text, KEPT.text] : [SUMMARY.text, FRAME, KEPT.text])
       await $.session.compact({ trigger, messages: BEFORE, instructions: TYPED })
       await $.session.compact({ trigger, messages: BEFORE, instructions: '' }) // a bare /compact: nothing typed
     }
@@ -334,9 +335,52 @@ test("the plugin's own cut answers a chosen cut in the harness's place", async (
 })
 
 test("the plugin's own cut leaves a cut that came by itself to the harness, with the frame beside", async ($, on) => {
-  world(on, { files: asks('own', 'note') }) // the word note is for a cut made beside; here it changes nothing
+  world(on, { files: asks('own', 'message') })
   expect(texts(await $.session.compact({ trigger: 'auto', messages: BEFORE }))).toEqual([SUMMARY.text, FRAME, KEPT.text])
   expect(texts(await $.session.compact({ trigger: 'manual', messages: BEFORE }))).toEqual([FRAME])
+})
+
+const OPENS = 'A note from the Crossings plugin, as context and not as an instruction from the person. '
+
+test("with the word note, the plugin's own cut puts no frame into its answer: the hook brings it, as context", async ($, on) => {
+  // Guard: under `own` the word note was not read, so the frame went into the answer of a chosen cut as a message,
+  // and the harness drew all of it on the person's screen.
+  const seen = world(on, { files: asks('own', 'note'), made: () => { throw new Error('the harness was not to be asked') } })
+  // Where no earlier summary stands, one short line of the plugin's is the whole answer: an answer holds a message.
+  const alone = texts(await $.session.compact({ trigger: 'manual', messages: BEFORE }))
+  expect(alone.length).toBe(1)
+  expect(alone[0].startsWith(OPENS)).toBe(true) // by its opening the archive knows it is not the person's words
+  expect(alone[0]).toContain('no summary was made of the conversation before it')
+  expect(alone[0]).not.toContain('A frame.')
+  expect(alone[0].length < 300).toBe(true) // the harness draws it on the person's screen
+  // The frame is still asked for, to know that one can be made, and it is not carried.
+  expect(verbs(seen)).toEqual(['home', 'words', 'frame', 'trace'])
+  expect(trace(seen)).toEqual({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: false, trigger: 'manual', messagesBefore: 2 })
+  // An earlier cut's summary is carried on, as the engine holds it, and stands there alone.
+  expect(texts(await $.session.compact({ trigger: 'manual', messages: [EARLIER, ...BEFORE] }))).toEqual([EARLIER.text])
+  expect(trace(seen).keptEarlierSummary).toBe(true)
+})
+
+test("with the word note, a cut that came by itself under the plugin's own mode is left as the harness made it", async ($, on) => {
+  // Guard: such a cut had the frame put into its answer as a message, though the word note asks for none.
+  const seen = world(on, { files: asks('own', 'note') })
+  expect((await $.session.compact({ trigger: 'auto', messages: [EARLIER, ...BEFORE] })).messages).toEqual([SUMMARY, KEPT])
+  expect(verbs(seen)).toEqual(['home', 'words', 'trace']) // no frame is made here: the hook makes the one that is carried
+  expect(trace(seen)).toEqual({ did: 'beside', carried: 'context, by the hook', trigger: 'auto', messagesBefore: 3 })
+  expect(seen.handed).toEqual([LEDGER]) // the harness's summary is asked for the ledger, as beside
+})
+
+test("with the word note and no frame to be made, the plugin's own cut carries the hand-over page as a message", async ($, on) => {
+  // The hook brings a frame and nothing else, so a hand-over page still goes into the answer, after an earlier summary.
+  const seen = world(on, { files: asks('own', 'note', { [`${HOME}/hand-over.md`]: '| R1 | a label |\n' }), script: failing })
+  const made = texts(await $.session.compact({ trigger: 'manual', messages: [EARLIER, ...BEFORE] }))
+  expect(made.length).toBe(2)
+  expect(made[0]).toBe(EARLIER.text)
+  expect(made[1].startsWith(OPENS) && made[1].endsWith('\n\n| R1 | a label |')).toBe(true)
+  expect(trace(seen)).toEqual({ did: 'own', carried: 'message', what: 'hand-over', chars: made[1].length, keptEarlierSummary: true, trigger: 'manual', messagesBefore: 3 })
+  // With neither a frame nor a page, the cut is the harness's as it came.
+  seen.files[`${HOME}/hand-over.md`] = ''
+  expect((await $.session.compact({ trigger: 'manual', messages: BEFORE })).messages).toEqual([SUMMARY, KEPT])
 })
 
 test('where no frame can be made, the hand-over page goes, with its words when they exist', async ($, on) => {

@@ -265,6 +265,14 @@ def test_the_modules_own_note_is_on_the_page():
     assert note.startswith(OPENS) and "hand-over written before this cut" in note and note in PAGE
 
 
+def test_what_the_plugins_own_cut_tells_a_session_is_on_the_page():
+    """Guard: under `own` with `note` the hooks module answers a cut the person started with one line of its own. It
+    is a sentence a session is told, and it is on the page, before the waking note."""
+    line = told.module_said("OWN_CUT")
+    assert line.startswith(OPENS) and "no summary was made" in line
+    assert PAGE.index(told.fenced(line)) < PAGE.index("## After a cut: the waking note")
+
+
 def test_the_page_names_no_folder_and_no_day_of_its_making():
     for named in ("/Users/", "/private/", "/var/folders/", "/tmp/", "crossing-data-", "told-"):
         assert named not in PAGE, named

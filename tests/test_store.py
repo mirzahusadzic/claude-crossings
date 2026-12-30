@@ -523,7 +523,9 @@ def test_a_frame_says_how_a_line_of_it_is_read(tmp_path):
 
 def test_the_frame_is_carried_only_where_the_plain_files_ask_for_it(tmp_path):
     with started_by("cli"):  # a session a person sits in: see the tests below for one no person sits in
-        for n, (mode, carry) in enumerate([("native", "note"), ("beside", "message"), ("own", "note"), ("", "note")]):
+        for n, (mode, carry) in enumerate(
+            [("native", "note"), ("beside", "message"), ("own", "message"), ("", "note")]
+        ):
             _, _, event = after_a_cut(tmp_path / str(n), mode, carry)
             assert hook.carried(event) is None, (mode, carry)
         crossings, _, event = after_a_cut(tmp_path / "asked")
@@ -877,7 +879,9 @@ def test_a_session_resumed_forked_or_cleared_is_given_no_frame_nor_is_a_subagent
 
 def test_a_new_session_is_given_a_frame_only_where_the_plain_files_ask_for_it(tmp_path):
     with started_by("cli"):
-        for n, (mode, carry) in enumerate([("native", "note"), ("beside", "message"), ("own", "note"), ("", "note")]):
+        for n, (mode, carry) in enumerate(
+            [("native", "note"), ("beside", "message"), ("own", "message"), ("", "note")]
+        ):
             crossings, event = after_a_start(tmp_path / str(n), mode, carry)
             assert hook.carried(event) is None, (mode, carry)
             assert not (crossings / "last-carry.json").exists()

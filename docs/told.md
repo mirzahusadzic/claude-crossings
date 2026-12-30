@@ -218,6 +218,12 @@ Told to the harness's summarizer, not to the session: as its instructions, where
 Keep only a ledger of tasks: what the person asked, in their own words; whether each is finished or unfinished, and for an unfinished one where it stands; the files it touched. Leave the section "All user messages" empty. No retelling of the conversation and no suggested next step. End with the standing constraints the person set, word for word.
 ````
 
+## A cut the person started under `own` with `note`, where no earlier summary stands: the hooks module's one line, the whole answer to the cut
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. The person started this cut, and no summary was made of the conversation before it. The frame from the store comes as context, and the door gives the rest.
+````
+
 ## After a cut: the waking note
 
 ````text
