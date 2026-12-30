@@ -38,6 +38,7 @@ Every line a signing through the door or `layer` writes is kept in the receipts 
 
 - **Where it came from.** A pull, a checkout, or a hand.
 - **What the person is told.** Their next `status` names it once, by the label's key and the model it names.
+- **More than ten.** `status` tells of them by model, in one sentence: the runs of the keys each model signed, as `W1 to W130, W132`, and then the model.
 - **An adopted home.** It has met none of the lines its `models.txt` holds, so its first build notes every one.
 
 ---

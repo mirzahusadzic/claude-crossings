@@ -255,10 +255,11 @@ A label can also come into the pages by no mark through the door (a pull, a bran
 - **The receipts.** Every label the home has met, by its key and its sentence's digest, every line of `models.txt` and the count of strike lines.
 - **The files inside the home.** `labelled.txt` and `models-met.txt` are written too. They are no proof alone, since a pull can bring a line of either with the label it names.
 - **A label that arrived.** A build that finds one the receipts do not know, or one reworded since, notes it in `arrived.txt`. The person's next `status` names it once.
+- **More than ten.** `status` tells of them by kind, in one sentence: how many of each kind, with the runs of their keys, as `W1 to W130, W132`. It says how many of them speak for the person.
 - **What `status` lets go.** Only what it said, under the home's lock, so a label noted while it spoke is named by the next. So too for `models-arrived.txt`, `collided.txt` and `shelled.txt`.
 - **A home with no receipts yet.** Its next build makes them, silently, from `labelled.txt` or from every label there is.
 - **Switching on.** Switching on a home that is not believed yet takes away any receipt kept for its folder before.
-- **A home adopted.** One adopted with `/crossings adopt` has met none of its labels. `status` names each once, and says a standing line, or one that speaks for the person, as such.
+- **A home adopted.** One adopted with `/crossings adopt` has met none of its labels. `status` tells of each once. Up to ten are named, a standing line, or one that speaks for the person, said as such.
 - **Receipts that cannot be written.** The error log says so once a process. What was not kept is named as arrived later.
 
 ---

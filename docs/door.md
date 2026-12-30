@@ -310,8 +310,8 @@ From the person's own terminal or command, `status` says more than the server do
 - **A folder passed over.** That a `crossings/` folder in the project was passed over for the home outside it, once.
 - **An ignore file.** That the repository's ignore file does not leave out `said/`, once.
 - **An older second copy.** That one named by the project's folder alone is no longer renewed, once.
-- **Labels by no mark.** The labels that came into the pages by no mark through the door, once each.
-- **Model lines by no signing.** The lines of `models.txt` that came by no signing through the door, once each.
+- **Labels by no mark.** The labels that came into the pages by no mark through the door, once each. More than ten are told by kind, with the runs of their keys.
+- **Model lines by no signing.** The lines of `models.txt` that came by no signing through the door, once each. More than ten are told by model.
 - **A shared id.** An id two messages share, once.
 - **A short record of strikes.** A warning while the home holds fewer strike lines than the receipts count.
 - **Strikes not in the strike history.** How many, and why, while a line of the home's is not written ([Privacy](privacy.md)). The terminal's `status` names the file the reason is about.

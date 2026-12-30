@@ -211,6 +211,18 @@ UNSEATED = "The frame and the hand-over are for sessions a person sits in, and t
 DAMAGED = "A file of this home holds a line that cannot be read as text, and it is passed over wherever it is read: {}."
 ARRIVED = "came into this home's pages without a mark through the door, and"
 SIGNS_CAME = "came into this home without a signing through the door, and"
+# The most labels, or lines of models.txt, that the person's status names each by itself as come another way. More
+# are told by kind, or by model, in runs of their keys (see `by_kind`, `by_model` and `by_ends`): a home that is
+# adopted has met none of its labels, and a line for each of a thousand tells the person nothing.
+EACH = 10
+# A kind of label as a sentence counts it, by the letter of its key: the words for one, and for more.
+COUNTED = {
+    "R": ("standing line about the two of you", "standing lines about the two of you"),
+    "W": ("label about the work", "labels about the work"),
+    "N": ("line left at the door", "lines left at the door"),
+    "X": ("refusal", "refusals"),
+    "S": ("silencing", "silencings"),
+}
 COLLIDED = "Two messages of this home share the id {0}: thread {0} names both, and a strike takes one by its whole id."
 # The verbs that are the person's alone, or the hooks module's: those that write a kept file of the home.
 PERSONAL = ("switch", "strike", "layer", "copy", "trace", "welcome")
@@ -1285,7 +1297,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                 else ""
             ),
             older_copy(args, cwd, folder, ours or quiet),
-            told_once(args, folder, held, quiet),
+            *(" " + each for each in told_once(args, folder, held, quiet)),
         ]
         lines = [account, *(each.strip() for each in notices if each)]
         print("\n".join(lines) if short else account + "".join(notices))
@@ -1372,41 +1384,50 @@ def keeping(folder: Path, held: dict, elsewhere: bool) -> str:
     )
 
 
-def told_once(args: argparse.Namespace, folder: Path, held: dict, quiet: bool = False) -> str:
-    """The sentences of the person's own status that are said once each: the labels that came into
+def told_once(args: argparse.Namespace, folder: Path, held: dict, quiet: bool = False) -> list[str]:
+    """The sentences of the person's own status that are said once each, one by one, so that a status asked
+    short gives each a line of its own: the labels that came into
     the pages by no mark through the door (store.arrived), the lines of models.txt that came by no
     signing through the door (store.signs_arrived), the ids two messages share
     (store.collided), and the files that hold a line that is no text (store.damaged). The door's
     server is told none of them, and neither is a build, which the hooks run with no one to read it; nor
-    is a status that is `quiet`, of a home switched off, where nothing can be noted as told."""
+    is a status that is `quiet`, of a home switched off, where nothing can be noted as told. Up to EACH labels,
+    or lines of models.txt, are named each by itself; more are told by kind (`by_kind`), or by model (`by_model`),
+    each still in one sentence."""
     if args.bare or quiet or args.verb != "status":
-        return ""
+        return []
     came = held["arrived"]
-    out = ""
+    out = []
     if came:
         some = len(came) != 1
-        out += (
-            " "
-            + (f"{len(came)} labels" if some else "A label")
-            + f" {ARRIVED} cross{'' if some else 'es'} every cut as "
-            f"any other: {', '.join(as_such(folder, came))}."
+        # More than EACH are told by kind, and how many of them speak for the person goes into the head of the same
+        # sentence, where any does: a status asked short gives a sentence a line, so it stays one.
+        speak = spoken(folder, came) if len(came) > EACH else 0
+        out.append(
+            (f"{len(came):,} labels" if some else "A label")
+            + (f", {speak:,} of them speaking for the person," if speak else "")
+            + f" {ARRIVED} cross{'' if some else 'es'} every cut as any other: "
+            + (by_kind(came) if len(came) > EACH else ", ".join(as_such(folder, came)))
+            + "."
         )
     signs = held["signs_arrived"]
     if signs:
         some = len(signs) != 1
-        out += (
-            " "
-            + (f"{len(signs)} lines" if some else "A line")
+        signed = [(store.clean(each).replace("@", " ", 1).split()[0], store.clean(each.split()[-1])) for each in signs]
+        out.append(
+            (f"{len(signs):,} lines" if some else "A line")
             + f" of models.txt {SIGNS_CAME} {'are' if some else 'is'} followed as any other: "
-            + ", ".join(
-                store.clean(each).replace("@", " ", 1).split()[0] + " by " + store.clean(each.split()[-1])
-                for each in signs
-            )
+            + (by_model(signed) if len(signs) > EACH else ", ".join(f"{key} by {model}" for key, model in signed))
             + "."
         )
-    out += "".join(" " + COLLIDED.format(each) for each in held["collided"])
+    out += [COLLIDED.format(each) for each in held["collided"]]
     hurt = store.damaged(folder)
-    return out + (" " + DAMAGED.format(", ".join(hurt)) if hurt else "")
+    return out + ([DAMAGED.format(", ".join(hurt))] if hurt else [])
+
+
+def speaking(label: dict) -> bool:
+    """Whether a label speaks for the person: theirs, or both's."""
+    return store.theirs(label.get("whose")) or label.get("whose") == "both"
 
 
 def as_such(folder: Path, keys: list[str]) -> list[str]:
@@ -1417,10 +1438,60 @@ def as_such(folder: Path, keys: list[str]) -> list[str]:
     for key in keys:
         label = by.get(key, {})
         such = (["a standing line about the two of you"] if label.get("kind") == "relation" else []) + (
-            ["speaking for the person"] if store.theirs(label.get("whose")) or label.get("whose") == "both" else []
+            ["speaking for the person"] if speaking(label) else []
         )
         out.append(f"{key} ({', '.join(such)})" if such else key)
     return out
+
+
+def by_ends(keys: list[str]) -> str:
+    """Labels' keys said in few words: by kind in the order the kinds are kept (store.KINDS), the numbers of a kind
+    in their order, and every stretch of them with none missing by its two ends, as `W1 to W130, W132`. A key that
+    comes twice is said once. One whose number is not written as a count writes it (`W007`) is no part of a stretch:
+    it is said as it is written, after the stretches of its kind, so that it can be asked for by the name it has."""
+    out = []
+    for letter in store.KINDS:
+        own = list(dict.fromkeys(key for key in keys if key.startswith(letter)))
+        plain = [key for key in own if key[1:] == str(int(key[1:]))]
+        stretches: list[list[int]] = []
+        for n in sorted(int(key[1:]) for key in plain):
+            if stretches and n == stretches[-1][1] + 1:
+                stretches[-1][1] = n
+            else:
+                stretches.append([n, n])
+        out += [f"{letter}{a}" if a == b else f"{letter}{a} to {letter}{b}" for a, b in stretches]
+        out += [key for key in own if key not in plain]
+    return ", ".join(out)
+
+
+def by_kind(keys: list[str]) -> str:
+    """More labels than `status` names each by itself (EACH), told by kind: how many of each kind there are, a key
+    counted once, with the runs of their keys (see `by_ends`). It ends with no full stop, as the list of names it
+    stands for."""
+    kinds = [
+        f"{many(len(own), *COUNTED[letter], grouped=True)} ({by_ends(own)})"
+        for letter in store.KINDS
+        for own in [list(dict.fromkeys(key for key in keys if key.startswith(letter)))]
+        if own
+    ]
+    return ", ".join(kinds)
+
+
+def spoken(folder: Path, keys: list[str]) -> int:
+    """How many of these labels speak for the person (see `speaking`), a key counted once: one the pages do not hold
+    speaks for no one."""
+    by = {label["id"]: label for label in store.labels(folder)}
+    return sum(1 for key in dict.fromkeys(keys) if speaking(by.get(key, {})))
+
+
+def by_model(signed: list[tuple[str, str]]) -> str:
+    """More lines of models.txt than `status` names each by itself (EACH), each given as its label's key and its
+    model, both cleaned: told by model, in the order each model first comes, as the runs of the keys it signed (see
+    `by_ends`) and then the model."""
+    of: dict[str, list[str]] = {}
+    for key, model in signed:
+        of.setdefault(model, []).append(key)
+    return "; ".join(f"{by_ends(keys)} by {model}" for model, keys in of.items())
 
 
 OLDER = (

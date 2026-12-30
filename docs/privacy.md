@@ -333,7 +333,7 @@ Text a session reads, a page or a tool's output, can steer it to mark such a lab
 #### Labels that came another way
 
 - **Any other way.** A label that came into the pages by a pull, a branch switch or a hand is named once by the person's next `status`.
-- **A home adopted.** So is every label of a home as it is adopted.
+- **A home adopted.** So is every label of a home as it is adopted, by kind where they are more than ten.
 - **What is believed.** Which labels came through the door is believed only from the receipts beside the person's record. It is never believed from a file inside the home.
 
 ---

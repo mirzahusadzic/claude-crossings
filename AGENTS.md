@@ -121,6 +121,7 @@ What must stay true, with the code that keeps it where one place does.
 - **The pages keep what was written.** The archive keeps a row's time only where it has the shape of a moment (`off.SHAPE`).
 - **Shown as marked.** A label that speaks for the person, a standing line, and a line left at the door are shown to the person when marked through the door. A text longer than `store.SHOWN` is cut there, and the line ends with its whole length.
 - **Lines that came another way.** A label that came into the pages any other way is noted by a build and named once by the person's next `status`. So is a line of `models.txt` no signing wrote. Nothing is blocked.
+- **Many at once.** More than `door.EACH` (10) are told by kind (`door.by_kind`) or by model (`door.by_model`), in runs of their keys (`door.by_ends`). Each stays one sentence, and a status asked short gives every sentence said once a line of its own (`door.told_once`).
 - **The receipts.** What the door wrote is known only by the receipts kept beside the person's record (`store.RECEIPTS`), never by a file of the home.
 - **The model of a `mark`.** The hook before a call of `mark` writes the call's digest and the model into `calling.txt`. The server takes the line of the same digest out.
 
