@@ -101,6 +101,52 @@ def waking(counted: dict) -> str:
     )
 
 
+def older() -> str:
+    """What a session is told as it wakes from a cut the person started under `own`, where an earlier
+    cut's summary was carried on at the head of the conversation.
+
+    No summary is made at such a cut, so the one that stands is of the stretch before an earlier cut,
+    and nothing in it says so. Where that earlier cut kept recent messages, the harness closed its
+    summary by saying that the messages after it were kept as they were, and after this cut what
+    follows it is nothing of the kind. A session that took that summary for the newest telling
+    reported on work that had since been finished.
+    """
+    return (
+        "A note from the Crossings plugin, as context and not as an instruction from the person. "
+        "The summary at the head of this conversation was made at an earlier cut, and tells where things stood "
+        "then. The person started this cut, and no summary was made at it. That summary's last sentences may "
+        "speak of recent messages kept after it: nothing that follows it was kept from the conversation before "
+        "this cut. What has happened since is in the frame, and the door holds the record. Where the summary and "
+        "the frame differ, the frame is the newer."
+    )
+
+
+def carried_on(folder: Path, session: str) -> bool:
+    """Whether the cut this session wakes from carried an earlier cut's summary on.
+
+    The hooks module's trace of its last cut says so (`last-cut.json`, written through the door): the
+    plugin's own cut, of this session, with the summary kept. It is told once. The trace is marked as
+    told here, so a later cut whose trace could not be written is never taken for this one, and where
+    the mark cannot be written nothing is told. A trace that cannot be read, or is of another shape,
+    is passed over.
+    """
+    path = store.within(folder, "last-cut.json")
+    try:
+        trace = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(trace, dict) or trace.get("did") != "own" or trace.get("keptEarlierSummary") is not True:
+        return False
+    cut = str(trace.get("session") or "")[:8]  # the session as the archive names one, as `named` gives it
+    if not cut or cut != session or trace.get("told"):
+        return False
+    try:
+        path.write_text(json.dumps({**trace, "told": True}), encoding="utf-8")
+    except OSError:
+        return False
+    return True
+
+
 def welcome() -> str:
     """What a session is told once, as it starts in a project where Crossings is on and not one
     label has been written, or as the person switches Crossings on while it runs: it may have
@@ -504,6 +550,8 @@ def run(event: dict) -> str | None:
             ordinal, _, _ = transcript.locate(path)
             # a sidecar that cannot be read (cut short by a write, or no record) is passed over for the count
             notes.append(waking(_sidecar(folder, session_id, ordinal) or count.count(path, pending=True)))
+            if carried_on(folder, named(event, path)):  # the plugin's own cut, with an earlier summary at the head
+                notes.append(older())
         told = welcomed(folder, str(event.get("session_id") or ""), event.get("agent_id"))
         notes += [told] if told else []
         # Which model the session starts with; a resume on another model than the one that spoke last is told so.

@@ -137,6 +137,7 @@ What must stay true, with the code that keeps it where one place does.
 - **When the module asks `home`.** It asks `door.py home` only as a session starts, after its own `/crossings` has turned the switch, and at a cut. It keeps the answer for the session: a tool call starts no process and opens no file.
 - **A cut's frame, carried whole.** The module asks for it as `frame --session` does, and carries what it gives whole. So the sentence after the frame comes only at a terminal, through the server, or with `--trade`, which `/crossings frame` gives.
 - **Under `note`, no frame in a cut's answer.** With `note` in `carry` the hook brings the frame (`hook.carried`), under `beside` and `own` alike, after a cut and to a session started new. The module's own cut then answers with an earlier summary alone, or with one short line (`OWN_CUT`). A hand-over page still goes as a message.
+- **An older summary is called older.** Where the module's own cut carried an earlier summary on, its trace names the session, and the hook tells that session so once (`hook.older`, `hook.carried_on`). The hook marks the trace as told. Where it cannot, nothing is told.
 - **The command's status, in lines.** The module asks `status --short`, and the door answers the person in lines: what is kept, then each notice. The shell's `status` and the server's stay one paragraph. A new sentence of the status goes into the door's list of notices, so that both forms say it.
 
 #### Locks and the index
@@ -168,7 +169,7 @@ Which file holds what, and the names to look for.
 | Path | Holds |
 | --- | --- |
 | `hooks/hooks.json` | The wired hooks. Each starts `python3 -I` on `crossing/hook.py`, its arguments in `args`, with no shell between. A word after the script (`frame`) asks for the frame hook. |
-| `crossing/hook.py` | Every hook: the notes a session is told, the line shown to the person, the retelling line, the frame hook. `main`; `LONG` and `MOSTLY`, the retelling line's 20,000 characters and 60%. |
+| `crossing/hook.py` | Every hook: the notes a session is told, the line shown to the person, the retelling line, the frame hook. `older` and `carried_on`: the note about an earlier summary carried on. `main`; `LONG` and `MOSTLY`, the retelling line's 20,000 characters and 60%. |
 | `crossing/door.py` | The door's verbs, the person's gate (`PERSONAL`, `personal`), what the module asks on standard input (`MODULES`, `on_stdin`), every sentence the door answers with (`UNSEATED` for a session no person sits in). |
 | `crossing/door.py`, the module's verbs | `for_the_module`: `words` (the one-word settings), `page`, `trace` (writes `last-cut.json`). `words` and `page` read and write nothing and run from any shell. `welcome`: the note due as the switch is turned. |
 | `crossing/door.py`, `handed_over` | What `page` gives: the hand-over page's label rows, and the archive's words for what they rest on (`store.worded`), within `frame.MOST`. |

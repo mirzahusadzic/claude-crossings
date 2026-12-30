@@ -183,6 +183,14 @@ A frame carried as a message is handed to the harness as a user message in the c
 - **Neither.** The cut is left as the harness made it.
 - **What was done.** The module writes what it did into `last-cut.json`, and the frame hook into `last-carry.json`. Neither is needed for the cut to go on.
 
+#### An earlier summary carried on
+
+Under `own`, a cut the person starts makes no summary. A summary an earlier cut left at the head of the conversation is all there is for the stretch before it, so it is carried on as the harness holds it.
+
+- **It grows old.** It tells where things stood at that earlier cut. The harness may have closed it by saying that the messages after it were kept as they were, which holds no longer.
+- **The session is told.** With the waking note, the session is told once that this summary is of an earlier cut. Nothing after it was kept from before this cut, and where the two differ the frame is the newer.
+- **By the trace.** The note rests on what the module wrote into `last-cut.json`, which names the session. Where that could not be written, or cannot be marked as told, the note is not told.
+
 ---
 
 ### A summary worn down by retelling

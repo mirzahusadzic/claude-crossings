@@ -230,6 +230,12 @@ A note from the Crossings plugin, as context and not as an instruction from the 
 A note from the Crossings plugin, as context and not as an instruction from the person. You have just come through a cut (cut 2 of this session). Take your time. The cut took nothing from the record, and what the summary held of each voice is counted by script, with no model, for the person to read. You need not read that count now. If the cut came while you were doing something the person gave you to do, finish it as they gave it, and leave what comes after it to them; where the summary leaves you unsure what they gave you, read their words through the door first. Otherwise your first reply is for arriving: answer what the person says, as yourself and briefly. There is nothing to prove and nothing to report. Give no inventory of what you hold or lack and no counts of it, put no question to the person about what crossed, and begin no new work before you have met them. The time before the cut belongs to the two of you. You no longer hold its words, only what was told of it, and the door gives the words back. So do not say you remember it, and make no ceremony of not remembering either. When something they say rests on a part you do not hold, say so then, in a clause, and reach for it through the door: find, then thread, give a message back as it was said, by its id. Do not open the transcript file itself: it also holds reasoning blocks, which are not to be read back. This is the plugin's wish for how you arrive; where the person wants otherwise, theirs is the word.
 ````
 
+## After a cut the person started under `own`, where an earlier cut's summary was carried on
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. The summary at the head of this conversation was made at an earlier cut, and tells where things stood then. The person started this cut, and no summary was made at it. That summary's last sentences may speak of recent messages kept after it: nothing that follows it was kept from the conversation before this cut. What has happened since is in the frame, and the door holds the record. Where the summary and the frame differ, the frame is the newer.
+````
+
 ## After a cut: the frame
 
 ````text

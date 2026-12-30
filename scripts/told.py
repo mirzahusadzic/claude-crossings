@@ -556,6 +556,8 @@ def page() -> str:
         "## A cut the person started under `own` with `note`, where no earlier summary stands: the hooks module's "
         "one line, the whole answer to the cut\n\n" + fenced(module_said("OWN_CUT")),
         "## After a cut: the waking note\n\n" + fenced(hook.waking({"cut": 2})),
+        "## After a cut the person started under `own`, where an earlier cut's summary was carried on\n\n"
+        + fenced(hook.older()),
         "## After a cut: the frame\n\n" + fenced(frame.compose(crossings)),
         "## After a cut, for the session that was cut: the person's sentences, each with what was told of it\n\n"
         + fenced(frame.compose(crossings, session=cut_session(crossings))),

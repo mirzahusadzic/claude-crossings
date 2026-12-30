@@ -266,11 +266,13 @@ def test_the_modules_own_note_is_on_the_page():
 
 
 def test_what_the_plugins_own_cut_tells_a_session_is_on_the_page():
-    """Guard: under `own` with `note` the hooks module answers a cut the person started with one line of its own. It
-    is a sentence a session is told, and it is on the page, before the waking note."""
-    line = told.module_said("OWN_CUT")
-    assert line.startswith(OPENS) and "no summary was made" in line
-    assert PAGE.index(told.fenced(line)) < PAGE.index("## After a cut: the waking note")
+    """Guard: under `own` with `note` the hooks module answers a cut the person started with one line of its own, and
+    the hook tells a session of an earlier summary carried on. Each is a sentence a session is told, and each is on
+    the page, the module's line before the waking note and the hook's note after it."""
+    line, older = told.module_said("OWN_CUT"), told.hook.older()
+    assert line.startswith(OPENS) and "no summary was made" in line and older.startswith(OPENS)
+    waking = PAGE.index("## After a cut: the waking note")
+    assert PAGE.index(told.fenced(line)) < waking < PAGE.index(told.fenced(older))
 
 
 def test_the_page_names_no_folder_and_no_day_of_its_making():

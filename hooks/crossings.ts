@@ -188,7 +188,8 @@ const registerCut = (on: Parameters<Register>[0]) => {
     // A summary the harness makes from here on is asked for the ledger, but not in a session no person sits in.
     const told = (await unseated($)) ? e : ledgered(e)
 
-    // The trace of what was done is a convenience, written by the door; the cut goes on without it.
+    // The trace of what was done is written by the door, and the cut goes on without it. One note rests on it, the
+    // one about an earlier summary carried on (below): where the trace could not be written, that note is not told.
     const said = async (did: object) => {
       await door($, ['trace', JSON.stringify({ ...did, trigger: e.trigger, messagesBefore: e.messages.length })])
     }
@@ -211,14 +212,17 @@ const registerCut = (on: Parameters<Register>[0]) => {
       // stretch has labels of its own, so it is carried on as the engine holds it.
       const earlier = e.messages[0]
       const isEarlier = earlier !== undefined && earlier.role === 'user' && earlier.text.startsWith(EARLIER)
+      // The trace names the session: where an earlier summary was carried on, the hook that speaks to the session
+      // as it starts again tells it, once and by this trace, that the summary is older than the frame.
+      const session = await $.session.id()
       if (carry === 'note' && what === 'frame') {
         // With the word note the hook brings the frame as context here too, so none goes into the answer, where the
         // harness would draw it on the person's screen. The frame was asked for above only to know that one can be
         // made. A hand-over page is nothing the hook brings: it goes as a message, below, as before.
-        await said({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: isEarlier })
+        await said({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: isEarlier, session })
         return { messages: [isEarlier ? earlier : { role: 'user' as const, text: OWN_CUT, toolUses: [] }] }
       }
-      await said({ did: 'own', carried: 'message', what, chars: text.length, keptEarlierSummary: isEarlier })
+      await said({ did: 'own', carried: 'message', what, chars: text.length, keptEarlierSummary: isEarlier, session })
       return { messages: isEarlier ? [earlier, carried] : [carried] }
     }
     const made = await next(told)

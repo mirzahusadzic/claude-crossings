@@ -325,7 +325,7 @@ test("a subagent's own cut, and a cut in a project whose cuts Crossings does not
 test("the plugin's own cut answers a chosen cut in the harness's place", async ($, on) => {
   const seen = world(on, { files: asks('own', 'message'), made: () => { throw new Error('the harness was not to be asked') } })
   expect(texts(await $.session.compact({ trigger: 'manual', messages: BEFORE }))).toEqual([FRAME])
-  expect(trace(seen)).toEqual({ did: 'own', carried: 'message', what: 'frame', chars: FRAME.length, keptEarlierSummary: false, trigger: 'manual', messagesBefore: 2 })
+  expect(trace(seen)).toEqual({ did: 'own', carried: 'message', what: 'frame', chars: FRAME.length, keptEarlierSummary: false, session: 'abcdef01-0000', trigger: 'manual', messagesBefore: 2 })
   // An earlier cut's summary is all there is for the stretch before it, so it is carried on.
   expect(texts(await $.session.compact({ trigger: 'manual', messages: [EARLIER, ...BEFORE] }))).toEqual([EARLIER.text, FRAME])
   expect(trace(seen).keptEarlierSummary).toBe(true)
@@ -355,10 +355,20 @@ test("with the word note, the plugin's own cut puts no frame into its answer: th
   expect(alone[0].length < 300).toBe(true) // the harness draws it on the person's screen
   // The frame is still asked for, to know that one can be made, and it is not carried.
   expect(verbs(seen)).toEqual(['home', 'words', 'frame', 'trace'])
-  expect(trace(seen)).toEqual({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: false, trigger: 'manual', messagesBefore: 2 })
+  expect(trace(seen)).toEqual({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: false, session: 'abcdef01-0000', trigger: 'manual', messagesBefore: 2 })
   // An earlier cut's summary is carried on, as the engine holds it, and stands there alone.
   expect(texts(await $.session.compact({ trigger: 'manual', messages: [EARLIER, ...BEFORE] }))).toEqual([EARLIER.text])
-  expect(trace(seen).keptEarlierSummary).toBe(true)
+  // The trace says so, and names the session: by it the hook tells that session, once, that the summary is older.
+  expect(trace(seen)).toEqual({ did: 'own', carried: 'context, by the hook', keptEarlierSummary: true, session: 'abcdef01-0000', trigger: 'manual', messagesBefore: 3 })
+})
+
+test("where the trace of the plugin's own cut cannot be written, the cut goes on and nothing is left for the hook to tell of", async ($, on) => {
+  // The note about an earlier summary carried on rests on the trace alone. With none written the hook tells the
+  // session nothing of it (tests/test_own.py), and the cut is answered as it would have been.
+  const seen = world(on, { files: asks('own', 'note'), readOnly: true })
+  expect(texts(await $.session.compact({ trigger: 'manual', messages: [EARLIER, ...BEFORE] }))).toEqual([EARLIER.text])
+  expect(verbs(seen)).toEqual(['home', 'words', 'frame', 'trace']) // the door was asked to write it, and could not
+  expect(seen.files[`${HOME}/last-cut.json`]).toBe(undefined)
 })
 
 test("with the word note, a cut that came by itself under the plugin's own mode is left as the harness made it", async ($, on) => {
@@ -377,7 +387,7 @@ test("with the word note and no frame to be made, the plugin's own cut carries t
   expect(made.length).toBe(2)
   expect(made[0]).toBe(EARLIER.text)
   expect(made[1].startsWith(OPENS) && made[1].endsWith('\n\n| R1 | a label |')).toBe(true)
-  expect(trace(seen)).toEqual({ did: 'own', carried: 'message', what: 'hand-over', chars: made[1].length, keptEarlierSummary: true, trigger: 'manual', messagesBefore: 3 })
+  expect(trace(seen)).toEqual({ did: 'own', carried: 'message', what: 'hand-over', chars: made[1].length, keptEarlierSummary: true, session: 'abcdef01-0000', trigger: 'manual', messagesBefore: 3 })
   // With neither a frame nor a page, the cut is the harness's as it came.
   seen.files[`${HOME}/hand-over.md`] = ''
   expect((await $.session.compact({ trigger: 'manual', messages: BEFORE })).messages).toEqual([SUMMARY, KEPT])
