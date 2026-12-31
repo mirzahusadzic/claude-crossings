@@ -138,7 +138,7 @@ The module has five hooks:
 - **As a session starts** (`session.start`). It adds the `/crossings` command, and asks the door where the project's home is.
 - **`/crossings`** (`command.run`). It answers that command alone, with what the door says. As you turn the switch, it may also give the session a note of what that means.
 - **As you type after `/crossings`** (`prompt.autocomplete`). It is handed your draft only where it begins with `/crossings`, and offers the words that fit the letters typed. It keeps nothing of the draft and starts nothing for it.
-- **At a cut** (`session.compact`). It changes a cut only where the home's `mode` asks for it, as the home that `/crossings on` makes does. It asks the harness's summary for a ledger, and may set the frame beside it. In the mode `own`, the frame answers a cut you ask for, and no summary is made.
+- **At a cut** (`session.compact`). It changes a cut only where the home's `mode` asks for it, as the home that `/crossings on` makes does. It asks the harness's summary for a ledger, and may set the frame beside it. In the mode `own`, a cut you ask for makes no summary, and the frame takes its place: in the cut's answer, or as context where `carry` is `note`.
 - **At a tool call** (`tool.call`). It checks the paths and commands of every call but the door's own, in every project the plugin is loaded in, switched on or not. It passes a call on unchanged, or refuses it with one sentence in the tool's place.
 
 It refuses any call that names the archive's own files, a write to a file the plugin keeps, and a shell command that is yours alone to run. It answers for a tool in no other way. [Privacy](docs/privacy.md#the-archives-own-files) has every case.

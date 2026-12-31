@@ -156,7 +156,7 @@ No ledger is asked where nothing would stand beside it. The summary is then aske
 - **`native`.** No frame crosses, so the summary is left to retell.
 - **A subagent's own cut.** It is never touched.
 - **A session no person sits in.** Nothing of it is archived, and no frame is carried to it.
-- **No frame and no hand-over.** A message was to carry the frame, and the door gave neither.
+- **No frame and no hand-over.** A message was to carry the frame, or the person started the cut under `own`, and the door gave neither.
 
 Under `own`, a cut the person starts has no summary, and so no ledger. The frame stands in its place.
 
