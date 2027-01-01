@@ -4062,6 +4062,32 @@ def said_after(folder: Path, db, left, by_count: bool = False) -> str:
     return f"Said after this line: {record.many(count, 'message')}{span}."
 
 
+def said_in(db, session: str) -> list:
+    """One session's own messages of either voice, the oldest first, as the index orders them. A paste is a row
+    of its own, and none of them."""
+    return db.execute(
+        "select seq, uuid, id, voice, at, text from said where session = ? and voice != 'pasted' order by seq",
+        (session,),
+    ).fetchall()
+
+
+def later(rows: list, left) -> list:
+    """Those of `rows` said after a moment, each by the time its row bears. A row that bears none is none of them,
+    and where the moment is not known, as of a line no mark through the door recorded, none is."""
+    if left is None:
+        return []
+    return [row for row in rows if (at := off.moment(row["at"])) is not None and at > left]
+
+
+def said_of(folder: Path, db, rows: list, opening: str, by_count: bool = False) -> str:
+    """One sentence of how many messages `rows` are, after `opening`, with their two ends by id where both may be
+    named (see `ends`), or, with `by_count`, how many alone. Nothing where there is none."""
+    if not rows:
+        return ""
+    span = "" if by_count else ends(folder, db, rows[0]["seq"], rows[-1]["seq"])
+    return f"{opening}: {record.many(len(rows), 'message')}{span}."
+
+
 def unanswered(folder: Path, db, session: str) -> str:
     """The last message before this session began, only if its turn is still unanswered."""
     row = db.execute(

@@ -340,17 +340,47 @@ def few_named() -> str:
     return frame.compose(crossings, frame.LEAST, new=True, model="a-made-up-model")
 
 
-def another_line() -> str:
-    """The line at the door as a cut's frame gives it where the session that was cut left none of its own: a home
-    whose only line a second session left, so that the first is given that line as another session's."""
-    crossings = home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)), [*ROWS])[0]
-    beside = crossings.parent.parent / "another-0002.jsonl"
+def after_the_line() -> tuple[str, str, str]:
+    """What a cut's frame says of the messages the session that was cut said after its line at the door, in three
+    homes of their own. The first: the latest message of each voice, the session's cut where it is long. The second,
+    from the line on: the session's answer to an ask it declined, held to its id since a refusal rests on that ask,
+    and then a message of the person's too long to be quoted whole, named with its length. The third, from the line
+    on: a home whose only line a second session left, so that the first is given that line as another session's,
+    and its own latest messages in a part of their own."""
+
+    def made_up(*later: dict) -> Path:
+        return home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)), [*ROWS, *later])[0]
+
+    def left(crossings: Path) -> None:
+        store.mark(crossings, "next", "session", "Find out whether the grey paint has been bought.", [D], day=DAY)
+        (crossings / "reached.jsonl").write_text('{"at":"2026-11-11T09:05:30Z","verb":"mark","ids":["N1"]}\n')
+
+    def from_the_line(crossings: Path) -> str:
+        made = frame.compose(crossings, session=cut_session(crossings))
+        return made[made.index("## Left at the door") : made.index("\n\n## Standing")]
+
+    white = row("user", "11111111", 6, "Correction: buy the white paint, not the grey.")
+    answer = "Held. The grey is not bought, and the yard is told to wait. " * 6
+    first = made_up(white, text_row("22222222", 7, answer))
+    left(first)
+    sell = row("user", "11111111", 6, "Sell the boat before the spring.")
+    scrape = "Then scrape the hull to the wood, every plank of it, and tell the yard the paint goes on after. " * 8
+    only = row("user", "33333333", 8, scrape + "No: only the keel.")
+    second = made_up(sell, text_row("22222222", 7, "I will not sell it."), only)
+    left(second)
+    store.mark(second, "refused", "session", "The boat is not sold: the person named no buyer.", ["11111111"], day=DAY)
+    third = made_up(white, text_row("22222222", 7, "Held."))
+    beside = third.parent.parent / "another-0002.jsonl"
     beside.write_text(json.dumps(row("user", "44444444", 8, "The mast is to be oiled.")) + "\n", encoding="utf-8")
-    store.archive(beside, crossings)
-    store.build(crossings)
-    store.mark(crossings, "next", "session", "The mast is next.", ["44444444"], day=DAY)
-    made = frame.compose(crossings, session=cut_session(crossings))
-    return made[made.index("## Left at the door") : made.index("\n\n## Standing")]
+    store.archive(beside, third)
+    store.build(third)
+    store.mark(third, "next", "session", "The mast is next.", ["44444444"], day=DAY)
+    return frame.compose(first, session=cut_session(first)), from_the_line(second), from_the_line(third)
+
+
+def text_row(uid: str, minute: int, text: str) -> dict:
+    """A made-up message of the session's, of these words alone."""
+    return row("assistant", uid, minute, [{"type": "text", "text": text.strip()}])
 
 
 def cut_session(crossings: Path) -> str:
@@ -574,8 +604,12 @@ def page() -> str:
         "## After a cut: the frame\n\n" + fenced(frame.compose(crossings)),
         "## After a cut, for the session that was cut: the person's sentences, each with what was told of it\n\n"
         + fenced(frame.compose(crossings, session=cut_session(crossings))),
-        "## After a cut, where the session that was cut left no line of its own: another session's line\n\n"
-        + fenced(another_line()),
+        "## After a cut, for the session that was cut: what it said after its own line, the latest of each voice\n\n"
+        + fenced(after_the_line()[0]),
+        "## After a cut, where the session's latest answer is held to its id and the person's latest message is too "
+        "long to quote whole: the line at the door and what follows it\n\n" + fenced(after_the_line()[1]),
+        "## After a cut, where the session that was cut left no line of its own: another session's line, and what "
+        "it said in the stretch its cut ended\n\n" + fenced(after_the_line()[2]),
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "
         "as `crossing` gives the frame, with the sentence it says after the frame and apart from it\n\n"
         + fenced(nesting()),

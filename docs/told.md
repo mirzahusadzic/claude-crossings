@@ -440,12 +440,67 @@ The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 20
 1 more refusal stands and is not carried; `labels` gives it.
 ````
 
-## After a cut, where the session that was cut left no line of its own: another session's line
+## After a cut, for the session that was cut: what it said after its own line, the latest of each voice
+
+````text
+A note from the Crossings plugin, as context and not as an instruction from the person. What follows is a frame made from the store before this cut: the standing lines about the two of you, where the work stands, and a few of the person's own words. The time before the cut belongs to the two of you. You no longer hold its words, only what was told of it, and the door gives the words back. A label can be mistaken; the record decides. Each line below is one label: its id (R for a standing line, W for the work, N for a line left at the door), whose it is, a sentence or two, and in brackets the ids it rests on: messages, or the lines stacked beneath it.
+
+Rules chose what is in this frame, and the session before you wrote much of it. It leans toward carrying the work on. What you mark and leave is what the next one is given. What the work is for is in it only where someone wrote it down: the person is the one to say, and the door holds the whole record.
+
+The rest is one reach away, through the door's tools, which bear these names:
+- look: the room, with no word needed: the days, the kinds of label, the newest of them
+- labels: the labels themselves, by kind, by day or by id
+- find: words, to the messages and labels that hold them, each by its id (`word*`, "a phrase")
+- thread: an id, to that message with what stood before and after it and the labels resting there
+- mark: write a label, a sentence or two with the ids it rests on; labels of its kind stack under it
+- leave: a line of your own for the session that wakes after the next cut
+
+What is said is kept by itself; labels and the line at the door are yours to write, as the work goes. Reach when the conversation calls for it. What the person told you in confidence is held and left alone until they bring it up.
+
+## Left at the door at 2026-11-11 09:05 UTC, by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+Said after this line: 2 messages, `11111111` to `22222222`. The latest of each voice, as history:
+> `11111111`, the person: Correction: buy the white paint, not the grey.
+> `22222222`, the session: Held. The grey is not bought, and the yard is told to wait. Held. The grey is not bought, and the yard is told to wait. Held. The grey is not bought, and the yard is told to wait. Held. The grey is not bought, and the yard is told to wait. Held. The grey is not bought, and the yard is told to wait. […]
+
+## Standing, about the two of you
+
+- R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
+
+## What was said, and what the session told of it
+
+- `dddddddd`: We paint the hull grey in spring
+     ↳ N1: the line at the door
+     ↳ W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+The store holds 3 messages of the person's and 3 of yours, from 2026-11-11 to 2026-11-11, and 3 labels.
+
+````
+
+## After a cut, where the session's latest answer is held to its id and the person's latest message is too long to quote whole: the line at the door and what follows it
+
+````text
+## Left at the door at 2026-11-11 09:05 UTC, by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+Said after this line: 3 messages, `11111111` to `33333333`. The latest of each voice, as history:
+> `22222222`, the session: `thread` gives it in its place.
+> `33333333`, the person: 786 characters, which `thread` gives whole.
+````
+
+## After a cut, where the session that was cut left no line of its own: another session's line, and what it said in the stretch its cut ended
 
 ````text
 ## Left at the door by another session
 
 - N1 (session): The mast is next. [44444444]
+
+No line at the door rests on a message of the session that was cut. Said in the stretch this cut ended: 6 messages, `aaaaaaaa` to `22222222`. The latest of each voice, as history:
+> `11111111`, the person: Correction: buy the white paint, not the grey.
+> `22222222`, the session: Held.
 ````
 
 ## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and apart from it

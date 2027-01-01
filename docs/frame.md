@@ -69,13 +69,34 @@ What the work is for, no sentence of the plugin can state. The paragraph asks fo
 Only one line left at the door crosses.
 
 - **Which one.** In a cut's frame for the session that was cut, the newest line that session left itself. A line is its own where it rests on a message of that session. Every other frame carries the home's newest.
-- **Another session's line.** Where the session that was cut left none of its own, the home's newest crosses. It is headed "by another session".
+- **Another session's line.** Where the session that was cut left none of its own, the home's newest crosses. It is headed "by another session", and sets no moment for the session that was cut.
 - **When it was left.** Its heading gives the recorded moment to the minute in UTC, where known. The moment stands right after "Left at the door", before the words that say by whom or before what.
 - **How much of it.** Whole where the room allows, and otherwise as far as it does, 300 characters at the least. Words then say where it is whole.
 - **Its length.** A line left through the door is at most 4,000 characters. So it crosses whole in a frame of the usual size.
 - **A long line.** It crosses before the standing lines, the work and the person's own words, and takes its room from them.
 - **Marked after it.** Beneath it stand "Marked after this line:" and the work labels written after it, in the order they were written. A line older than the work it speaks of is then seen as one.
-- **Said after it.** Beneath that, where the line's moment is known, the frame counts the messages of both voices said since, if any. It names the first and last where neither looks like a key or shares an id.
+- **Said after it.** Beneath that, where the line's moment is known, the frame counts the messages of both voices said since, if any. It names the first and last where neither looks like a key or shares an id. In a cut's frame for the session that was cut, they are that session's messages alone.
+
+#### The latest words after the line
+
+A line is left before the cut, so what was said last is often newer than it. In a cut's frame for the session that was cut, the latest message of each voice said after the line follows the count. The sentence above them says they are given as history.
+
+- **In the order said.** The person's latest message and the session's, each by its id.
+- **The person's.** Whole, where it is at most 700 characters and the room allows. Otherwise it is named with its length and never cut, since a late word can turn the first ones around.
+- **The session's.** Up to 300 characters, marked `[…]` where it is cut.
+- **Their room.** The words are fitted after the standing lines and before the work. One that does not fit stays named by its id, and `thread` gives it. Words shorter than what would name them are given at any size.
+- **No line of its own.** Where the session that was cut left no line, they are of the stretch its cut ended, in a part of their own.
+- **Left to a label.** A message a label rests on is not given there. The label tells of it, and the frame quotes it beside that label.
+- **Never given.** A pasted text, a notice of an interruption, a message that looks like it holds a key, or one under an id two messages share. No earlier message stands in for it.
+- **Held to its id.** The session's turn right after an ask a refusal rests on is named and not quoted.
+
+It reads like this:
+
+```text
+Said after this line: 2 messages, `a1b2c3d4` to `e5f6a7b8`. The latest of each voice, as history:
+> `a1b2c3d4`, the person: Correction: buy the white paint, not the grey.
+> `e5f6a7b8`, the session: Held. The grey is not bought.
+```
 
 #### What the frame quotes of the person
 
@@ -109,7 +130,7 @@ A frame is about 9,000 characters. It never exceeds 9,500, the most a hook may c
 Where a frame is past its size, it is made again, one step at a time:
 
 1. The sentence of what the record weighs is left out.
-2. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone.
+2. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone. Its latest messages stay named, and only words shorter than what names them are still given.
 3. The sentence about other models' lines names fewer of them, down to how many they are. It is never left out.
 4. Where the fixed sentences and the line at the door still need room, the tools are given by name alone. The key to reading a label goes last.
 
@@ -283,10 +304,11 @@ What the session declined crosses with its reason. Each family of refusals that 
 Where the frame has no room for the families, what they need gives way, one thing at a time. They take only what they add to the frame laid without them. What gives way, in this order:
 
 1. The work labels, the last added first. Each takes along a sentence of the person's that no label carried any longer rests on.
-2. The standing lines, the newest first.
-3. The turns the line at the door sets beside the person's sentences, the last first. They are the tail of that line.
-4. The sentences quoted, the last first.
-5. The line at the door, down to its least of 300 characters.
+2. The words of the latest messages after the line, the session's first. Each is then named by its id.
+3. The standing lines, the newest first.
+4. The turns the line at the door sets beside the person's sentences, the last first. They are the tail of that line.
+5. The sentences quoted, the last first.
+6. The line at the door, down to its least of 300 characters.
 
 The line at the door keeps its least. Where the fixed sentences, that least and the families are longer than the size asked, the frame is as long as they are, up to 9,500. It is then made again as any frame past [its size](#the-frames-size) is.
 
@@ -304,7 +326,7 @@ In a packed frame a family comes first, quoted with two of the person's messages
 
 ### What the record weighs
 
-A cut's frame quotes only those of the person's sentences that a label rests on. So a sentence no label rests on crosses in no frame. One sentence names such messages while the session can still do something about it.
+A cut's frame quotes those of the person's sentences that a label rests on, and the person's latest message after the line. So any other sentence no label rests on crosses in no frame. One sentence names such messages while the session can still do something about it.
 
 | When | The sentence |
 | --- | --- |
@@ -326,7 +348,7 @@ It names the person's own messages, five at the most, by their ids alone and nev
 
 - **The stretch.** They are of the session's stretch since its last cut. A cut's frame speaks of the stretch that cut ended.
 - **After a cut.** The stretch is the one since the cut, once the person has said something.
-- **Never named.** A message that looks like it holds a key, or one under an id two messages share. Nor one a label of any kind rests on, a standing line too.
+- **Never named.** A message that looks like it holds a key, or one under an id two messages share. Nor one a label of any kind rests on, a standing line too. Nor the person's latest message after the line, which the frame gives there.
 - **A cut that cannot be placed.** The person may have struck what the cut's record points at. Nothing is then named, so that no message from before that cut is.
 
 #### How the five are chosen

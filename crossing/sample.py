@@ -101,6 +101,17 @@ def _begun(folder: Path, db: sqlite3.Connection, session: str) -> set[str] | Non
     return ids
 
 
+def ended(folder: Path, db: sqlite3.Connection, session: str, rows: list) -> list:
+    """Of a session's own messages (`rows`, the oldest first), those of the stretch its cut ended: the ones after
+    the newest message its recorded cuts name, and all of them where no cut of its names one. None where the start
+    of the stretch is not known (see `_begun`): no message from before that cut is given as of this stretch."""
+    after = _begun(folder, db, session)
+    if after is None:
+        return []
+    last = max((n for n, row in enumerate(rows) if row["id"] in after), default=-1)
+    return rows[last + 1 :]
+
+
 def pulled(folder: Path) -> dict[str, int]:
     """How many pulls of the home's log (`reached.jsonl`, see store.reached) name each message, by its id of
     eight characters: a pull names it by that id, or by its whole one; an id with a `+` in it names a paste,
