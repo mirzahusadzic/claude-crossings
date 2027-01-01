@@ -1642,7 +1642,9 @@ def test_a_record_with_nothing_in_unsaid_or_places_and_one_an_earlier_make_wrote
     older = [json.loads(line) for line in switched.read_text(encoding="utf-8").splitlines()]
     switched.write_text("".join(json.dumps({k: v for k, v in each.items() if k != "held"}) + "\n" for each in older))
     assert not store.lost(home_)
-    lines_of_file(home_ / off.FILE, lambda line: "" if line.startswith("2026") else line)  # as many lines
+    before = (home_ / off.FILE).read_text(encoding="utf-8")
+    lines_of_file(home_ / off.FILE, lambda line: "" if line[:4].isdigit() else line)  # as many lines
+    assert (home_ / off.FILE).read_text(encoding="utf-8") != before  # a span was blanked, whatever the year
     assert not store.lost(home_)  # an earlier make's count of lines cannot miss it: the next switch keeps more
     (home_ / off.FILE).write_text("".join(line + "\n" for line in (home_ / off.FILE).read_text().splitlines()[1:]))
     assert store.lost(home_)
@@ -2550,7 +2552,7 @@ def test_a_record_with_counts_and_no_digests_is_read_by_its_counts_alone(tmp_pat
     assert all(set(each["sealed"]) == set(store.HELD) for each in lines if "held" in each)
     switched.write_text("".join(json.dumps({k: v for k, v in each.items() if k != "sealed"}) + "\n" for each in lines))
     changed = "2000-01-01T00:00:00+00:00 2000-01-01T00:00:01+00:00"
-    lines_of_file(home_ / off.FILE, lambda line: changed if line.startswith("2026") else line)
+    lines_of_file(home_ / off.FILE, lambda line: changed if line[:4].isdigit() else line)
     assert not store.lost(home_)
     lines_of_file(home_ / off.FILE, lambda line: "" if line == changed else line)
     assert store.lost(home_)
