@@ -503,6 +503,32 @@ No line at the door rests on a message of the session that was cut. Said in the 
 > `22222222`, the session: Held.
 ````
 
+## After a cut, where a label rests on the person's latest message and the frame would cut it beside that label: the line at the door and what follows it, down to the label
+
+````text
+## Left at the door at 2026-11-11 09:05 UTC, by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+Marked after this line: W2.
+
+Said after this line: 2 messages, `11111111` to `22222222`. The latest of each voice, as history:
+> `11111111`, the person: Paint the hull grey, as we said in spring, and the deck with it. Paint the hull grey, as we said in spring, and the deck with it. Paint the hull grey, as we said in spring, and the deck with it. Paint the hull grey, as we said in spring, and the deck with it. Paint the hull grey, as we said in spring, and the deck with it. Paint the hull grey, as we said in spring, and the deck with it. No: paint it white.
+> `22222222`, the session: Held.
+
+## Standing, about the two of you
+
+- R1 (theirs): Their boat is called Tern and lies at mooring 41. [aaaaaaaa, bbbbbbbb]
+
+## What was said, and what the session told of it
+
+- `dddddddd`: We paint the hull grey in spring
+     ↳ N1: the line at the door
+     ↳ W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+- `11111111`: the person's latest message, given above.
+     ↳ W2 (session): The hull is to be painted, and the deck with it. [11111111]
+````
+
 ## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and apart from it
 
 ````text

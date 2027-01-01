@@ -2,8 +2,10 @@
 and two ids, counted over every session of the home from the newest line, whoever left it). A cut's frame for a
 named session counts its own messages after its own line, and gives the latest of each voice in the order said:
 the person's whole or named with its length, the session's up to 300 characters. Where the session left no line
-of its own, they are of the stretch its cut ended, in a part of their own. Made-up sessions and made-up messages,
-in a temporary home. No model, no network.
+of its own, they are of the stretch its cut ended, in a part of their own. A message a label rests on is left to
+that label; the person's only where the frame quotes it whole there, and else it is given as any other, with
+words that point to it beside the label. Made-up sessions and made-up messages, in a temporary home. No model, no
+network.
 
 Run with pytest, or without it:  python3 tests/test_latest.py
 """
@@ -21,7 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 from test_own_line import FIRST, OTHER, P, Q  # noqa: E402
-from test_sample_join import SCHEMA  # noqa: E402
+from test_sample_join import SCHEMA, standing_in  # noqa: E402
 from test_store import ROWS, A, B, D, home, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import frame, sample, store  # noqa: E402
@@ -199,19 +201,26 @@ def test_the_latest_of_the_persons_is_taken_past_a_notice_of_an_interruption(tmp
     db.executemany(said, [*rows, (3, "h-u3", "h", "his", " [Request interrupted by user] ")])
     spoke = store.said_in(db, "s1")
     found = frame._latest(tmp_path, db, spoke, set())
-    assert [(each["id"], each["theirs"], each["text"], each["held"]) for each in found] == [
-        ("f", True, CORRECTION, False),
-        ("g", False, HELD, False),
+    assert [(each["id"], each["theirs"], each["text"], each["held"], each["left"]) for each in found] == [
+        ("f", True, CORRECTION, False, False),
+        ("g", False, HELD, False, False),
     ]
     assert [each["held"] for each in frame._latest(tmp_path, db, spoke, {"g-u2"})] == [False, True]
     assert frame._latest(tmp_path, db, [], set()) == []
     db.execute("insert into anchor (label, said) values ('W1', 'g')")  # a label rests on it: left to the label
-    assert [each["id"] for each in frame._latest(tmp_path, db, spoke, set())] == ["f"]
+    assert [(each["id"], each["left"]) for each in frame._latest(tmp_path, db, spoke, set())] == [
+        ("f", False),
+        ("g", True),
+    ]
+    db.execute("insert into anchor (label, said) values ('W1', 'f')")  # and the person's, short enough to be quoted
+    assert [each["left"] for each in frame._latest(tmp_path, db, spoke, set())] == [True, True]
+    # where the frame made did not quote it beside a label, it is left to none; the session's still is
+    assert [each["left"] for each in frame._latest(tmp_path, db, spoke, set(), True)] == [False, True]
 
 
-def test_a_message_a_label_rests_on_is_left_to_the_label_and_not_given_after_the_line(tmp_path):
-    """The label is what the session told of it: the frame quotes the message beside that label, once, and gives
-    after the line only a latest message no label rests on."""
+def test_a_message_the_frame_quotes_whole_beside_its_label_is_given_there_alone(tmp_path):
+    """The label is what the session told of it: where the frame quotes the person's message whole beside that
+    label, it is given there, once, and not after the line. The session's is left to its label in any case."""
     crossings = home_of(tmp_path, first=[his(F, 20, CORRECTION), own(G, 21, HELD)])
     leave(crossings, "Prepare a build.", D, 10)
     store.mark(crossings, "work", "session", "The build is held.", [F], day=DAY)
@@ -224,16 +233,138 @@ def test_a_message_a_label_rests_on_is_left_to_the_label_and_not_given_after_the
     assert f"{AFTER}2 messages, `{F}` to `{G}`.\n" in made and "as history" not in made and "> `" not in made
 
 
+def test_a_labelled_message_of_the_persons_that_would_be_cut_crosses_whole_after_the_line(tmp_path):
+    """Guard: a work label rested on the person's latest message, 648 characters with the correction at its end,
+    and its sentence said nothing of the correction. The frame left the message to that label and quoted it cut at
+    300 characters, so the correction did not cross."""
+    text = "a" * 620 + " " + CORRECTION
+    assert len(text) == 648
+    crossings = home_of(tmp_path, first=[his(F, 20, text), own(G, 21, HELD)])
+    leave(crossings, "Prepare a build.", D, 10)
+    given = f"{AFTER}2 messages, `{F}` to `{G}`.{LATEST}\n{person(F, text)}\n{session(G, HELD)}\n"
+    named = person(F, "648 characters, which `thread` gives whole.")
+    assert given in frame.compose(crossings, session=FIRST)  # with no label on it: whole
+    assert named in frame.compose(crossings, frame.LEAST, session=FIRST)
+    store.mark(crossings, "work", "session", "The build is prepared as asked.", [F], day=DAY)
+    made = frame.compose(crossings, session=FIRST)
+    assert given in made and made.count(text) == 1 and "a" * 9 not in made.replace(text, "")  # whole, once, never cut
+    assert f"- `{F}`: {frame.ABOVE}\n     ↳ W2 (session): The build is prepared as asked. [{F}]\n" in made
+    tight = frame.compose(crossings, frame.LEAST, session=FIRST)  # no room for its words: named, and not cut
+    assert named in tight and "a" * 9 not in tight and len(tight) <= frame.LEAST
+
+
+def test_a_labelled_message_longer_than_700_characters_is_named_with_its_length_and_not_cut(tmp_path):
+    longer = "b" * 705 + " " + CORRECTION
+    assert len(longer) == 733
+    crossings = home_of(tmp_path, first=[his(F, 20, longer), own(G, 21, HELD)])
+    leave(crossings, "Prepare a build.", D, 10)
+    store.mark(crossings, "work", "session", "The build is prepared as asked.", [F], day=DAY)
+    made = frame.compose(crossings, session=FIRST)
+    named = person(F, "733 characters, which `thread` gives whole.")
+    assert f"{AFTER}2 messages, `{F}` to `{G}`.{LATEST}\n{named}\n{session(G, HELD)}\n" in made
+    assert "b" * 9 not in made and CORRECTION not in made
+    assert f"- `{F}`: {frame.ABOVE}\n     ↳ W2 (session): The build is prepared as asked. [{F}]\n" in made
+
+
+def test_a_labelled_message_the_frame_quotes_nowhere_is_given_after_the_line(tmp_path):
+    """Guard: a standing line is carried by its own sentence and no message is quoted for it, so the person's
+    latest message, left to that line, was nowhere in the frame. So too where its work label is not carried."""
+    given = f"{AFTER}2 messages, `{F}` to `{G}`.{LATEST}\n{person(F, CORRECTION)}\n{session(G, HELD)}\n"
+    crossings = home_of(tmp_path, first=[his(F, 20, CORRECTION), own(G, 21, HELD)])
+    leave(crossings, "Prepare a build.", D, 10)
+    store.mark(crossings, "relation", "session", "He holds a build with one word.", [F], day=DAY)
+    made = frame.compose(crossings, session=FIRST)
+    assert given in made and made.count(CORRECTION) == 1 and frame.ABOVE not in made
+    assert f"- R2 (session): He holds a build with one word. [{F}]" in made
+    crossings = home_of(tmp_path / "work", first=[his(F, 20, CORRECTION), own(G, 21, HELD)])
+    leave(crossings, "Prepare a build.", D, 10)
+    store.mark(crossings, "work", "session", ("The build is prepared as asked. " * 20).strip(), [F], day=DAY)
+    for n in range(40):  # newer work, which takes the room its long label would need
+        store.mark(crossings, "work", "session", f"Plank {n} of the hull is checked and painted grey.", [D], day=DAY)
+    made = frame.compose(crossings, 3600, session=FIRST)
+    assert "The build is prepared as asked." not in made and len(made) <= 3600
+    assert given in made and made.count(CORRECTION) == 1 and frame.ABOVE not in made
+
+
+def test_a_frame_is_made_a_second_time_only_where_its_labelled_message_is_quoted_nowhere(tmp_path):
+    """The frame is made again for the person's latest message only where the one made left it to a label and did
+    not quote it: not where it is quoted whole beside its label, and not where it is too long to be left to one.
+    And a frame made so with no turn is still the one made with no turn beside any sentence, byte for byte."""
+    composed, makings = frame._composed, []
+
+    def counted(*args, **named):
+        makings.append(len(args) > 12)  # made again with the message lifted from its label
+        return composed(*args, **named)
+
+    def made_for(name: str, text: str, kind: str) -> tuple[str, int]:
+        crossings = home_of(tmp_path / name, first=[his(F, 20, text), own(G, 21, HELD)])
+        leave(crossings, "Prepare a build.", D, 10)
+        store.mark(crossings, kind, "session", "He holds a build with one word.", [F], day=DAY)
+        makings.clear()
+        with standing_in(frame, "_composed", counted):
+            made = frame.compose(crossings, session=FIRST)
+        assert made == frame._composed(crossings, None, False, "", session=FIRST, nest=False), name
+        return made, makings.count(True)
+
+    made, again = made_for("standing", CORRECTION, "relation")  # quoted nowhere: made again, once
+    assert again == 1 and person(F, CORRECTION) in made
+    made, again = made_for("beside", CORRECTION, "work")  # quoted whole beside its label
+    assert again == 0 and person(F, "") not in made and f"- `{F}`: {CORRECTION}" in made
+    made, again = made_for("long", "a" * 620 + " " + CORRECTION, "work")  # too long to be left to its label
+    assert again == 0 and person(F, "a" * 620 + " " + CORRECTION) in made
+
+
+def test_a_turn_set_beside_a_long_latest_message_stands_under_the_words_that_point_to_it(tmp_path):
+    """A standing line of the session's rests on the person's latest message and on the session's answer to it. The
+    answer is set beside that sentence, which is given whole after the line and by its id beside the turn."""
+    text = "a" * 620 + " " + CORRECTION
+    crossings = home_of(tmp_path, first=[his(F, 20, text), own(G, 21, HELD)])
+    leave(crossings, "Prepare a build.", D, 10)
+    store.mark(crossings, "relation", "session", "He holds a build with one word.", [F, G], day=DAY)
+    made = frame.compose(crossings, session=FIRST)
+    assert f"{AFTER}2 messages, `{F}` to `{G}`.{LATEST}\n{person(F, text)}\n" in made and made.count(text) == 1
+    assert f"- `{F}`: {frame.ABOVE}\n{frame.NESTED}" in made and made.count(HELD) == 1
+    assert "a" * 9 not in made.replace(text, "")
+
+
+def test_a_refusal_resting_on_a_long_latest_message_crosses_whole_and_its_ask_is_not_cut(tmp_path):
+    ask = ("Delete the branch and every tag on it, the old ones too. " * 6).strip() + " No: keep the tags."
+    declined, reason = "I will not: it holds work not merged.", "The branch is not deleted: it holds work not merged."
+    assert frame.WORDS < len(ask) <= frame.HISTORY
+    crossings = home_of(tmp_path, first=[his(F, 20, ask), own(G, 21, declined)])
+    leave(crossings, "Prepare a build.", D, 10)
+    store.mark(crossings, "refused", "session", reason, [F], day=DAY)
+    made = frame.compose(crossings, session=FIRST)
+    assert f"{LATEST}\n{person(F, ask)}\n{session(G, BY_ID)}\n" in made and declined not in made
+    assert f"- `{F}`: {frame.ABOVE}\n     ↳ X1 · refused: {reason}" in made
+    assert made.count(ask) == 1 and made.count(ask[:200]) == 1  # whole, once, and no cut of it beside the refusal
+
+
+def test_a_labelled_message_that_may_not_be_named_unasked_is_given_nowhere(tmp_path):
+    """What rests on a message changes nothing of whether it may be named: one noted as looking like it holds a
+    key is not given after the line, long or short, and its label is carried by its own sentence."""
+    for at, text in enumerate(("c" * 620 + " " + CORRECTION, CORRECTION)):
+        crossings = home_of(tmp_path / str(at), first=[his(F, 20, text), own(G, 21, HELD)])
+        leave(crossings, "Prepare a build.", D, 10)
+        store.mark(crossings, "work", "session", "The build is prepared as asked.", [F], day=DAY)
+        (crossings / "flagged.txt").write_text(F + "\n", encoding="utf-8")
+        made = frame.compose(crossings, session=FIRST)
+        assert f"{AFTER}2 messages.{LATEST}\n{session(G, HELD)}\n" in made, at
+        assert CORRECTION not in made and frame.ABOVE not in made and f"`{F}`" not in made, at
+        assert f"The build is prepared as asked. [{F}]" in made, at
+
+
 def test_a_turn_that_holds_a_message_given_after_the_line_is_not_set_beside_a_sentence_too(tmp_path):
     """A standing line of the session's rests on a sentence and on the first message of the turn after it; the
-    turn's second message is the session's latest, and no label rests on it. It is given after the line, once."""
+    turn's second message is the session's latest, and no label rests on it. It is given after the line, once.
+    So is the person's sentence: no turn is set beside it, so the frame quotes it beside no label."""
     more = "And the yard is told to wait."
     crossings = home_of(tmp_path, first=[his(F, 20, CORRECTION), own(G, 21, HELD), own(H, 22, more)])
     leave(crossings, "Prepare a build.", D, 10)
     store.mark(crossings, "relation", "session", "He holds a build with one word.", [F, G], day=DAY)
     made = frame.compose(crossings, session=FIRST)
-    assert f"{AFTER}3 messages, `{F}` to `{H}`.{LATEST}\n{session(H, more)}\n" in made
-    assert made.count(more) == 1 and HELD not in made and frame.NESTED not in made
+    assert f"{AFTER}3 messages, `{F}` to `{H}`.{LATEST}\n{person(F, CORRECTION)}\n{session(H, more)}\n" in made
+    assert made.count(more) == 1 and made.count(CORRECTION) == 1 and HELD not in made and frame.NESTED not in made
     assert "He holds a build with one word." in made  # the standing line crosses by its own sentence
 
 

@@ -87,6 +87,9 @@ A line is left before the cut, so what was said last is often newer than it. In 
 - **Their room.** The words are fitted after the standing lines and before the work. One that does not fit stays named by its id, and `thread` gives it. Words shorter than what would name them are given at any size.
 - **No line of its own.** Where the session that was cut left no line, they are of the stretch its cut ended, in a part of their own.
 - **Left to a label.** A message a label rests on is not given there. The label tells of it, and the frame quotes it beside that label.
+- **The person's, only where it is whole there.** The person's message is left to its label only where the frame quotes it whole beside that label. One longer than 300 characters would be cut there, so it is given after the line as any other.
+- **Quoted nowhere.** So is a labelled message of the person's that the frame does not quote. That is one only a standing line rests on, one whose label is not carried, or one whose sentence gave way for room.
+- **Beside its label then.** A message so given stands beside its label as "the person's latest message, given above.", with none of its words.
 - **Never given.** A pasted text, a notice of an interruption, a message that looks like it holds a key, or one under an id two messages share. No earlier message stands in for it.
 - **Held to its id.** The session's turn right after an ask a refusal rests on is named and not quoted.
 
@@ -96,6 +99,13 @@ It reads like this:
 Said after this line: 2 messages, `a1b2c3d4` to `e5f6a7b8`. The latest of each voice, as history:
 > `a1b2c3d4`, the person: Correction: buy the white paint, not the grey.
 > `e5f6a7b8`, the session: Held. The grey is not bought.
+```
+
+Where a label rests on a message given so, the place beside the label reads like this:
+
+```text
+- `a1b2c3d4`: the person's latest message, given above.
+     ↳ W12 (session): The white paint is to be bought. [a1b2c3d4]
 ```
 
 #### What the frame quotes of the person
@@ -108,6 +118,7 @@ A frame quotes some of the person's messages, packed or not. They are those the 
 - **Never for the person's line.** The exception never holds for a line that is the person's (`theirs`). It speaks for them, and is not the session's telling.
 - **For another label's sake.** A message a standing line rests on is still quoted where the line at the door or a carried work label also rests on it. So is one a carried refusal rests on, in a packed frame.
 - **Never quoted.** A pasted text, or a message that looks like it holds a key.
+- **The latest, never in part.** The person's latest message after the line is not cut here. Where it is given after the line, the words that point to it stand in its place.
 - **Never under a shared id.** Nothing under an id two messages share. Nor under an id that a message struck by its whole id shared with one still held.
 
 #### Stacks, and labels not carried

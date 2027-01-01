@@ -340,13 +340,15 @@ def few_named() -> str:
     return frame.compose(crossings, frame.LEAST, new=True, model="a-made-up-model")
 
 
-def after_the_line() -> tuple[str, str, str]:
-    """What a cut's frame says of the messages the session that was cut said after its line at the door, in three
+def after_the_line() -> tuple[str, str, str, str]:
+    """What a cut's frame says of the messages the session that was cut said after its line at the door, in four
     homes of their own. The first: the latest message of each voice, the session's cut where it is long. The second,
     from the line on: the session's answer to an ask it declined, held to its id since a refusal rests on that ask,
     and then a message of the person's too long to be quoted whole, named with its length. The third, from the line
     on: a home whose only line a second session left, so that the first is given that line as another session's,
-    and its own latest messages in a part of their own."""
+    and its own latest messages in a part of their own. The fourth, from the line down to the label: a work label
+    rests on the person's latest message, which the frame would cut beside it, so the message is given whole after
+    the line, and beside the label stand the words that point to it."""
 
     def made_up(*later: dict) -> Path:
         return home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)), [*ROWS, *later])[0]
@@ -355,9 +357,10 @@ def after_the_line() -> tuple[str, str, str]:
         store.mark(crossings, "next", "session", "Find out whether the grey paint has been bought.", [D], day=DAY)
         (crossings / "reached.jsonl").write_text('{"at":"2026-11-11T09:05:30Z","verb":"mark","ids":["N1"]}\n')
 
-    def from_the_line(crossings: Path) -> str:
+    def from_the_line(crossings: Path, to_the_label: bool = False) -> str:
         made = frame.compose(crossings, session=cut_session(crossings))
-        return made[made.index("## Left at the door") : made.index("\n\n## Standing")]
+        told = made.index(frame.PACKED_HEAD) + len(frame.PACKED_HEAD) + 2 if to_the_label else 0
+        return made[made.index("## Left at the door") : made.index("\n\n" if to_the_label else "\n\n## Standing", told)]
 
     white = row("user", "11111111", 6, "Correction: buy the white paint, not the grey.")
     answer = "Held. The grey is not bought, and the yard is told to wait. " * 6
@@ -375,7 +378,12 @@ def after_the_line() -> tuple[str, str, str]:
     store.archive(beside, third)
     store.build(third)
     store.mark(third, "next", "session", "The mast is next.", ["44444444"], day=DAY)
-    return frame.compose(first, session=cut_session(first)), from_the_line(second), from_the_line(third)
+    hull = "Paint the hull grey, as we said in spring, and the deck with it. " * 6 + "No: paint it white."
+    fourth = made_up(row("user", "11111111", 6, hull), text_row("22222222", 7, "Held."))
+    left(fourth)
+    store.mark(fourth, "work", "session", "The hull is to be painted, and the deck with it.", ["11111111"], day=DAY)
+    whole = frame.compose(first, session=cut_session(first))
+    return whole, from_the_line(second), from_the_line(third), from_the_line(fourth, to_the_label=True)
 
 
 def text_row(uid: str, minute: int, text: str) -> dict:
@@ -610,6 +618,8 @@ def page() -> str:
         "long to quote whole: the line at the door and what follows it\n\n" + fenced(after_the_line()[1]),
         "## After a cut, where the session that was cut left no line of its own: another session's line, and what "
         "it said in the stretch its cut ended\n\n" + fenced(after_the_line()[2]),
+        "## After a cut, where a label rests on the person's latest message and the frame would cut it beside that "
+        "label: the line at the door and what follows it, down to the label\n\n" + fenced(after_the_line()[3]),
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "
         "as `crossing` gives the frame, with the sentence it says after the frame and apart from it\n\n"
         + fenced(nesting()),
