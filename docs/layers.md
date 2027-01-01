@@ -68,7 +68,7 @@ For a session whose model is known, the frame is made for that model. A session 
 
 - **What it carries.** The person's lines whoever wrote them down, the lines of that model's own layer, and the lines whose writer is not known.
 - **What it does not.** No standing line or work label of another model's layer.
-- **The line at the door.** Of the lines left at the door, the frame carries the newest one that is not another model's.
+- **The line at the door.** Of the lines left at the door, the frame carries the newest one that is not another model's. A cut's frame takes it from the lines the session that was cut left itself, where it left any.
 - **Another model's stack.** A stack written by another model is not carried, and the lines beneath it cross as themselves.
 - **A session's own silencing, under another model.** It puts the refusal it rests on to rest for that model alone. In this model's frame the refusal stands, whole, as its family's line.
 - **The person's silencing.** It puts the refusal to rest for every model.

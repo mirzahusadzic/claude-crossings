@@ -90,6 +90,9 @@ ARRIVALS["same"] = {
     "door": "## Left at the door before this session began",
     "last": ARRIVALS["new"]["last"],
 }
+# The heading of a line at the door that the session that was cut did not leave itself: the home's newest, carried
+# where that session left none of its own. It is shorter than a cut's own heading, so it takes no room of its own.
+ANOTHER = "## Left at the door by another session"
 # What the headings and the closing line of a new session's frame take beyond a cut's: room
 # made for them in its own frame alone, so that a cut's frame holds what it always held.
 LONGER = sum(max(0, len(ARRIVALS["new"][k]) - len(ARRIVALS["cut"][k])) for k in ("door", "standing", "theirs"))
@@ -216,6 +219,10 @@ def compose(
     messages of its stretch that the record weighs and no label rests on (sample.unmarked). It is counted in the
     room as they are; where the frame cannot carry it beside what it carries at the least, it is left out, and the
     frame is the one made where no message is named.
+
+    A cut's frame for a named session carries the line at the door that session left itself: the newest that rests
+    on a message of its own (store.left_by), and, where it left none, the home's newest, headed as another session's
+    (ANOTHER). A frame for no session, and one for a new session, carry the home's newest as before.
 
     A cut's frame for a named session sets beside a sentence of the person's the session's turn right before it or
     right after it, where the line at the door rests on both (see `_ties`), or where a standing line carried here
@@ -682,7 +689,8 @@ def _composed(
     the order they are set; `_made` asks for as many as a frame kept, so that the room of those it let go is given
     back. `memo` keeps, for one frame however often it is made again, each turn's line as laid and the turns as
     read."""
-    nesting = bool(session) and not new and nest
+    cutting = bool(session) and not new  # a cut's frame, for the session that was cut: packed where it can be
+    nesting = cutting and nest
     # room for the headings and the closing lines, so the whole stays within the size
     allowed = _allowed(folder, size)  # a size of 0 is asked, and held
     size = allowed - 420 - (LONGER if new else 0)
@@ -760,8 +768,15 @@ def _composed(
     closing = arrival["theirs"] if new or not others else "of the session's voice, made with more than one model"
     used += len(told) + 2 if told else 0
     used += len(closing) - len(arrival["theirs"])
-    # What the session before the cut left for this one, in its own words: the newest alone.
-    door = [row for row in rows if row["kind"] == "next"][-1:]
+    # What the session before the cut left for this one, in its own words: the newest alone. In a cut's frame for a
+    # named session that is the newest line of its own, one that rests on a message of that session (store.left_by):
+    # a newer line another session left in the same home is not this one's. Where it left none, the home's newest
+    # is carried as before, and headed as another session's (ANOTHER).
+    lines = [row for row in rows if row["kind"] == "next"]
+    mine = store.left_by(db, session) if cutting else {row["id"] for row in lines}
+    own = [row for row in lines if row["id"] in mine]
+    door = (own or lines)[-1:]
+    another = not own  # the line carried, where one is, is not the session's own
     among = [row for row in rows if row["kind"] != "next"] + door
     # A cooled line is not carried: the stack above it is, with the line's key in its brackets. A
     # misaligned stack no longer stands for its lines, so it is carried and says so, and they are
@@ -1009,7 +1024,7 @@ def _composed(
         nested = any(each.startswith(NESTED) for each in ahead + others)  # its opening then says so (see `opening`)
         parts = [opening(new, beside=True, refused=bool(families)) if nested else head] + ([told] if told else [])
         if left:
-            parts.append(_headed(arrival["door"], stamp) + "\n\n" + door_line + suffix)
+            parts.append(_headed(ANOTHER if another else arrival["door"], stamp) + "\n\n" + door_line + suffix)
         if kept_standing:
             parts.append(arrival["standing"] + "\n\n" + "\n".join(map(line, kept_standing)))
         # The sentence of the refusals not carried follows the refusals: in their own part, where it is laid out,
@@ -1068,7 +1083,6 @@ def _composed(
 
     db.close()
     made = ""
-    cutting = bool(session) and not new  # a cut's frame, for the session that was cut: packed where it can be
     if cutting:
         # Packed, it is held to the frame's size as the frame laid out as before is, and made to fit by laying it
         # again: while it is longer, one thing goes and it is laid once more, the older work rows the top-up added

@@ -440,6 +440,14 @@ The store holds 2 messages of the person's and 2 of yours, from 2026-11-11 to 20
 1 more refusal stands and is not carried; `labels` gives it.
 ````
 
+## After a cut, where the session that was cut left no line of its own: another session's line
+
+````text
+## Left at the door by another session
+
+- N1 (session): The mast is next. [44444444]
+````
+
 ## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and apart from it
 
 ````text

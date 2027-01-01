@@ -153,6 +153,7 @@ What must stay true, with the code that keeps it where one place does.
 #### The frame
 
 - **Its bounds.** The frame stays within `frame.MOST` characters (9,500), cutting the line at the door to the room left where it must. `frame.LEAST` (2,400) is the least a size is held to. It names only the door's tools that exist.
+- **The session's own line.** A cut's frame for a named session carries the newest line at the door that rests on a message of that session (`store.left_by`). Where it left none, the home's newest crosses, headed as another session's (`frame.ANOTHER`).
 - **A long work label.** In the room left once the person's words are chosen, a work label that does not fit is passed over, and each older one that fits is carried. The standing lines pass over each that does not fit too. The first pass over the work stops at the first that does not fit.
 - **No turn, byte for byte.** A frame where no turn is set is the frame as it was before turns were set, byte for byte.
 - **Turns cost no more than a line.** Take a frame without turns whose line at the door is as long as the line with its turns. At every size, the frame with turns carries every label that one carries, and stays within its size.
@@ -177,10 +178,10 @@ Which file holds what, and the names to look for.
 | `crossing/store.py`, the home | Finding and believing a home (`_found`, `believed`, `linked`, `waiting`), the switch (`switch`, `switched`, `unclaimed`), the ignore file. |
 | `crossing/store.py`, the record | The archive, markers, the lock (`_locked`, `_recording`), secrets, off-the-record readings (`lost`, `PLACES`, `_unsaid_by_id`), receipts (`RECEIPTS`). |
 | `crossing/store.py`, labels | Labels, stacks, states, mark, strike, signing (`sign`), the person's side (`HIS`, `theirs`, `owner`), `clean`, `LONGEST`. |
-| `crossing/store.py`, the index | Build (`_built`), `MADE`, `MINTED`, `_unkept_marks`; the full-text tokenizer `TOKENS`; find, thread (`_named_row`), look. |
+| `crossing/store.py`, the index | Build (`_built`), `MADE`, `MINTED`, `_unkept_marks`; the full-text tokenizer `TOKENS`; find, thread (`_named_row`), look. `left_by`: the lines at the door one session left. |
 | `crossing/record.py` | Where a home lies (`located`), links (`within`, `sound`), ids (`ident`), spellings (`spelled`), adding lines (`add`), the person's folder (`own`). |
 | `crossing/record.py`, the rest | File modes, the terminal and plugin checks (`terminal`, `attended`), settings inside the project (`astray`, `lies_in`), damaged lines (`lines_in`, `decoded`), the logs, a cut's page and sidecar, the runs key. |
-| `crossing/frame.py` | The frame: `compose`, `_made`, `_composed`, `with_trade`, `trade`; `SIZE`, `LEAST`, `MOST`, `DOOR`. |
+| `crossing/frame.py` | The frame: `compose`, `_made`, `_composed`, `with_trade`, `trade`; `SIZE`, `LEAST`, `MOST`, `DOOR`, `ANOTHER`. |
 | `crossing/sample.py`, `crossing/sampler/` | What the record weighs: a stretch's events and `unmarked`. The arithmetic on ids and whole numbers, with its settings in `core.SETTINGS`. |
 | `crossing/layer.py` | Which model is there: `there.txt`, and `calling.txt` by the call's `digest`. |
 | `crossing/off.py` | Off the record: spans, `unsaid.txt`, judging a row by its time (`closed`, `SHAPE`). |
@@ -222,6 +223,7 @@ What is easy to get wrong.
 | Other `crossings/` folders | Below any other folder named `crossings/`, only `said/` one step below it, `store.db` and a words page are refused. Every other path there runs. |
 | Two `spelled` | `record.spelled` gives a path as the disk spells it. `store.spelled` resolves it first and gives the text the person's record names a folder by. |
 | Adding a line | `record.add` is the one way to add lines to a file of a home, a log or the person's record. It first ends a last line that has no line feed. |
+| Two sessions in a test | The archive names a session by the first eight characters of its transcript's file name. Two made-up sessions of one home need names that differ there. |
 | The turns' room | How the line at the door's turns are reserved and given back, and how a standing line's turns are fitted, is said in the code (`frame._made`, `frame._composed`). Read it there before changing what gives way first. |
 | A change during the count | Both readings hold the home's lock. A writer outside the plugin may ignore that lock. |
 | What a session is told | It is read whole, not only piece by piece. Each sentence is reviewed on its own, and what they do together shows only where they are read together. |

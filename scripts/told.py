@@ -340,6 +340,19 @@ def few_named() -> str:
     return frame.compose(crossings, frame.LEAST, new=True, model="a-made-up-model")
 
 
+def another_line() -> str:
+    """The line at the door as a cut's frame gives it where the session that was cut left none of its own: a home
+    whose only line a second session left, so that the first is given that line as another session's."""
+    crossings = home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)), [*ROWS])[0]
+    beside = crossings.parent.parent / "another-0002.jsonl"
+    beside.write_text(json.dumps(row("user", "44444444", 8, "The mast is to be oiled.")) + "\n", encoding="utf-8")
+    store.archive(beside, crossings)
+    store.build(crossings)
+    store.mark(crossings, "next", "session", "The mast is next.", ["44444444"], day=DAY)
+    made = frame.compose(crossings, session=cut_session(crossings))
+    return made[made.index("## Left at the door") : made.index("\n\n## Standing")]
+
+
 def cut_session(crossings: Path) -> str:
     """The made-up home's one session, as the archive names it: a cut's frame is asked for by session, and it is
     that frame that is laid out with each sentence of the person's packed with what was told of it."""
@@ -561,6 +574,8 @@ def page() -> str:
         "## After a cut: the frame\n\n" + fenced(frame.compose(crossings)),
         "## After a cut, for the session that was cut: the person's sentences, each with what was told of it\n\n"
         + fenced(frame.compose(crossings, session=cut_session(crossings))),
+        "## After a cut, where the session that was cut left no line of its own: another session's line\n\n"
+        + fenced(another_line()),
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "
         "as `crossing` gives the frame, with the sentence it says after the frame and apart from it\n\n"
         + fenced(nesting()),

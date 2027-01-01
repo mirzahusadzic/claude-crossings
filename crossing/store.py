@@ -4012,6 +4012,22 @@ def marked_at(folder: Path, key: str):
     return end - datetime.timedelta(seconds=1) if end else None
 
 
+def left_by(db: sqlite3.Connection, session: str) -> set[str]:
+    """The keys of the lines left at the door that rest on a message of one session's: its own, as far as the record
+    can tell. A line rests on the message its anchor's row names, which a build writes there where one message
+    holds the anchor's id, or where the record tells which of two it was marked on (see `_rested`). An id the
+    record cannot tell apart names no message of any session's, and a line that rests on other sessions' messages
+    alone is none of this one's."""
+    return {
+        row[0]
+        for row in db.execute(
+            "select a.label from anchor a join label l on l.id = a.label join said s on s.uuid = a.uuid "
+            "where l.kind = 'next' and s.session = ?",
+            (session,),
+        )
+    }
+
+
 def nameable_message(folder: Path, db, row) -> bool:
     """An unshared id that may be offered without being asked for."""
     return (

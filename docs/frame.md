@@ -35,7 +35,7 @@ A frame holds these parts, in this order. Most are there only where the store ha
 
 1. **Its opening.** What the frame is, and how a line of it is read. Then how it was made and how it leans, and six of the door's tools by name (below).
 2. **Other models.** Where other models made lines in this home, one sentence says so ([Layers](layers.md)). It names eight at most, and fewer, or only how many they are, where the frame has no room.
-3. **The line at the door.** The newest line left at the door, with the work labels marked after it (below).
+3. **The line at the door.** One line left at the door, with the work labels marked after it and what was said after it (below).
 4. **The standing lines.** In order, up to 80% of the frame. A line too long is passed over and each later one that fits crosses whole.
 5. **The packed part.** In a cut's frame for the session that was cut, the person's sentences, each with what the session told of it. The session's turns the line at the door or a standing line sets stand beside them.
 6. **What the session declined**, where it is not packed. It is a part of its own, a line a family.
@@ -66,8 +66,10 @@ What the work is for, no sentence of the plugin can state. The paragraph asks fo
 
 #### The line at the door
 
-Only the newest line left at the door crosses.
+Only one line left at the door crosses.
 
+- **Which one.** In a cut's frame for the session that was cut, the newest line that session left itself. A line is its own where it rests on a message of that session. Every other frame carries the home's newest.
+- **Another session's line.** Where the session that was cut left none of its own, the home's newest crosses. It is headed "by another session".
 - **When it was left.** Its heading gives the recorded moment to the minute in UTC, where known. The moment stands right after "Left at the door", before the words that say by whom or before what.
 - **How much of it.** Whole where the room allows, and otherwise as far as it does, 300 characters at the least. Words then say where it is whole.
 - **Its length.** A line left through the door is at most 4,000 characters. So it crosses whole in a frame of the usual size.
