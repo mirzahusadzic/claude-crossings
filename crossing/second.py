@@ -139,7 +139,7 @@ PREFERENCES = ("mode", "carry", "frame-size", "retelling-length", "retelling-sha
 
 def plain(folder: Path) -> list[Path]:
     """The plain files of a home, which are all that a copy holds: everything a home put back from
-    it needs to be the home it was. That is what was said and its counts, the home's key, the
+    it needs to be the home it was. That is what was said, the answered dialogs and the counts, the home's key, the
     label pages, each cut's page and counts, the small files (SMALL); and, with any of those, the
     words pages and how the home is set (PREFERENCES). A home that holds nothing said, marked or
     struck yet has nothing to copy, whatever it is set to.
@@ -147,7 +147,7 @@ def plain(folder: Path) -> list[Path]:
     What stays behind is what is made again or belongs to one computer: the index, the switch,
     the copy's own files and its folder's name, the project's path, the locks, and each note of
     where a transcript stood or what a session was told."""
-    files = store.said_pages(folder) + store.count_pages(folder)
+    files = store.said_pages(folder) + store.asked_pages(folder) + store.count_pages(folder)
     files += [store.within(folder, *record.KEY)] if store.within(folder, *record.KEY).exists() else []
     files += store.pages(folder)
     files += [store.within(folder, each.name) for each in sorted(folder.glob("*-cut-*")) if CUT.fullmatch(each.name)]

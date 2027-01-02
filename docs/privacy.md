@@ -15,7 +15,8 @@ From a transcript, Crossings keeps what the person and the session said to each 
 | what the person typed, or sent while a turn ran | Yes, word for word, with its id and time. |
 | what the person pasted into a message | Yes, in the message's line. The index keeps it apart from the person's own words ([The store](store.md)). |
 | the session's text to the person | Yes, word for word, with the model its row names. |
-| a reasoning block, a tool call, a tool result | Never. A cut's count measures tool traffic by its length alone. |
+| a question the session put to the person in the harness's question dialog, once answered | Yes: the question, each answer picked or typed, and a note typed beside one. It is an answered dialog, kept apart from both voices ([an answered dialog](store.md#an-answered-dialog)). |
+| a reasoning block, any other tool call, any other tool result | Never. A cut's count measures tool traffic by its length alone. |
 | the harness's notes and reminders, and a note the plugin itself carried | Never. |
 | a prompt another plugin submitted between turns | Never. |
 | a subagent's rows (`isSidechain`), interruption notices on the person's side, and rows the harness wrote in the session's place (model `<synthetic>`) | Never. They are nobody's words to the person. The harness's notices are counted. |
@@ -34,6 +35,7 @@ A text in the person's turn is kept as the person's, unless it is the harness's 
 Nothing is archived from a session no person sits in. That is one the harness does not name `cli`, as `claude -p` or the SDK, whose prompts are a tool's.
 
 - **Its messages.** Its hooks keep their ids in `unattended.txt`, and no word of them. So a fork or a resume cannot bring them in later.
+- **Its dialogs.** The result of a question dialog's own call there is kept by its id alone, in the same file. A tool answered it, and no person. Another tool's result of the same shape leaves no id.
 - **Its cuts.** They are still counted, with no words.
 - **No frame.** No frame or hand-over is given to it.
 
@@ -105,6 +107,8 @@ What `on` and `adopt` each do with a home this computer has no record of switchi
 - not from a fork or a resume.
 - not from a transcript handed to `door.py`.
 
+An answered dialog is kept only where its question and its answer were both said while the switch was on. Of what was said off the record, the question dialog's call and its answer are noted by their ids, and another tool's result is not.
+
 #### How a span is kept
 
 The switch keeps each span in the home's `off.txt`, in UTC.
@@ -161,6 +165,7 @@ The store shows that something may have been said, and never what. `status` coun
 | Token | Strikes |
 | --- | --- |
 | a message's id, or its whole id | The message, and every text pasted in it. |
+| an answered dialog's id, or its whole id | The answered dialog. |
 | an id of eight characters that two messages share | Neither. The answer names both. |
 | one of two such messages, struck by its whole id | That one. The other keeps its note of looking like it holds a key, and the pulls that name it. |
 | `session:<id>` | Every message of that session, each also by its whole id. So a fork or a resume under any name brings none back. |
@@ -169,7 +174,7 @@ The store shows that something may have been said, and never what. `status` coun
 
 #### What a strike takes
 
-A strike takes what it names from the archive, the label pages, the index, the hand-over's words pages and the home's small files.
+A strike takes what it names from the archive, the files of answered dialogs, the label pages, the index, the hand-over's words pages and the home's small files.
 
 - **A words page.** It is mended line by line, or taken away whole where it cannot be. A whole session's strike takes every words page away.
 - **A session's counts.** A strike of the session removes its counts of notices and messages from another session.
@@ -243,7 +248,7 @@ Where the home's `copy` file names a folder, the plain files go there as one enc
 
 A copy holds the plain files a home put back from it needs to be the home it was. The index never goes.
 
-- **What was said.** The archive's pages and their counts, and the home's key (`said/runs.key`).
+- **What was said.** The archive's pages, the files of answered dialogs and the counts, and the home's key (`said/runs.key`).
 - **The labels.** The label pages, the hand-over page and `models.txt`.
 - **The cuts.** Each cut's page and the counts beside it.
 - **What is kept out.** `struck.txt`, `off.txt`, `unsaid.txt` and `unattended.txt`, so a home put back keeps out what this one does.
@@ -304,6 +309,7 @@ A message of the person's that looks like it holds a key or a password is kept. 
 - **Noted by id.** Its id alone goes into `flagged.txt`. The person's own `status` and `look` name it, with the strike that removes it.
 - **The session.** It is never told, and the frame never quotes it.
 - **`find` and `thread`.** They still give it, since the session heard it when it was said.
+- **An answered dialog.** One whose words look so is noted the same way, and no frame gives it.
 
 The patterns are few, so that talk about passwords is not taken for one:
 

@@ -853,6 +853,19 @@ test('a shell command that names a file of the archive is refused, however it sp
   expect(reached).toEqual([])
 })
 
+test('a session can neither read nor write the file of answered dialogs, by a tool or a shell', async ($, on) => {
+  const reached = await tools($, on)
+  const asked = SAID.replace('.jsonl', '.asked')
+  expect(refused(await $.tool.call({ tool: 'Read', file_path: asked }))).toBe(REFUSED)
+  for (const call of [{ tool: 'Edit', file_path: asked, old_string: 'a', new_string: 'b' }, { tool: 'Write', file_path: asked, content: '' }]) {
+    expect(refused(await $.tool.call(call as any))).toBe(REFUSED)
+  }
+  for (const command of [`cat ${asked}`, 'head -n 3 ./crossings/said/*.asked', `echo x >> ${asked}`]) {
+    expect(refused(await $.tool.call({ tool: 'Bash', command }))).toContain("through the door's tools")
+  }
+  expect(reached).toEqual([])
+})
+
 test("the label pages, the cut pages, the door's own script and a word said elsewhere are left alone", async ($, on) => {
   const reached = await tools($, on)
   const reads = ['/project/crossings/labels/2026-11-12.md', '/project/crossings/hand-over.md', '/project/crossings/abcdef01-cut-2.md',

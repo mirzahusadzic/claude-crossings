@@ -1212,6 +1212,56 @@ The newest about the work:
 From here: labels (by kind, by day or by id), find, thread.
 ````
 
+### An answered dialog: found, in a thread, asked for as a pair, and in the status
+
+````text
+find "which paint" (no message holds all of these words; these hold some of them)
+
+Labels (holding any of these words):
+- W1 (work, both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
+
+Said:
+- `dddddddd` the person, 2026-11-11 09:04 UTC: We [paint] the hull grey in spring (labels: W1)
+- `55555555` the session, 2026-11-11 09:06 UTC: I will ask you about the [paint].
+
+Answered dialogs (holding all of these words):
+- `66666666` an answered dialog, 2026-11-11 09:07 UTC: Asked: [Which] [paint] should the yard buy for the hull? Answered: White
+- `88888888` an answered dialog, 2026-11-11 09:09 UTC: Asked: [Which] [paint] should the yard buy for the hull? Answered: White Asked, with no answer of its own: When should the yard [paint] it? Typed in place of an answer, to the dialog as a whole: Ask the yard what it has first.
+
+For any of these in its place: thread <id>.
+````
+
+````text
+thread of `66666666`: an answered dialog and 1 message, in the order they were said
+
+1. `55555555` the session, 2026-11-11 09:06 UTC:
+    > I will ask you about the paint.
+
+2. `66666666` an answered dialog, 2026-11-11 09:07 UTC, the one you named:
+    > Asked: Which paint should the yard buy for the hull?
+    > Answered: White
+````
+
+````text
+thread of `66666666` with the role `pair:them`: `66666666` is an answered dialog, which stands in no turn; thread `66666666` gives it.
+````
+
+````text
+The store holds 2 messages of the person's and 3 of the session's (220 characters, 2026-11-11 to 2026-11-11), 2 labels, and 0 struck. It holds 2 answered dialogs, kept apart from both voices.
+````
+
+### An answered dialog where the person typed a response in place of an answer
+
+````text
+thread of `88888888`: an answered dialog, in the order they were said
+
+1. `88888888` an answered dialog, 2026-11-11 09:09 UTC, the one you named:
+    > Asked: Which paint should the yard buy for the hull?
+    > Answered: White
+    > Asked, with no answer of its own: When should the yard paint it?
+    > Typed in place of an answer, to the dialog as a whole: Ask the yard what it has first.
+````
+
 ### An undated message and an empty store
 
 ````text

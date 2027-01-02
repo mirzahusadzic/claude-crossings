@@ -82,6 +82,7 @@ The person reads these, and may write some of them by hand.
 | --- | --- | --- |
 | `said/<session>.jsonl` | The archive: every message of either voice, one JSON line each. | No. A strike removes lines. |
 | `said/<session>.counts` | Counts of messages from another session and notices from the harness, by kind and first and last moment. | No. A session's strike takes them away. |
+| `said/<session>.asked` | The answered dialogs of a session, one JSON line each (below). | No. A strike removes lines. |
 | `labels/<day>.md` | The label pages, one row a label, written by `mark`, `leave` and a strike. | Yes. The store follows at its next build. |
 | `hand-over.md` | A label page of the same form, read before `labels/`. It is carried where no frame can be made. | Yes. |
 | `*.words.md` | The words a hand-over's labels rest on, written by `crossing/handover.py`. | A strike mends it or takes it away. |
@@ -185,6 +186,21 @@ What the person pasted stays in the archive's line as it was sent. In the index 
 - **Not the person's words.** A paste is not counted as the person's words, and the frame does not quote it.
 - **A label on it.** A label may rest on a paste by its id.
 - **Struck.** A paste is struck with the message it came in.
+
+#### An answered dialog
+
+An answered dialog is a question the session put to the person in the harness's question dialog, with the answer it was given. It is the one part of a transcript's tool traffic that is kept, since the answer is the person's own decision.
+
+- **What is kept.** Each question's own words, with the answer picked or typed, as the harness wrote it. A note typed beside an answer is kept with it, and so is what the person typed in place of any answer.
+- **A typed response.** What the person typed in place of an answer is kept with every question it was typed to. A question with no answer of its own says so, and the response says it was typed to the dialog as a whole.
+- **What is not.** The options that were not picked, and what the dialog showed beside them. A dialog that was dismissed, left unanswered, or resolved while the person was away is not kept either.
+- **Whose call.** An answer is kept only where the session's own call of the question dialog asked its question. A result of the same shape from any other tool is not kept.
+- **Its line.** One line of `said/<session>.asked`, a file of its own beside the session's page, under the id of the row that holds the answer. Every page of the archive reads as it did, and an older version of the plugin shows no answered dialog.
+- **Neither voice.** It is no message. It is not counted as the person's words or the session's, and the frame never quotes it as either.
+- **Its id.** It is named as a message is, and `thread` gives it in its place among its session's messages. An id it shares with a message names neither alone.
+- **A label on it.** A label may rest on an answered dialog by its id.
+- **Struck.** A strike takes it by its id, and a session's strike takes every one of that session.
+- **In the index.** A table of its own, which `find` searches, with its words counted apart from those of the messages. An index is never added to for one: it is made whole.
 
 ---
 
@@ -376,7 +392,7 @@ An archive adds what it keeps to the index in one transaction, and so do a mark 
 For this the index keeps each file's size, and when it last changed. For a page of the archive it also keeps its count of lines, and a digest of its last 4,096 bytes. The index is made whole wherever an addition cannot be trusted:
 
 - there is no index, or one of another make.
-- a label page, `models.txt`, `struck.txt`, `off.txt` or `flagged.txt` is new, gone or changed since.
+- a label page, a file of answered dialogs, `models.txt`, `struck.txt`, `off.txt` or `flagged.txt` is new, gone or changed since.
 - a page of the archive is gone, shorter, changed in place, or older than its record.
 - a page of the archive grew, and the bytes before its old end are not those read.
 - a new message is one the index holds already.

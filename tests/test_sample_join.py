@@ -25,6 +25,11 @@ from crossing import door, frame, sample, store  # noqa: E402
 from crossing.sampler import core, from_store  # noqa: E402
 
 SCHEMA = (ROOT / "tests" / "sampler_schema.sql").read_text(encoding="utf-8")
+# The table of answered dialogs, which an index holds beside the sampler's three: empty in a hand-made one.
+ASKED = (
+    "create table asked(n integer primary key, uuid text unique, id text, session text, at text, text text);"
+    "create table asked_word(term text primary key, n integer);"
+)
 # The contract: every key an event holds, and no other (as tests/test_sampler_from_store.py holds it).
 CONTRACT = {"id", "in_stretch", "distance", "anchored", "labelled", "pulled", "guard"}
 
@@ -225,7 +230,7 @@ def home_index(said_ids: tuple, labels: tuple, anchors: tuple) -> sqlite3.Connec
     (a label and the id it rests on)."""
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
-    db.executescript(SCHEMA + "create table beneath(stack text, line text);")
+    db.executescript(SCHEMA + ASKED + "create table beneath(stack text, line text);")
     for seq, name in enumerate(said_ids, 1):
         db.execute(
             "insert into said (seq, uuid, id, session, voice, at, text, model) "

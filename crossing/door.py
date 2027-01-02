@@ -99,6 +99,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from crossing import feedback, frame, layer, record, sample, second, store  # noqa: E402
 
 VOICE = {store.HIS: "the person", store.OWN: "the session", store.PASTED: "pasted by the person"}
+VOICE[store.ASKED] = "an answered dialog"  # neither voice's: a question of the session's with the person's answer
 SHORT = 240  # characters of a label's sentence in a list; by its id it is given whole
 # What `find` closes with where it shows a message in part.
 EXCERPTS = (
@@ -390,7 +391,7 @@ def runs(said: list[dict]) -> list[dict]:
 
 
 def show_find(out: dict, named: bool = False) -> str:
-    found = bool(out["labels"] or out.get("older") or out["said"])
+    found = bool(out["labels"] or out.get("older") or out["said"] or out.get("dialogs"))
     some = found and not out["all_words"]  # said of what is shown below, so never on a miss
     lines = [
         f'find "{store.clean(out["asked"])}"'
@@ -442,7 +443,12 @@ def show_find(out: dict, named: bool = False) -> str:
             hits.append((row["name"], ("\n" if i else "\n\nSaid:\n") + found_message(row, named)))
         # A message shown in part is an excerpt, and the record holds it whole: said so, so that a cut excerpt is
         # never taken for a message the record holds cut.
-        whole = all(s["whole"] for s in out["said"])
+    # An answered dialog is shown only where it holds every word: said so where the messages above hold some.
+    heading = "Answered dialogs (holding all of these words):" if some else "Answered dialogs:"
+    for i, row in enumerate(out.get("dialogs", [])):
+        hits.append((row["name"], ("\n" if i else f"\n\n{heading}\n") + found_message(row, named)))
+    if out["said"] or out.get("dialogs"):
+        whole = all(s["whole"] for s in [*out["said"], *out.get("dialogs", [])])
         tail = "\n\n" + ("For any of these in its place: thread <id>." if whole else EXCERPTS)
     return fitted(lines[0], hits, tail, 12000)
 
@@ -666,7 +672,10 @@ def show_thread(out: dict, named: bool = False) -> str:
         return f"thread of `{asked}`: no such message in the store."
     # Numbered in the order they were said, with the one that was named marked in words: an order
     # left to be inferred from a list gets retold wrongly.
-    lines = [f"thread of `{asked}`: {many(len(out['said']), 'message')}, in the order they were said", ""]
+    spoken = [s for s in out["said"] if s["voice"] != store.ASKED]  # an answered dialog is no message
+    among = f"an answered dialog and {many(len(spoken), 'message')}" if spoken else "an answered dialog"
+    held = many(len(spoken), "message") if len(spoken) == len(out["said"]) else among
+    lines = [f"thread of `{asked}`: {held}, in the order they were said", ""]
     gaps = out.get("gaps", [])
     for number, s in enumerate(out["said"], 1):
         lines += [gap(g) for g in gaps if g["before"] == s["seq"]]
@@ -719,10 +728,13 @@ def show_pair(out: dict, role: str, named: bool = False) -> str:
     before it and where the pair begins, one how many come after the page, the last of them, and the id and the role,
     the same, that the next page of the same pair starts at. Each message keeps its number in the whole pair, and a
     span is said only before a message the page shows, or after the last of the pair where the page reaches it."""
-    if not out["found"]:
-        return show_thread(out)  # an id that names nothing, or one two messages share: as a thread says it
     asked = store.clean(out["asked"])
     called = f"thread of `{asked}` with the role `{role}`"
+    if out.get("dialog"):  # no message of either voice
+        named_ = store.clean(out["dialog"])
+        return f"{called}: `{named_}` is an answered dialog, which stands in no turn; thread `{named_}` gives it."
+    if not out["found"]:
+        return show_thread(out)  # an id that names nothing, or one two messages share: as a thread says it
     flipped = next(each for each in ROLES if each != role)  # the role of the pairs before and after this one
     whose = VOICE[out["voice"]]
     other = VOICE[store.OWN if store.theirs(out["voice"]) else store.HIS]
@@ -1182,7 +1194,7 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
     elif args.verb == "frame":
         size = frame.bounded(args.size) if args.size is not None else None  # a size of 0 is asked, and held
         held = store.status(folder) if served else {}
-        if served and not any(held[each] for each in ("his", "session", "pasted", "labels", "struck")):
+        if served and not any(held[each] for each in ("his", "session", "pasted", "asked", "labels", "struck")):
             # the door's server's `crossing`, in a room that holds nothing: no frame is made of it, and it is said as
             # `look` says it
             print(show_look(store.look(folder), bare=True), end="")
@@ -1238,6 +1250,11 @@ def answer(args: argparse.Namespace, served: bool = False, caller: str = "") -> 
                     f" It also holds {held['pasted']} pasted text{'s' if held['pasted'] != 1 else ''}, kept apart from "
                     "the person's words."
                     if held["pasted"]
+                    else ""
+                )
+                + (
+                    f" It holds {many(held['asked'], 'answered dialog')}, kept apart from both voices."
+                    if held["asked"]
                     else ""
                 )
                 + (
@@ -1359,7 +1376,7 @@ def holding(folder: Path, held: dict, bare: bool) -> str:
     in where they have one; or, where it holds no message, no label and nothing struck, that it holds
     nothing yet."""
     store_ = "The store" + ("" if bare else f" at {folder}")
-    if not (held["his"] or held["session"] or held["pasted"] or held["labels"] or held["struck"]):
+    if not (held["his"] or held["session"] or held["pasted"] or held["asked"] or held["labels"] or held["struck"]):
         return f"{store_} holds nothing yet."
     days = f", {store.clean(held['from'])} to {store.clean(held['to'])}" if held["from"] else ""
     return (
@@ -1371,16 +1388,18 @@ def holding(folder: Path, held: dict, bare: bool) -> str:
 
 def keeping(folder: Path, held: dict, elsewhere: bool) -> str:
     """What the person's status says first where it is asked short, as the plugin's command asks it: one
-    line of what is kept, with the messages of each voice, the span of days and the labels; or that
+    line of what is kept, with the messages of each voice, the span of days, the labels and the answered
+    dialogs; or that
     nothing is kept yet. The home's folder is named only where it lies `elsewhere` than above the folder
     the person asked from, where it is not looked for."""
     kept = f"Kept at {folder}:" if elsewhere else "Kept:"
-    if not (held["his"] or held["session"] or held["pasted"] or held["labels"] or held["struck"]):
+    if not (held["his"] or held["session"] or held["pasted"] or held["asked"] or held["labels"] or held["struck"]):
         return f"{kept} nothing yet."
     days = f", {store.clean(held['from'])} to {store.clean(held['to'])}" if held["from"] else ""
     return (
         f"{kept} {many(held['his'], 'message', grouped=True)} of yours and {held['session']:,} of the session's{days}."
         + (f" {many(held['labels'], 'label', grouped=True)}." if held["labels"] else "")
+        + (f" {many(held['asked'], 'answered dialog', grouped=True)}." if held["asked"] else "")
     )
 
 

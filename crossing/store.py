@@ -6,6 +6,9 @@ a folder outside it; or the one on this computer that is the person's and the se
   said/<session>.jsonl   the archive: every message of either voice, word for word, under its id.
                          The harness deletes transcripts after a month by default, so this is the
                          record that is kept.
+  said/<session>.asked   the answered dialogs: each question a session put to the person in the harness's
+                         question dialog, with the answer it was given, under one id. A file of its own
+                         beside the pages, so that they read as they always did.
   hand-over.md, labels/  the label pages: a sentence or two about a stretch, and the ids it rests on,
                          which are messages or, for a stack, other labels of its kind.
   models.txt             which model wrote a label, by its key and its sentence's digest, beside
@@ -74,6 +77,9 @@ from crossing.handover import named  # noqa: E402
 from crossing.record import Linked, within  # noqa: E402,F401  (every file of a home is reached through `within`)
 
 HIS, OWN, PASTED = "his", "session", "pasted"
+# An answered dialog is neither voice's message: the index keeps it in a table of its own, and where it is given
+# beside messages, as by `thread`, this is the voice it is given under.
+ASKED = "asked"
 # The person's side is kept as HIS in every file of a home (the voice of the archive's lines, the whose cell of a
 # label's row) and in the index, as every make has written it, so that each make reads every home as the others do;
 # it is never shown. A session is offered THEIR for it, and HIS is still taken, meaning the same (see `kept_as`);
@@ -108,9 +114,10 @@ STACKED = re.compile(r"\b([RW]\d+)@([0-9a-f]{6})\b")
 STATES = ("carried", "cooled", "misaligned", "unresolved")
 # A pasted text's id, as an anchor is written: its message's id and a number, between backticks.
 SPECIAL_ID = re.compile(r"`([0-9a-f]{8}\+\d+|=[A-Za-z0-9_-]{1,128}(?:\+\d+)?)`")
-MADE = 12  # the make of the database: one of another make is built again before it is read (5: anchors by label;
+MADE = 13  # the make of the database: one of another make is built again before it is read (5: anchors by label;
 # 6: a paste ends at the closing tag of its own id; 7: a label of the kind refused, which an older make never read;
-# 8: a label of the kind silenced; 9: each anchor with the message it rests on; 10: exact anchors)
+# 8: a label of the kind silenced; 9: each anchor with the message it rests on; 10: exact anchors; 13: the answered
+# dialogs, in a table of their own)
 # Which model wrote a label is kept beside the pages, not in them, so that every page reads as it did.
 MODELS = "models.txt"
 SIGNED = re.compile(r"^([RWNXS]\d+)@([0-9a-f]{6})\s+(\S+)$")
@@ -1018,8 +1025,83 @@ def kept_out_ids(folder: Path) -> set[str]:
 
 
 def said_pages(folder: Path) -> list[Path]:
-    """The archive's files, each one reached through `within`."""
+    """The archive's files, each one reached through `within`: the pages alone, by their names' end. A file of
+    answered dialogs lies beside them under another (see `asked_pages`) and is none of them, and an answered dialog
+    adds no line to a page. So a make that reads the pages alone, as every make before the answered dialogs did,
+    reads from a home what it always read, and shows no answered dialog."""
     return [within(folder, "said", page.name) for page in sorted(within(folder, "said").glob("*.jsonl"))]
+
+
+def asked_pages(folder: Path) -> list[Path]:
+    """The files of answered dialogs, a session each, beside the archive's pages: each one reached through `within`.
+    They are files of their own, so that every page of the archive reads as it always did, and a make that knows
+    nothing of them reads the home as it did before: it shows no answered dialog."""
+    return [within(folder, "said", page.name) for page in sorted(within(folder, "said").glob("*.asked"))]
+
+
+def _asked(row) -> bool:
+    """Whether a line of a file of answered dialogs is one as an archive writes it: an object whose id, whole id
+    and session are strings, its time, where it has one, a string too, and that holds a question with its answer or
+    what was typed in place of an answer. A question may stand with no answer of its own, as one a response was
+    typed to; a line of such questions alone holds nothing of the person's, and is none. Any other line is passed
+    over wherever the file is read."""
+    if not isinstance(row, dict):
+        return False
+    get = row.get
+    asked, typed = get("asked"), get("response", "")
+    return (
+        isinstance(get("uuid"), str)
+        and isinstance(get("id"), str)
+        and isinstance(get("session"), str)
+        and isinstance(get("at", ""), str)
+        and isinstance(typed, str)
+        and isinstance(asked, list)
+        and all(
+            isinstance(each, dict)
+            and isinstance(each.get("question"), str)
+            and isinstance(each.get("answer", ""), str)
+            and isinstance(each.get("note", ""), str)
+            for each in asked
+        )
+        and bool(typed.strip() or any(each.get("answer") for each in asked))
+    )
+
+
+def exchanged(row: dict) -> str:
+    """An answered dialog in words, a line each: every question with the answer it was given and the note typed
+    beside it, and what was typed in place of an answer. It is how the index holds one, how the door gives it, and
+    what a search finds it by. No option that was not picked is in it: none is kept.
+
+    A question that got no answer of its own says so, and what was typed in place of an answer says that it was
+    typed to the dialog as a whole: it stands after the questions, and is read as the answer to none of them."""
+    lines = []
+    for each in row["asked"]:
+        if each.get("answer"):
+            lines += [f"Asked: {each['question']}", f"Answered: {each['answer']}"]
+            lines += [f"Noted beside it: {each['note']}"] if each.get("note") else []
+        else:
+            lines += [f"Asked, with no answer of its own: {each['question']}"]
+    typed = row.get("response")
+    return "\n".join(lines + ([f"Typed in place of an answer, to the dialog as a whole: {typed}"] if typed else []))
+
+
+def dialogs(folder: Path) -> tuple[list[dict], int]:
+    """Every answered dialog the home holds, each with its line's number in its file, its words (see `exchanged`)
+    and ASKED for its voice, so that it is ordered and named as a message is and is taken for none; and how many
+    lines of those files are no answered dialog and were passed over (an empty line is not counted)."""
+    rows, unread = [], 0
+    for page in asked_pages(folder):
+        for n, line in enumerate(record.decoded(page.read_bytes(), page)):
+            line = line.strip(" \t\r\n")
+            try:
+                row = json.loads(line)
+            except ValueError:
+                row = None
+            if _asked(row):
+                rows.append({**row, "_n": n, "voice": ASKED, "text": exchanged(row)})
+            elif line:
+                unread += 1
+    return rows, unread
 
 
 def _said(row) -> bool:
@@ -1357,7 +1439,10 @@ def unattended(path: Path, folder: Path) -> int:
     person sits in (see record.attended): what its prompts said is not the person's, and no
     archive takes it, from this transcript or from a fork or a resume that repeats it under the
     same ids. Nothing of what was said is written. The transcript is read from where the last
-    such reading stopped, by a marker of its own. Gives how many ids were added.
+    such reading stopped, by a marker of its own. Gives how many ids were added. The result of a
+    question dialog there is kept by its id in the same way: a tool answered it, and no person.
+    Only the result of a question dialog's own call is: another tool's result of the same shape
+    is nobody's words, and leaves no id.
 
     It holds the home's lock, as an archive does, from its read of the markers to its move of its
     own: a marker file written whole by it and by an archive at once would keep only one of the two
@@ -1372,20 +1457,31 @@ def unattended(path: Path, folder: Path) -> int:
         _unlocked(folder, held)
 
 
-def _unattended(path: Path, folder: Path) -> int:
-    """`unattended`, with the home's lock held."""
+def _unattended(path: Path, folder: Path, whole: bool = False) -> int:
+    """`unattended`, with the home's lock held. With `whole`, the transcript is read from its first line: a result
+    of the dialog's shape whose call stands before where this reading began is read again with that call, once,
+    so that a question dialog's own result is told from another tool's however the reading was split."""
     key = str(path.resolve()) + "#unattended"
     stored = markers(folder).get(key)
-    start = _resume(path, stored)
+    start = 0 if whole else _resume(path, stored)
     listed: set[str] | None = None
     new, end = [], start
+    calls: dict[str, list[str]] = {}  # the question dialogs called in what is read, each by its call's id
     for offset, row in transcript.appended(path, start):
         end = offset  # how far the reading got: the marker is moved there, after the loop
         uuid = str(row.get("uuid") or "") if row is not None else ""
-        if not record.nameable(uuid) or not (
-            transcript.person(row, whole=True) or transcript.session(row, whole=True) or transcript.passed(row)
-        ):
+        if not record.nameable(uuid):
             continue  # an id that is no name is no line of the file, and is archived by no reading either
+        calls.update(transcript.asking(row))
+        if start and transcript.unpaired(row, calls):
+            return _unattended(path, folder, True)
+        if not (
+            transcript.person(row, whole=True)
+            or transcript.session(row, whole=True)
+            or transcript.passed(row)
+            or transcript.answering(row, calls)
+        ):
+            continue  # nobody's words: another tool's result of the dialog's shape is among them
         if listed is None:
             listed = unheld(folder)
         if uuid not in listed:
@@ -1447,7 +1543,16 @@ def archive(
     that cannot have the lock in time does nothing, with a line in the log.
 
     A message of the person's that looks like it holds a key or a password (see SECRETS) is kept
-    as any other, and its id, and nothing of it, is noted in `flagged.txt`."""
+    as any other, and its id, and nothing of it, is noted in `flagged.txt`.
+
+    One part of a transcript's tool traffic is kept, and no other: an answered dialog, the question
+    the session put to the person in the harness's question dialog with the answer the person gave
+    it (see transcript.answered). It goes into a file of its own beside the session's page (see
+    `asked_pages`), under the id of the row that holds the answer, and is neither voice's message.
+    Every rule above holds for it as for a message: off is off, by the moment of the question and
+    by that of the answer, nothing of a session no person sat in is kept, a strike keeps it out,
+    and one whose words look like they hold a key is noted in `flagged.txt`. Gives how many
+    messages and answered dialogs it kept."""
     session = "" if starting else record.ident(path.stem[:8])
     folder.mkdir(parents=True, exist_ok=True)
     held = _locked(folder)
@@ -1551,6 +1656,10 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
     counts: list[list] = []
     running = False
     counting = active(folder) and f"session:{session}" not in gone
+    calls: dict[str, list[str]] = {}  # the question dialogs called in what is read, each by its call's id
+    asked: list[dict] = []  # the answered dialogs to keep
+    answered: set[str] | None = None  # the whole ids of those the home holds, and of those added this time
+    unsat: set[str] = set()  # the ids no person's session held, as an answered dialog is asked of them
     try:
         for offset, row, its, inside in off.judged(transcript.appended(path, start), kept_off, before):
             end = offset  # how far the reading got: the marker is moved there, after the loop
@@ -1560,10 +1669,29 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
                 continue  # an id that is no name could be noted in no small file, and so is not kept at all
             his, own = transcript.person(row, whole=True), transcript.session(row, whole=True)
             kind = transcript.passed(row) if counting else ""
-            if not (his or own or kind):
+            asks, dialog = transcript.asking(row), transcript.answered(row, calls)
+            again = dialog is None and transcript.unpaired(row, calls)  # its call may stand before this reading
+            if not (his or own or kind or asks or dialog or again):
                 continue
+            # Read whole, once, so that the call this result answers is read with it: before it is judged as said
+            # while the switch was off, so that an answer kept out is known for one however the reading was split.
+            if again and start:
+                return _archive(path, folder, True, taken, kept_off, session)
             if inside:  # said while the person's switch was off: never kept; by its own time, its id is noted
-                offs += [uuid] if its is not None else []  # one with no time may be decided again later
+                # One with no time may be decided again later. A result that answers no call of the question dialog
+                # is another tool's, or the answer to a question asked while off, whose call is noted: no id of it.
+                offs += [uuid] if its is not None and (his or own or kind or asks or dialog) else []
+                continue
+            calls.update(asks)  # never those of a question asked while the switch was off: its words are not kept
+            if dialog:
+                if answered is None:
+                    answered = {each["uuid"] for each in dialogs(folder)[0]}
+                    unsat = set() if taken else unheld(folder)
+                kept = {"uuid": uuid, "id": uuid[:8], "session": session, "at": its_time(row), **dialog}
+                if not (uuid in answered or uuid in unsat or _is_struck(kept, gone)):
+                    answered.add(uuid)
+                    asked.append(kept)
+            if not (his or own or kind):
                 continue
             if holds is None:
                 holds, shares, index = _holding(folder)
@@ -1610,17 +1738,21 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
         record.add(
             page, "".join(json.dumps(said, ensure_ascii=False) + "\n" for said in new)
         )  # a last line cut short is ended first
-        noted = [
-            said["id"] for said in new if theirs(said["voice"]) and secret(said["text"]) and record.nameable(said["id"])
-        ]
-        if noted:  # by id alone: nothing of what the message holds is copied
-            record.add(
-                within(folder, FLAGGED),
-                "".join(said + "\n" for said in noted),
-                head="# Messages kept that look like they hold a key or a password, by id alone: "
-                "door.py strike <id> removes one.\n",
-            )
         _twinned(folder, twins)
+    if asked:  # in a file of its own: the session's page reads as it always did
+        page = within(folder, "said", f"{session}.asked")
+        page.parent.mkdir(parents=True, exist_ok=True)
+        record.add(page, "".join(json.dumps(each, ensure_ascii=False) + "\n" for each in asked))
+    noted = [
+        said["id"] for said in new if theirs(said["voice"]) and secret(said["text"]) and record.nameable(said["id"])
+    ] + [each["id"] for each in asked if secret(exchanged(each)) and record.nameable(each["id"])]
+    if noted:  # by id alone: nothing of what the message or the answered dialog holds is copied
+        record.add(
+            within(folder, FLAGGED),
+            "".join(said + "\n" for said in noted),
+            head="# Messages kept that look like they hold a key or a password, by id alone: "
+            "door.py strike <id> removes one.\n",
+        )
     if counts:
         page = within(folder, "said", f"{session}.counts")
         page.parent.mkdir(parents=True, exist_ok=True)
@@ -1630,7 +1762,7 @@ def _archive(path: Path, folder: Path, whole: bool, taken: bool, kept_off: list,
     # the next archive reads those lines again, and what it holds already is not written twice.
     if end != start or (stored or {}).get("offset") != end:
         _moved(folder, key, path, end, off.last(at, kept_off))
-    return len(new)
+    return len(new) + len(asked)
 
 
 # --- the label pages ----------------------------------------------------------------------------
@@ -2552,11 +2684,13 @@ def _order(row: dict) -> tuple:
 
 def _sources(folder: Path) -> dict[str, tuple[int, int]]:
     """The plain files besides the archive's pages that a build reads, or that the store reads
-    beside the database: the label pages, `models.txt`, `struck.txt`, `off.txt` and `flagged.txt`,
-    each that is there by its size and the time it last changed (in nanoseconds), as they stand
-    before they are read."""
+    beside the database: the label pages, the files of answered dialogs, `models.txt`, `struck.txt`,
+    `off.txt` and `flagged.txt`, each that is there by its size and the time it last changed (in
+    nanoseconds), as they stand before they are read. An answered dialog is so never added to an
+    index: the one that holds it is made whole."""
     found = {}
-    for path in pages(folder) + [within(folder, name) for name in (MODELS, "struck.txt", off.FILE, FLAGGED)]:
+    others = [within(folder, name) for name in (MODELS, "struck.txt", off.FILE, FLAGGED)]
+    for path in pages(folder) + asked_pages(folder) + others:
         try:
             seen = path.stat()
         except FileNotFoundError:
@@ -2574,7 +2708,8 @@ def _since(folder: Path, db: sqlite3.Connection) -> tuple[list[dict], int, dict]
     its record, changed in place (the same size, another time), older than its record, or one
     whose bytes before the record's end are not those that were read, or do not end a line."""
     record_of = {
-        r[0]: r[1:] for r in db.execute("select name, size, changed, lines, tail from source where name like 'said/%'")
+        r[0]: r[1:]
+        for r in db.execute("select name, size, changed, lines, tail from source where name like 'said/%.jsonl'")
     }
     rows, unread, stood, there = [], 0, {}, set()
     for page in said_pages(folder):
@@ -2608,7 +2743,8 @@ def _add(folder: Path, db: sqlite3.Connection) -> bool:
     """Add to the database what the archive's pages hold beyond it (see `refresh`), inside the
     transaction the caller holds; or nothing, where the result would not be what a build gives."""
     recorded = {
-        r[0]: (r[1], r[2]) for r in db.execute("select name, size, changed from source where name not like 'said/%'")
+        r[0]: (r[1], r[2])
+        for r in db.execute("select name, size, changed from source where name not like 'said/%.jsonl'")
     }
     if _sources(folder) != recorded:
         return False
@@ -2761,8 +2897,13 @@ def _index(folder: Path, db: sqlite3.Connection) -> None:
     said.sort(key=_order)
     newest = _order(said[-1]) if said else (None, None, None)
     said = [voiced for row in said for voiced in _voices(row)]
+    # The answered dialogs, each once and none struck, in the order of their times: in a table of their own, so that
+    # no reading of the messages meets one. A label may rest on one as on a message.
+    found, passed_over = dialogs(folder)
+    asked = sorted({row["uuid"]: row for row in reversed(found) if not _is_struck(row, gone)}.values(), key=_order)
+    unread += passed_over
     kept = [label for label in labels(folder) if label["id"] not in gone]
-    rested = _rested(folder, kept, said, gone)
+    rested = _rested(folder, kept, said + asked, gone)
     parent, state = _stood(
         kept,
         {a for (_, a), (whole, _) in rested.items() if whole is not None},
@@ -2775,6 +2916,9 @@ def _index(folder: Path, db: sqlite3.Connection) -> None:
                           text text, model text);
         create index said_id on said(id);
         create virtual table said_fts using fts5(text, tokenize='{TOKENS}');
+        create table asked(n integer primary key, uuid text unique, id text, session text, at text, text text);
+        create index asked_id on asked(id);
+        create virtual table asked_fts using fts5(text, tokenize='{TOKENS}');
         create table label(n integer primary key, id text unique, kind text, whose text, text text, page text,
                            parent text, home text, state text, model text);
         create virtual table label_fts using fts5(text, tokenize='{TOKENS}');
@@ -2785,6 +2929,7 @@ def _index(folder: Path, db: sqlite3.Connection) -> None:
         create table beneath(stack text, line text, digest text);
         create index beneath_stack on beneath(stack);
         create table word(term text primary key, n integer);
+        create table asked_word(term text primary key, n integer);
         create table unread(lines integer);
         create table source(name text primary key, size integer, changed integer, lines integer, tail text);
         create table ordered(at text, session text, line integer, struck integer);
@@ -2797,10 +2942,19 @@ def _index(folder: Path, db: sqlite3.Connection) -> None:
         + [(name, size, changed, None, None) for name, (size, changed) in sources.items()],
     )
     words: dict[str, int] = {}
+    asked_words: dict[str, int] = {}
     for seq, row in enumerate(said, 1):
         _said_row(db, seq, row)
         for term in _words(row["text"]):
             words[term] = words.get(term, 0) + 1
+    for n, row in enumerate(asked, 1):
+        db.execute(
+            "insert into asked values (?,?,?,?,?,?)",
+            (n, row["uuid"], row["id"], row["session"], row.get("at") or "", row["text"]),
+        )
+        db.execute("insert into asked_fts(rowid, text) values (?,?)", (n, row["text"]))
+        for term in _words(row["text"]):
+            asked_words[term] = asked_words.get(term, 0) + 1
     for n, label in enumerate(kept, 1):
         db.execute(
             "insert into label values (?,?,?,?,?,?,?,?,?,?)",
@@ -2823,6 +2977,9 @@ def _index(folder: Path, db: sqlite3.Connection) -> None:
         )
         db.executemany("insert into beneath values (?,?,?)", [(label["id"], key, was) for key, was in label["beneath"]])
     db.executemany("insert into word values (?,?)", sorted(words.items()))  # every word that is there, for a miss
+    # The words of the answered dialogs are counted apart from those of the messages: a search that asks for one
+    # voice finds no answered dialog, and its miss is to name no word that only an answered dialog holds.
+    db.executemany("insert into asked_word values (?,?)", sorted(asked_words.items()))
     db.commit()
 
 
@@ -2915,6 +3072,7 @@ def status(folder: Path, model: str = "") -> dict:
         "his": one("select count(*) from said where voice = 'his'"),
         "session": one("select count(*) from said where voice = 'session'"),
         "pasted": one("select count(*) from said where voice = 'pasted'"),
+        "asked": one("select count(*) from asked"),  # the answered dialogs, neither voice's
         "characters": one("select coalesce(sum(length(text)), 0) from said"),
         "from": one("select coalesce(min(substr(at, 1, 10)), '') from said"),
         "to": one("select coalesce(max(substr(at, 1, 10)), '') from said"),
@@ -3508,9 +3666,15 @@ def shelled_told(folder: Path, told: list[str]) -> None:
 
 
 def _flagged(folder: Path, db: sqlite3.Connection) -> list[str]:
-    """The ids noted as looking like they hold a key or a password whose message the store still
-    holds: one struck is gone from the store, and is not said again."""
-    return [said for said in flagged(folder) if db.execute("select 1 from said where id = ?", (said,)).fetchone()]
+    """The ids noted as looking like they hold a key or a password whose message, or answered dialog, the
+    store still holds: one struck is gone from the store, and is not said again."""
+    return [
+        said
+        for said in flagged(folder)
+        if db.execute(
+            "select 1 from said where id = ? union all select 1 from asked where id = ?", (said, said)
+        ).fetchone()
+    ]
 
 
 def not_by(folder: Path, model: str) -> list[str]:
@@ -3606,11 +3770,14 @@ def _part(text: str, runs: list[str]) -> str:
     return _parted(text, runs)["part"]
 
 
-def _parted(text: str, runs: list[str]) -> dict:
+def _parted(text: str, runs: list[str], uncut: bool = False) -> dict:
     """The stretch of a text around the first of these runs of letters, with the run in brackets and "…" where it is
-    cut (`part`), and whether it is the whole text, as the cut says it (`whole`)."""
+    cut (`part`), and whether it is the whole text, as the cut says it (`whole`). With `uncut`, the whole text with
+    that run in brackets: an answered dialog is never shown in part."""
     low = text.lower()
     at, run = min((low.find(run), run) for run in runs if run in low)
+    if uncut:
+        return {"part": text[:at] + "[" + text[at : at + len(run)] + "]" + text[at + len(run) :], "whole": True}
     start, end = max(0, at - 70), at + len(run)
     after = end + 110 < len(text)  # cut after the run
     part = ("… " if start else "") + text[start:at] + "[" + text[at:end] + "]" + text[end : end + 110]
@@ -3640,7 +3807,7 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, aro
         rows = [
             dict(r) for r in db.execute(by_index, ((" " if every else " OR ").join(q for q, _ in terms), *more, limit))
         ]
-        one = "uuid" if table == "said" else "id"  # a message is one by its whole id: twins share the eight of theirs
+        one = "id" if table == "label" else "uuid"  # a message is one by its whole id: twins share the eight of theirs
         have = {r[one] for r in rows}
         letters = (" and " if every else " or ").join("instr(lower(text), ?)" for _ in runs)
         for r in db.execute(by_letters.format(letters), (*runs, *more, limit)):
@@ -3648,7 +3815,7 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, aro
                 rows.append(
                     {
                         **{k: r[k] for k in r.keys() if k != "text"},
-                        **({"text": r["text"]} if table == "label" else _parted(r["text"], runs)),
+                        **({"text": r["text"]} if table == "label" else _parted(r["text"], runs, table == "asked")),
                     }
                 )
         return rows
@@ -3691,19 +3858,42 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, aro
             (voice,) if voice else (),
         )
 
+    def dialogs_found() -> list[dict]:
+        """The answered dialogs that hold every word, each under the voice ASKED. One that holds only some of the
+        words is not shown, and none is where a voice is asked for: an answered dialog is neither voice's.
+
+        Each is given whole, with the words found in brackets, and never as a stretch of it: a question shown
+        without its answer, or an answer without its end, could be taken for the whole. One the answer has no room
+        for is named by its id, as every hit that does not fit is."""
+        return held(
+            True,
+            "asked",
+            f"select d.id, d.uuid, '{ASKED}' as voice, d.at, '' as model, highlight(asked_fts, 0, '[', ']') as part, "
+            "1 as whole "
+            "from asked_fts f join asked d on d.n = f.rowid where asked_fts match ? order by bm25(asked_fts) limit ?",
+            f"select d.id, d.uuid, '{ASKED}' as voice, d.at, '' as model, d.text from asked d where ({{}}) "
+            "order by d.n desc limit ?",
+        )
+
     out["labels"] = labelled(True)
     if not (out["labels"] or out["older"]):
         out["labels"], out["labels_all"] = labelled(False), False
     out["said"] = said(True)
+    out["dialogs"] = [] if voice else dialogs_found()
     if not out["said"]:
         out["said"] = said(False)
-        # Nothing to qualify where no message was found and a label holds every word.
-        out["all_words"] = not out["said"] and bool(out["labels"] or out["older"]) and out["labels_all"]
-    if not (out["labels"] or out["older"] or out["said"]):
+        # Nothing to qualify where no message was found and a label or an answered dialog holds every word.
+        every = (bool(out["labels"] or out["older"]) and out["labels_all"]) or bool(out["dialogs"])
+        out["all_words"] = not out["said"] and every
+    if not (out["labels"] or out["older"] or out["said"] or out["dialogs"]):
         # A miss names the nearest words that are there, so the next reach is not a guess.
         # The words that are there, listed once; and the nearest to a few of the words asked alone, so
         # that a long miss costs no more than a short one.
         known = dict(db.execute("select term, n from word").fetchall())
+        # Where a voice is asked for, no answered dialog could have been found: its words are none of those that
+        # are there for this search, and the miss is what it was before answered dialogs were kept.
+        for term, n in [] if voice else db.execute("select term, n from asked_word").fetchall():
+            known[term] = known.get(term, 0) + n
         listed = list(known)
         tried = list(dict.fromkeys(runs))[:TRIED]
         near = [w for run in tried for w in difflib.get_close_matches(run, listed, n=3, cutoff=0.7)]
@@ -3718,6 +3908,9 @@ def find(folder: Path, words: str, voice: str | None = None, limit: int = 8, aro
             seq = db.execute("select seq from said where uuid = ?", (row["uuid"],)).fetchone()[0]
             row["around"] = _around(db, seq, min(5, around))
         row["whole"] = bool(row["whole"])  # whether the stretch shown is the whole message, as its cut says it
+    resting = _resting(db, [r["uuid"] for r in out["dialogs"]])
+    for row in out["dialogs"]:
+        row["labels"], row["name"], row["whole"] = resting[row["uuid"]], name(db, row["uuid"]), bool(row["whole"])
     db.close()
     return out
 
@@ -3726,7 +3919,10 @@ def thread(folder: Path, said_id: str, around: int = 2) -> dict:
     """A message in its place: what stood before and after it, and the labels that rest on any of them,
     each message with the name it is printed by (`name`, see `name`). An id that names several messages
     is no one place: each is given by its name (`twins`), and either is threaded by its own (see
-    `_named_row`). It reaches AROUND messages to either side at most, however many are asked for."""
+    `_named_row`). It reaches AROUND messages to either side at most, however many are asked for.
+
+    An answered dialog is threaded by its id as a message is, and given whole in its place among its session's
+    messages (see `_beside`), under the voice ASKED: it is no message, and has no number among them."""
     around = max(0, min(around, AROUND))
     db = _open(folder)
     twins, centre = _named_row(db, said_id)
@@ -3736,14 +3932,43 @@ def thread(folder: Path, said_id: str, around: int = 2) -> dict:
     if centre is None:
         db.close()
         return {"asked": said_id, "found": False, "said": [], "labels": []}
-    rows = _around(db, centre["seq"], around)
+    rows = _beside(db, centre, around) if centre["voice"] == ASKED else _around(db, centre["seq"], around)
     resting = _resting(db, [r["uuid"] for r in rows])
     held = _thread_labels(db, resting)
     for row in rows:
         row["labels"] = resting[row["uuid"]]
-    gaps = _gaps(folder, db, rows[0]["seq"], rows[-1]["seq"])
+    numbered = [row["seq"] for row in rows if row["seq"] is not None]  # an answered dialog has no number
+    gaps = _gaps(folder, db, numbered[0], numbered[-1]) if numbered else []
     db.close()
     return {"asked": said_id, "found": True, "said": rows, "labels": held, "gaps": gaps}
+
+
+def _beside(db, centre, around: int) -> list[dict]:
+    """An answered dialog in its place: the messages of its session said before and after it, by their times, each
+    as a thread gives a neighbour, and the dialog among them, whole. It is never cut, however long it is: a frame
+    that has no room for one names it and says that `thread` gives it whole, and an answer cut short could leave
+    out the word that turns it around. One that bears no time has no place among them, and is given alone."""
+    last, rows = 0, []
+    if centre["at"] and around:
+        last = db.execute(
+            "select coalesce(max(seq), 0) from said where session = ? and at != '' and at <= ?",
+            (centre["session"], centre["at"]),
+        ).fetchone()[0]
+        rows = [
+            dict(r)
+            for r in db.execute(
+                "select seq, id, uuid, voice, at, text, model from said where session = ? and seq between ? and ? "
+                "order by seq",
+                (centre["session"], last - around + 1, last + around),
+            )
+        ]
+    for row in rows:
+        row["name"], row["is_asked"] = name(db, row["uuid"]), False
+        if len(row["text"]) > NEAR:
+            row["text"] = row["text"][:NEAR].rstrip() + " […]"
+    own = {**dict(centre), "name": name(db, centre["uuid"]), "is_asked": True}  # its words as they are kept, whole
+    before = [row for row in rows if row["seq"] <= last]
+    return [*before, own, *rows[len(before) :]]
 
 
 def _around(db, seq: int, around: int) -> list[dict]:
@@ -3804,7 +4029,7 @@ def _beginning(db: sqlite3.Connection, begun: str, whole: str | None = None) -> 
         for r in db.execute(
             "select uuid from said where uuid >= ? and uuid < ? and voice != 'pasted'", (begun, begun + BEYOND)
         )
-    }
+    } | {r[0] for r in db.execute("select uuid from asked where uuid >= ? and uuid < ?", (begun, begun + BEYOND))}
     ordered = sorted(held | ({whole} if whole is not None else set()))
     shared = [len(os.path.commonprefix([one, other])) for one, other in zip(ordered, ordered[1:])]
     found = {}
@@ -3835,19 +4060,26 @@ def _all_named(db: sqlite3.Connection, wholes: list[str]) -> list[str]:
 BEYOND = "\U0010ffff"
 # A message as `thread` and `tied` read the one an id names.
 NAMED = "select seq, uuid, id, session, voice, at, text, model from said"
+# An answered dialog as they read one: it has no number among the messages, and its voice is ASKED.
+DIALOG = f"select null as seq, uuid, id, session, '{ASKED}' as voice, at, text, '' as model from asked"
 
 
 def _begun(db: sqlite3.Connection, begun: str) -> list[sqlite3.Row]:
     """The messages a beginning of a whole id names, in the order of their whole ids: the one whose whole id it is,
-    where there is one; else every one whose whole id begins with it, where it holds eight characters at the least."""
+    where there is one; else every one whose whole id begins with it, where it holds eight characters at the least.
+    An answered dialog is named in the same way and among them, so that an id a message and a dialog share names
+    neither alone."""
     exact = db.execute(f"{NAMED} where uuid = ? and voice != 'pasted'", (begun,)).fetchone()
+    exact = exact if exact is not None else db.execute(f"{DIALOG} where uuid = ?", (begun,)).fetchone()
     if exact is not None:
         return [exact]
     if len(begun) < 8:
         return []
-    return db.execute(
+    found = db.execute(
         f"{NAMED} where uuid >= ? and uuid < ? and voice != 'pasted' order by uuid", (begun, begun + BEYOND)
     ).fetchall()
+    found += db.execute(f"{DIALOG} where uuid >= ? and uuid < ? order by uuid", (begun, begun + BEYOND)).fetchall()
+    return sorted(found, key=lambda each: each["uuid"])
 
 
 def _named_row(db: sqlite3.Connection, said_id: str) -> tuple[list[str], sqlite3.Row | None]:
@@ -3913,6 +4145,8 @@ def tied(folder: Path, said_id: str, voice: str) -> dict:
             return {"asked": said_id, "found": False, "twins": twins}
         if centre is None:
             return {"asked": said_id, "found": False}
+        if centre["voice"] == ASKED:  # no message of either voice, so it stands in no turn: said so, by its name
+            return {"asked": said_id, "found": False, "dialog": name(db, centre["uuid"])}
         session = centre["session"]
         turns: list[list[tuple[int, str]]] = []  # the session's turns, each its messages by number and whole id
         voices: list[str] = []
@@ -4784,7 +5018,8 @@ def strike(folder: Path, token: str, why: str = "") -> dict:
         }
     gone = struck(folder)
     message = not token.startswith("session:") and not KEY.fullmatch(token)
-    named = {row["uuid"] for row in _archived(folder) if message and not _is_struck(row, gone)}
+    held_now = _archived(folder) + dialogs(folder)[0]  # an answered dialog is struck by its id as a message is
+    named = {row["uuid"] for row in held_now if message and not _is_struck(row, gone)}
     twins = (
         [token]
         if token in named  # a whole id names its own message, also where it begins another's
@@ -4851,12 +5086,14 @@ def kept_form(token: str) -> str:
 
 
 def matches(folder: Path, token: str) -> bool:
-    """Whether anything the home keeps is named by this token: a message of the archive (by its
-    id or its whole id), a session of it, or a label; or, for a session, a line of the small files
-    that name sessions, a marker of its transcripts, or any hand-over words page, which may give a
-    message of that session the archive does not hold yet (see `_cleared`)."""
+    """Whether anything the home keeps is named by this token: a message of the archive or an
+    answered dialog (by its id or its whole id), a session of it, or a label; or, for a session, a
+    line of the small files that name sessions, a marker of its transcripts, or any hand-over words
+    page, which may give a message of that session the archive does not hold yet (see `_cleared`)."""
     gone = {token}
-    if any(_is_struck(row, gone) for row in _archived(folder)) or any(label["id"] == token for label in labels(folder)):
+    if any(_is_struck(row, gone) for row in _archived(folder) + dialogs(folder)[0]):
+        return True
+    if any(label["id"] == token for label in labels(folder)):
         return True
     if not token.startswith("session:"):
         return False
@@ -4990,8 +5227,9 @@ def _unworded(folder: Path, ids: set[str]) -> tuple[list[str], list[str]]:
 
 
 def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dict:
-    """Note a token among the struck and take what it names out of every plain file: how many
-    lines left the archive and the label pages (`removed`), and the hand-over words pages mended
+    """Note a token among the struck and take what it names out of every plain file, a message or an
+    answered dialog alike: how many lines left the archive, the files of answered dialogs and the
+    label pages (`removed`), and the hand-over words pages mended
     (`mended`) and gone whole (`dropped`), or, for a whole session, every one of them gone whole
     (`cleared`); with the ids of eight characters of the messages it took (`ids`) and their whole
     ids (`wholes`). The database is not built here: whoever strikes builds it once, when the plain
@@ -5015,25 +5253,30 @@ def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dic
     eights: set[str] = set()  # the ids of eight characters of the messages taken
     left: list[dict] = []  # the messages the archive still holds
 
-    def message(line: str) -> dict | None:
-        """The message on this line of the archive; nothing for a line that is none."""
+    asked_left: list[dict] = []  # the answered dialogs the home still holds
+
+    def message(line: str, known) -> dict | None:
+        """The message on this line of the archive, or the answered dialog on this line of a file of them (`known`:
+        which of the two a line is read as); nothing for a line that is none."""
         try:
             row = json.loads(line)
         except ValueError:
             return None
-        return row if _said(row) else None
+        return row if known(row) else None
 
-    for page in said_pages(folder):
+    for page, known, still in [(page, _said, left) for page in said_pages(folder)] + [
+        (page, _asked, asked_left) for page in asked_pages(folder)
+    ]:
         lines = lines_of(_text(page))
-        rows = [message(line) for line in lines]
+        rows = [message(line, known) for line in lines]
         taken = [row if row is not None and _is_struck(row, gone) else None for row in rows]
-        left += [row for row, was in zip(rows, taken) if row is not None and was is None]
+        still += [row for row, was in zip(rows, taken) if row is not None and was is None]
         if any(taken):
             removed += sum(1 for was in taken if was)
             eights |= {was["id"] for was in taken if was}
             wholes += [was["uuid"] for was in taken if was]
             _replaced(folder, page, "".join(line + "\n" for line, was in zip(lines, taken) if not was))
-    held = {row["uuid"] for row in left}
+    held = {row["uuid"] for row in left + asked_left}
 
     def begins(begun: str, among) -> bool:
         return any(whole == begun or (len(begun) >= 8 and whole.startswith(begun)) for whole in among)
@@ -5076,6 +5319,7 @@ def _struck_out(folder: Path, token: str, why: str = "", typed: str = "") -> dic
     # The ids of the messages struck, as a page of words or a note names them: eight characters.
     said = {each for each in eights if re.fullmatch(r"[0-9a-f]{8}", each)}
     keyed = {row["id"] for row in left if theirs(row["voice"]) and secret(row["text"])}  # still noted, of another
+    keyed |= {row["id"] for row in asked_left if secret(exchanged(row))}
     _rewritten(folder, FLAGGED, lambda line: line.strip() in said and line.strip() not in keyed)
     exact = set(wholes) | ({token} if not token.startswith("session:") else set())
     _rewritten(folder, UNHELD, lambda line: line.strip() in exact)

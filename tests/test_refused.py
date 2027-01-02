@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from test_sample_join import DOOR, SCHEMA, WABE, at_home, b, section, standing_in  # noqa: E402
+from test_sample_join import ASKED, DOOR, SCHEMA, WABE, at_home, b, section, standing_in  # noqa: E402
 from test_store import sweep, unstamped  # noqa: E402  (and its data folder: no test reaches the real home)
 
 from crossing import door, frame, layer, record, serve, store  # noqa: E402
@@ -79,7 +79,9 @@ def built(folder: Path, said_ids: tuple) -> sqlite3.Connection:
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
     db.executescript(
-        SCHEMA + "create table beneath(stack text, line text, digest text);\ncreate table unread(lines integer);\n"
+        SCHEMA
+        + ASKED
+        + "create table beneath(stack text, line text, digest text);\ncreate table unread(lines integer);\n"
     )
     for seq, given in enumerate(said_ids, 1):
         name, session, model = (given.split("@") + ["", ""])[:3]  # with a model, a message of the session's voice
@@ -311,7 +313,7 @@ def frame_index(said: tuple, labels: tuple, anchors: tuple, beneath: tuple) -> s
     rests on) and naming `beneath` (a label and the key its row names)."""
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
-    db.executescript(SCHEMA + "create table beneath(stack text, line text);")
+    db.executescript(SCHEMA + ASKED + "create table beneath(stack text, line text);")
     for seq, (name, voice, text) in enumerate(said, 1):
         db.execute(
             "insert into said (seq, uuid, id, session, voice, at, text, model) values (?, ?, ?, 's1', ?, null, ?, '')",
@@ -932,7 +934,7 @@ def test_an_index_made_by_a_make_before_refusals_or_silencings_is_made_again_and
         f"| W1 | The wabe is mapped. | session | `{b(1)}` |\n| X1 | {BRANCH} | session | `{b(1)}` |\n"
         f"| S1 | {DROPPED} | his | `X1@{x1}`, `{b(1)}` |\n"
     )
-    assert store.MADE == 12
+    assert store.MADE == 13
     for make, gone in ((6, "('refused', 'silenced')"), (7, "('silenced')")):  # before refusals; before silencings
         store.build(tmp_path)
         db = sqlite3.connect(tmp_path / "store.db")
@@ -947,7 +949,7 @@ def test_an_index_made_by_a_make_before_refusals_or_silencings_is_made_again_and
         assert store.refresh(tmp_path) is False, make  # made again whole, on disk
         db = sqlite3.connect(tmp_path / "store.db")
         try:
-            assert db.execute("pragma user_version").fetchone()[0] == 12
+            assert db.execute("pragma user_version").fetchone()[0] == store.MADE
             assert [r[0] for r in db.execute("select id from label where kind in ('refused', 'silenced')")] == [
                 "X1",
                 "S1",

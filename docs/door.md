@@ -98,7 +98,8 @@ What `find`, `thread`, `labels` and `look` show, and where each stops. Whatever 
 - **An excerpt.** Where a message is shown in part, `…` stands where it was cut. The answer then closes with "These are excerpts where … stands; the record holds each message whole, and thread <id> gives it whole and in its place."
 - **Every message whole.** The answer closes with "For any of these in its place: thread <id>."
 - **Labels with only some of the words.** Three of them are shown, each cut at 240 characters. A standing line among them is named by key, and not recited.
-- **A miss.** It names up to five of the nearest words that are there.
+- **An answered dialog.** One that holds every word is shown in a part of its own, by its id. It is given whole, never as an excerpt, and one the answer has no room for is named. None is shown where a voice is asked for.
+- **A miss.** It names up to five of the nearest words that are there. Under a voice filter it names none that only an answered dialog holds.
 
 #### `thread`
 
@@ -107,6 +108,7 @@ What `find`, `thread`, `labels` and `look` show, and where each stops. Whatever 
 - **Around it.** `around` messages to each side, two by default and fifty at most.
 - **In order.** The messages are numbered in the order said. The labels resting there follow, in the order they were written.
 - **How much.** The message named up to 6,000 characters, and each neighbour up to 500.
+- **An answered dialog.** Asked for by its id, it is given whole, in its place among the messages its session said before and after it. It is never cut, however long it is. A message's own thread shows none.
 - **What was passed over.** Messages from another session and notices from the harness stand in their place by count alone. The same holds for a pair.
 - **A span off the record.** A span when Crossings was off stands in its place as its two moments, and nothing of what was said then.
 
@@ -119,6 +121,7 @@ An id names a message the same way for `thread` with a role and without one.
 - **Several messages.** A beginning that names several is answered with each of them by its name, never with the first.
 - **Too few characters.** Fewer characters name no message.
 - **A pasted text.** Its id is its message's id and its number, as `a1b2c3d4+1`.
+- **An answered dialog.** It is named as a message is ([an answered dialog](store.md#an-answered-dialog)). An id it shares with a message names neither alone.
 - **Empty.** An id that is empty, or blank once cleaned, names no message.
 
 #### `thread` with a role
@@ -133,6 +136,7 @@ A pair is shown whole where it fits, and otherwise a page at a time.
 - **After the page.** Another says how many come after it, the last of them, and the id the next page starts at. Asked with the same role, that page is of the same pair.
 - **Every page.** Walked so from the pair's first message, the pages show each of its messages once. Every message keeps its number in the whole pair.
 - **A paste.** `thread` gives a pasted text in its place.
+- **An answered dialog.** It stands in no turn, so it is in no pair. Asked for with a role, it is answered in one sentence that names the plain `thread`.
 - **A span off the record.** From the head's first message to the end of the pair, it stands in its place, as in a thread. On a page, it stands only before a message the page shows, or after the last of the pair where the page reaches it.
 - **What a pair is read off.** What the index holds, so a struck message is in none.
 - **Two turns as one.** Where all one voice said between two turns of the other's was struck, or said while Crossings was off, those two are one turn.
@@ -303,7 +307,8 @@ From the person's own terminal or command, `status` says more than the server do
 
 - **Asked short.** The command asks it short: one line of what is kept, as "Kept: 23 messages of yours and 3 of the session's, 2026-11-11 to 2026-11-11. 2 labels.", then each sentence below on a line of its own. The terminal's `status` gives the whole account in one paragraph.
 - **Where the home lies.** The home's folder, and the path of `off.txt` where a line of it could not be read. Asked short, the folder is named only where the home lies outside the folder asked from.
-- **Newly archived.** How many messages it took in, where it brought the archive up first.
+- **Newly archived.** How many messages and answered dialogs it took in, where it brought the archive up first.
+- **Answered dialogs.** Asked short, how many are kept follows the labels on the first line, where any is. The whole account says it in a sentence of its own, as the server does.
 - **A message that looks like a key.** Its id, with the strike that removes it, until it is struck.
 - **The passphrase.** That the second copy's passphrase is taken from the environment, where `CROSSING_COPY_KEY` is set.
 - **Labels marked from a shell.** Those for the person, and standing lines, by key, once.

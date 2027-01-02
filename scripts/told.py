@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from test_edges import set_to  # noqa: E402
 from test_store import DATA, ROWS, A, B, D, E, home, row, started_by  # noqa: E402  (and its data folder: nothing reaches the real home)  # noqa: E402  (the made-up store's messages, and one made of a row)
 
-from crossing import door, feedback, frame, hook, layer, off, serve, store  # noqa: E402
+from crossing import door, feedback, frame, hook, layer, off, serve, store, transcript  # noqa: E402
 
 DAY = "2026-11-12"  # the day of the made-up labels, so that the page is the same on every run
 
@@ -491,12 +491,51 @@ def other_answers() -> str:
             serve.call("look", {})[0],
         )
 
+    # An answered dialog, in a home of its own: what the door's tools say of it.
+    paint = "Which paint should the yard buy for the hull?"
+    question = {"question": paint, "header": "Paint", "options": [{"label": "Grey"}, {"label": "White"}]}
+    call = {
+        "type": "tool_use",
+        "id": "toolu_made_up_0001",
+        "name": transcript.DIALOG,
+        "input": {"questions": [question]},
+    }
+    result = {"type": "tool_result", "tool_use_id": "toolu_made_up_0001", "content": "The person answered."}
+    answer = {
+        **row("user", "66666666", 7, [result]),
+        "toolUseResult": {"questions": [question], "answers": {paint: "White"}},
+    }
+    asking = row("assistant", "55555555", 6, [{"type": "text", "text": "I will ask you about the paint."}, call])
+    when = {"question": "When should the yard paint it?", "header": "When", "options": [{"label": "In March"}]}
+    both = {
+        "type": "tool_use",
+        "id": "toolu_made_up_0002",
+        "name": transcript.DIALOG,
+        "input": {"questions": [question, when]},
+    }
+    typed = {"type": "tool_result", "tool_use_id": "toolu_made_up_0002", "content": "The person answered."}
+    held = {"questions": [question, when], "answers": {paint: "White"}, "response": "Ask the yard what it has first."}
+    later = [row("assistant", "77777777", 8, [both]), {**row("user", "88888888", 9, [typed]), "toolUseResult": held}]
+    asked_home, _ = home(Path(tempfile.mkdtemp(dir=DATA)), [*ROWS, asking, answer, *later])
+    with set_to(CLAUDE_PROJECT_DIR=str(asked_home.parent)), started_by("cli"):
+        show(
+            "An answered dialog: found, in a thread, asked for as a pair, and in the status",
+            serve.call("find", {"words": "which paint"})[0],
+            serve.call("thread", {"id": "66666666", "around": 1})[0],
+            serve.call("thread", {"id": "66666666", "role": "pair:them"})[0],
+            serve.call("status", {})[0],
+        )
+        show(
+            "An answered dialog where the person typed a response in place of an answer",
+            serve.call("thread", {"id": "88888888", "around": 0})[0],
+        )
+
     undated = store.thread(folder, A, 0)
     undated["said"][0]["at"] = ""
     show(
         "An undated message and an empty store",
         door.show_thread(undated),
-        door.holding(folder, dict.fromkeys(("his", "session", "pasted", "labels", "struck"), 0), True),
+        door.holding(folder, dict.fromkeys(("his", "session", "pasted", "asked", "labels", "struck"), 0), True),
     )
     label = store.listed(folder, ids=("W1",))["labels"][0]
     show(

@@ -598,6 +598,7 @@ def searchable(folder: Path, said_ids: tuple):
         db.executescript(
             f"create virtual table said_fts using fts5(text, tokenize='{store.TOKENS}');\n"
             f"create virtual table label_fts using fts5(text, tokenize='{store.TOKENS}');\n"
+            f"create virtual table asked_fts using fts5(text, tokenize='{store.TOKENS}');\n"
             "insert into said_fts(rowid, text) select seq, text from said;\n"
             "insert into label_fts(rowid, text) select n, text from label;\n"
         )

@@ -327,6 +327,116 @@ def session(row: dict, whole: bool = False) -> list[str]:
     return [t.strip() if whole else norm(t) for t in texts if norm(t)]
 
 
+DIALOG = "AskUserQuestion"  # the harness's question dialog: the one tool whose call and result are read for words
+
+
+def asking(row: dict) -> dict[str, list[str]]:
+    """The question dialogs the session calls in this row: each call by its id, with the questions it asks, in
+    their order and as the call words them. A subagent's row calls none here, nor does one the harness wrote in the
+    session's place. A call of any other tool is none, and so is one that asks nothing.
+
+    Only the session's own call of that one tool is a question dialog here. A plugin's own picker is no call of it:
+    what the person approves there reaches the session as a prompt that plugin submits between turns (`submitted`),
+    a text on the person's side that bears no tool's result. `person` leaves such a prompt out and `answered_like`
+    does not know it, so an approval given in another plugin's picker is kept neither as a message nor as an
+    answered dialog, as before."""
+    if row.get("type") != "assistant" or sidechain(row) or synthetic(row):
+        return {}
+    calls = {}
+    for block in _blocks(row):
+        asked = block.get("input") if block.get("type") == "tool_use" and block.get("name") == DIALOG else None
+        listed = asked.get("questions") if isinstance(asked, dict) else None
+        questions = [
+            each["question"]
+            for each in (listed if isinstance(listed, list) else [])
+            if isinstance(each, dict) and isinstance(each.get("question"), str) and each["question"].strip()
+        ]
+        if questions and isinstance(block.get("id"), str):
+            calls[block["id"]] = list(dict.fromkeys(questions))
+    return calls
+
+
+def answered_like(row: dict) -> bool:
+    """Whether a row has the shape of a question dialog's result: a tool's result on the person's side that holds
+    the questions asked and answers by question. The shape names no tool: `answered` asks which call it answers.
+    A dialog the person dismissed has a result of another shape, and a subagent's row is none."""
+    result = row.get("toolUseResult")
+    return (
+        row.get("type") == "user"
+        and not sidechain(row)
+        and isinstance(result, dict)
+        and isinstance(result.get("answers"), dict)
+        and isinstance(result.get("questions"), list)
+    )
+
+
+def _called(row: dict, calls: dict[str, list[str]]) -> list[str] | None:
+    """The questions of the call among `calls` that this row's result answers, or None where it answers none."""
+    for block in _blocks(row):
+        called = block.get("tool_use_id") if block.get("type") == "tool_result" and not block.get("is_error") else None
+        if isinstance(called, str) and called in calls:
+            return calls[called]
+    return None
+
+
+def unpaired(row: dict, calls: dict[str, list[str]]) -> bool:
+    """Whether a row has the shape of a dialog's result and answers no call among `calls` (see `asking`): its call
+    stands earlier in the transcript than the reading began, or it is no question dialog's result."""
+    return answered_like(row) and _called(row, calls) is None
+
+
+def answering(row: dict, calls: dict[str, list[str]]) -> bool:
+    """Whether a row is the result of a question dialog's own call among `calls` (see `asking`), whatever it holds:
+    a result of the same shape that answers no such call is another tool's, and none of the dialog's."""
+    return answered_like(row) and _called(row, calls) is not None
+
+
+def answered(row: dict, calls: dict[str, list[str]]) -> dict | None:
+    """The answered dialog this row holds, or None. It is the one exception to what a tool's result is: the
+    question dialog's, read for the person's own answer, and no other tool's call or result is read for words.
+
+    Given are the questions a call among `calls` asked (see `asking`), in its order and its own words, each with
+    the answer the person gave it, picked or typed, as the harness wrote it (several picks are one text), and with
+    the note typed beside it where there is one (`asked`); and what the person typed in place of any answer
+    (`response`). An answer to a question that call did not ask is not taken. The options that were not picked, and
+    what the dialog showed beside them, are not read at all.
+
+    Where a response is typed, every question the call asked stands in `asked`, each that got no answer of its
+    own with none: what was typed is read against what was asked, and is given to no one question, since it was
+    typed to the dialog as a whole. With no response, a question that got no answer is not given: it is the
+    session's call alone, and nothing of the person's.
+
+    None where the row answers no call among them, where a question went unanswered and nothing was typed, and
+    where the dialog resolved while the person was away (`afkTimeoutMs`): no person answered it.
+
+    Each shape this takes or passes over is proven on made-up rows alone, a test each in tests/test_dialog.py:
+    several questions, several picks, a typed answer, a note beside an answer, what was typed in place of one, a
+    dialog dismissed, one left unanswered, one resolved while the person was away, a call with no result, a result
+    that fits no call, another tool's result of the same shape, and a subagent's rows. No real transcript is read
+    for it."""
+    questions = _called(row, calls) if answered_like(row) else None
+    if questions is None or row["toolUseResult"].get("afkTimeoutMs") is not None:
+        return None
+    answers, notes = row["toolUseResult"]["answers"], row["toolUseResult"].get("annotations")
+    typed = row["toolUseResult"].get("response")
+    response = told(typed).strip() if isinstance(typed, str) else ""
+    asked = []
+    for question in questions:
+        entry = {"question": told(question).strip()}
+        answer = answers.get(question)
+        if isinstance(answer, str) and answer.strip():
+            entry["answer"] = told(answer).strip()
+            beside = notes.get(question) if isinstance(notes, dict) else None
+            note = beside.get("notes") if isinstance(beside, dict) else None
+            if isinstance(note, str) and note.strip():
+                entry["note"] = told(note).strip()
+        if "answer" in entry or response:  # with no answer of its own, only as what a response was typed to
+            asked.append(entry)
+    if not (response or asked):
+        return None  # nothing picked and nothing typed
+    return {"asked": asked, "response": response} if response else {"asked": asked}
+
+
 def model(row: dict) -> str:
     """The model a row of the session's own voice names, or nothing. A row of the person's names
     none, and a row the harness wrote in the session's place names `<synthetic>`, which is no model.

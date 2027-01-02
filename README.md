@@ -26,7 +26,7 @@ No model is called anywhere in it, and nothing leaves the computer by its own do
 
 <p align="center"><em>Crossings cut across: what is said goes down word for word, and a small frame comes up across each cut.</em></p>
 
-- **What was said, kept.** Every message of yours and of the session's, under its id, from each session you sit in. Reasoning and tool traffic are never kept.
+- **What was said, kept.** Every message of yours and of the session's, under its id, from each session you sit in. So is an answered dialog: a question the session asked you in a dialog, with your answer. Reasoning and every other part of tool traffic are never kept.
 - **The door.** Eight tools the session calls: `look`, `labels`, `find`, `thread`, `mark`, `leave`, `status`, `crossing`.
 - **Labels.** A short line about a stretch of the record, resting on the ids of its messages. The session writes them as the work goes.
 - **What it declined.** A session can mark what it declined, with its reason. It crosses every cut whole, before anything else, until a later session or you put it to rest.

@@ -407,9 +407,10 @@ def test_a_database_of_the_make_before_models_is_built_again(tmp_path):
     store.build(crossings)
     db = sqlite3.connect(crossings / "store.db")
     assert (
-        db.execute("pragma user_version").fetchone()[0] == store.MADE == 12
+        db.execute("pragma user_version").fetchone()[0] == store.MADE == 13
     )  # 4 counts the lines of the archive that are no message, 5 finds a label's anchors by an index, 6 ends a
-    # paste at the closing tag of its own id, and 9 keeps with each anchor the message it rests on
+    # paste at the closing tag of its own id, 9 keeps with each anchor the message it rests on, and 13 holds the
+    # answered dialogs in a table of their own
     db.close()
 
 
