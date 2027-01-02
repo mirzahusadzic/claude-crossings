@@ -169,7 +169,7 @@ A label is written about the messages it rests on, so its sentence may repeat wh
 - **Another model's line.** A stack is kept out also where the line beneath it is another model's. The frame names only the keys of this model's layer.
 - **The line at the door.** Where it is such a label, its heading stands over its key and the reason, and no older line stands in for it. What was said after it is still given.
 - **A refusal.** It still crosses whole. Its sentence is the session's own reason, and the ask it rests on is never quoted.
-- **Through the door.** `labels`, `find`, `look` and `thread` give every such label whole, since the session asked.
+- **Through the door.** `labels` gives each whole by its key, since the session asked. `find`, `look` and `thread` show it as they show any label.
 
 It reads like this:
 

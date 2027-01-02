@@ -790,7 +790,7 @@ def _withheld(rows: list[dict], flagged: set) -> set[str]:
 
     A refusal, a judgment of one and a silencing are none of these: every family that stands crosses whole, by the
     session's own reason, and the ask it rests on is never quoted where it is flagged (see `_quotable`). What the
-    session asks of the door itself, as `labels`, `find` or `look`, gives every one of these labels whole: only a
+    session asks of the door itself gives these labels as it gives any other, `labels` whole by a key: only a
     frame, which nobody asked for, leaves their sentences out.
 
     A stack stands for the lines beneath it, in a sentence written over them, which may repeat what one of them
