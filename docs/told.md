@@ -571,6 +571,23 @@ The latest answered dialog of the session that was cut, as history:
 > `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
 ````
 
+## After a cut, where labels rest on a message that looks like it holds a key: the sentence that names them by their keys
+
+````text
+2 labels are named by key alone, since they rest on a message that looks like it holds a key or look so themselves: W2, R2; `labels` gives them.
+````
+
+## After a cut, where the line at the door rests on such a message: its place, and what was said after it
+
+````text
+## Left at the door at 2026-11-11 09:08 UTC, by the session before this cut
+
+- N1 (session): not carried here, since it rests on a message that looks like it holds a key or looks so itself; `labels` gives it.
+
+Said after this line: 1 message, `33333333`. The latest of each voice, as history:
+> `33333333`, the person: And oil the mast.
+````
+
 ## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and apart from it
 
 ````text

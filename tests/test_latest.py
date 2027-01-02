@@ -342,7 +342,8 @@ def test_a_refusal_resting_on_a_long_latest_message_crosses_whole_and_its_ask_is
 
 def test_a_labelled_message_that_may_not_be_named_unasked_is_given_nowhere(tmp_path):
     """What rests on a message changes nothing of whether it may be named: one noted as looking like it holds a
-    key is not given after the line, long or short, and its label is carried by its own sentence."""
+    key is not given after the line, long or short. Its label was carried by its own sentence, which may repeat
+    what the message holds: it is named by its key alone now (see tests/test_flagged_labels.py)."""
     for at, text in enumerate(("c" * 620 + " " + CORRECTION, CORRECTION)):
         crossings = home_of(tmp_path / str(at), first=[his(F, 20, text), own(G, 21, HELD)])
         leave(crossings, "Prepare a build.", D, 10)
@@ -351,7 +352,8 @@ def test_a_labelled_message_that_may_not_be_named_unasked_is_given_nowhere(tmp_p
         made = frame.compose(crossings, session=FIRST)
         assert f"{AFTER}2 messages.{LATEST}\n{session(G, HELD)}\n" in made, at
         assert CORRECTION not in made and frame.ABOVE not in made and f"`{F}`" not in made, at
-        assert f"The build is prepared as asked. [{F}]" in made, at
+        assert "The build is prepared as asked." not in made, at
+        assert "1 label is named by key alone, since it rests on a message that looks like it holds a key" in made, at
 
 
 def test_a_turn_that_holds_a_message_given_after_the_line_is_not_set_beside_a_sentence_too(tmp_path):

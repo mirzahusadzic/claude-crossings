@@ -772,6 +772,42 @@ def _beyond(rest: list[dict], by_count: bool) -> str:
     )
 
 
+# What a frame says in the place of the line at the door where that line is one of the labels it names by key alone
+# (see `_withheld`): the reason, and where the line is given whole.
+WITHHELD_LINE = (
+    "not carried here, since it rests on a message that looks like it holds a key or looks so itself; "
+    "`labels` gives it."
+)
+
+
+def _withheld(rows: list[dict], flagged: set) -> set[str]:
+    """The keys of the labels a frame does not carry by their sentences. A label is written about the messages it
+    rests on, so its sentence may repeat what one of them holds: where it rests on a message noted as looking like
+    it holds a key or a password (`flagged`, by the ids the home noted, see store.flagged), or on a text pasted into
+    such a message, the frame names it by its key and carries no word of it. So it does a label whose own sentence
+    looks so (store.secret), whatever it rests on.
+
+    A refusal, a judgment of one and a silencing are none of these: every family that stands crosses whole, by the
+    session's own reason, and the ask it rests on is never quoted where it is flagged (see `_quotable`). What the
+    session asks of the door itself, as `labels`, `find` or `look`, gives every one of these labels whole: only a
+    frame, which nobody asked for, leaves their sentences out.
+
+    A stack stands for the lines beneath it, in a sentence written over them, which may repeat what one of them
+    says: a stack is withheld too where a line beneath it is, at either depth, since stacks go two deep."""
+
+    def on_flagged(row: dict) -> bool:
+        return any(anchor.partition("+")[0][:8] in flagged for anchor in row["anchors"])
+
+    found = {
+        row["id"] for row in rows if row["kind"] not in store.FAMILY and (on_flagged(row) or store.secret(row["text"]))
+    }
+    while True:
+        above = {row["id"] for row in rows if row["id"] not in found and found & set(row["beneath"])}
+        if not above:
+            return found
+        found |= above
+
+
 def _composed(
     folder: Path,
     size: int | None,
@@ -843,6 +879,13 @@ def _composed(
     )
     first = store.families(rows)  # each refusal's family, by its first refusal, whoever wrote the ones between
     refusing = {row["id"] for row in rows if row["kind"] in store.FAMILY}  # whoever wrote them: see `_ties`
+    # A label that rests on a message that looks like it holds a key, or whose own sentence looks so, is not carried
+    # by its sentence (see `_withheld`). Which labels those are is found here among every label of the home, another
+    # model's too, before any is set apart: a stack of this model's may stand over a line of another's, and where
+    # that line is withheld the stack is, though the line itself is not this session's to see. Found after the
+    # other model's lines were set apart, such a stack lost sight of its line and crossed whole.
+    flagged = set(store.flagged(folder))
+    withheld = _withheld(rows, flagged)
     # Another model's lines are not this session's to carry. A line that stood beneath a stack of
     # theirs is no longer stood for by anything carried, and crosses as itself.
     rows = [
@@ -850,10 +893,25 @@ def _composed(
         for row in rows
         if row["id"] not in theirs
     ]
+    # The withheld are taken out here, before anything is fitted, so that none is a standing line, a work label or
+    # beside a sentence of the person's, and none sets a turn of the session's. One sentence names those taken out
+    # by their keys (`out_said`, below): those of this model's layer alone, since another model's are named to it
+    # nowhere. A line left at the door stays among the rows: which line is carried is chosen first, and where that
+    # one is withheld its place says so.
+    out_keys = [row["id"] for row in rows if row["id"] in withheld and row["kind"] != "next"]
+    # A line that stood beneath a stack now withheld is stood for by nothing the frame carries, and crosses as
+    # itself, unless it is withheld too.
+    rows = [
+        {**row, "state": "carried"} if row["state"] == "cooled" and row["parent"] in withheld else row
+        for row in rows
+        if row["id"] not in withheld or row["kind"] == "next"
+    ]
 
     def line(row: dict) -> str:
         again = " (to be written again: a line beneath it changed)" if row["state"] == "misaligned" else ""
-        return f"- {row['id']} ({store.owner(row['whose'])}): {store.clean(row['text'])}{again} [{store.rests(row)}]"
+        said = f"- {row['id']} ({store.owner(row['whose'])}): {store.clean(row['text'])}{again}"
+        # A line at the door that is withheld stands by its key and the reason, and names nothing it rests on.
+        return said if row["id"] in withheld else f"{said} [{store.rests(row)}]"
 
     # The line of each turn set beside a sentence (see `_nested`), made once for this frame and kept: the frame is
     # laid again for every turn a standing line sets that is tried and for every row that gives way, and a turn's
@@ -895,6 +953,10 @@ def _composed(
     mine = store.left_by(db, session) if cutting else {row["id"] for row in lines}
     own = [row for row in lines if row["id"] in mine]
     door = (own or lines)[-1:]
+    # Where the line chosen is withheld, it keeps its place and its heading, and stands there by its key with the
+    # reason: no older line stands in for it, and what was said after it is given as after any line. It rests on
+    # nothing here, so it quotes no sentence of the person's and sets no turn.
+    door = [{**row, "text": WITHHELD_LINE, "anchors": []} if row["id"] in withheld else row for row in door]
     another = not own  # the line carried, where one is, is not the session's own
     among = [row for row in rows if row["kind"] != "next"] + door
     # A cooled line is not carried: the stack above it is, with the line's key in its brackets. A
@@ -915,9 +977,23 @@ def _composed(
             f"holds; `labels` gives {them}." if by_count else f"holds: {store.some(lost)}; `labels` gives {them}."
         )
         used += len(unheld) + 2
+    # The labels named by key alone, in one sentence with the reason, counted as `unheld` is: before the labels
+    # are fitted, so that the frame stays within its size with it.
+    out_said = ""
+    if out_keys:
+        one = len(out_keys) == 1
+        out_said = (
+            f"{len(out_keys)} label{' is' if one else 's are'} named by key alone, since "
+            f"{'it rests' if one else 'they rest'} on a message that looks like it holds a key or "
+            f"{'looks so itself' if one else 'look so themselves'}"
+        ) + (
+            f"; `labels` gives {'it' if one else 'them'}."
+            if by_count
+            else f": {store.some(out_keys)}; `labels` gives {'it' if one else 'them'}."
+        )
+        used += len(out_said) + 2
     # The person's messages of the stretch the record weighs and no label rests on, by their ids in one sentence (see
     # sample.unmarked): in a cut's frame for the session that was cut alone, and counted as `unheld` is.
-    flagged = set(store.flagged(folder))
     # An id a struck message shared with one still held: a label on it may have been marked on the one struck, and
     # whichever the record cannot tell it rests on none (see store._rested), so nothing is quoted under it.
     apart = store.outlived(folder)
@@ -1270,6 +1346,8 @@ def _composed(
             parts.append(weighs)
         if unheld:
             parts.append(unheld)
+        if out_said:
+            parts.append(out_said)
         if words and not packing:
             parts.append("## The person's own words, as they stand in the record\n\n" + "\n".join(words))
 

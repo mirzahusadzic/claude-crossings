@@ -715,14 +715,15 @@ FULL = (
     )
 )
 # The frames 9719e2f makes of the homes below, for the session that was cut, where no standing line sets a turn: as it
-# made them with the person's rows printed `(theirs)` and the fixtures' own rows saying `Day n` (see BEFORE).
+# made them with the person's rows printed `(theirs)` and the fixtures' own rows saying `Day n` (see BEFORE). The home
+# `flagged` is none of them any more: its line rests on a message noted as holding a key, and such a label is named
+# by its key alone since (tests/test_flagged_labels.py), so its frame is held to that rule below and to no digest.
 NOTHING = {
     "his": (2519, "5ccf909b041cca670fdfe30a64ea78256d55987b2d00da996cf442c54f531c34"),
     "his beneath": (2441, "4386254b95affa658f1640448e0e19dee0748e9e8c3410db19d47a5e906ec724"),
     "his stack": (2440, "3d5f53f37a727f412d26582d03a1d49156ed3d0c5e4e22046981309abb02bde9"),
     "together": (2453, "f8d14e0c2a770cf97614fa827f799434d84be519247c9bb3f8e0be26eefc5408"),
     "unresolved": (2516, "6c67d37340c054fe377cca74d9e9267145335063e65a65a019b8f5c788a6dd41"),
-    "flagged": (2520, "2d8e42ce2d1886fd6d49edfc3ed3e4de96fdeb2df7f49da71973af42991c12e1"),
     "not carried": (8956, "6c427e862cde2d8b25b502e63615d66d72fa30ca1042c1d95d79edbb8d4f9953"),
     "least": (2255, "3098eb10f998706d3d2bcf36f4a97a4990e2c3d5fe13a9ff89799708afdb17e8"),
     "new": (2534, "de3f35a0148622561057e622eceea4e0a9b883f3674b001401a696204716ce58"),
@@ -851,7 +852,7 @@ def test_a_frame_where_no_standing_line_sets_a_turn_is_the_frame_of_before(tmp_p
     """Pin: the person's line on both ends of a1000010; the person's line beneath a stack of the session's; a stack of
     the person's over the session's line on both ends, which it hides; two lines of the session's on one end each,
     stacked, which never set a turn by what they rest on together; a line beneath a sound stack, left unresolved by a
-    strike; a line on both ends of a sentence noted as holding a key; one on both ends that is not carried; and at the
+    strike; a line on both ends of a sentence noted as holding a key (named by its key alone); one on both ends that is not carried; and at the
     least size, for a new session and with no session named, a line that sets its turns at the usual size (see the
     first test of this part, on the same labels). Each frame is the
     one 9719e2f made, by length and digest, and the one made without turns; and in the home on this computer, which
@@ -893,7 +894,14 @@ def test_a_frame_where_no_standing_line_sets_a_turn_is_the_frame_of_before(tmp_p
         size = frame.LEAST if name == "least" else 9000
         on = framed(crossings, size)
         assert on == framed(crossings, size, turns=False) and not nested(on), name
-        assert digest(on) == NOTHING[name], name
+        if name == "flagged":  # the line on a sentence noted as holding a key: by its key alone, with the reason
+            assert COUNTING not in on and "made-up-tove" not in on, name
+            assert "1 label is named by key alone, since it rests on a message that looks like it holds a key" in on, (
+                name
+            )
+            assert ": R1; `labels` gives it." in on, name
+        else:
+            assert digest(on) == NOTHING[name], name
     least = homes["least"]
     assert digest(frame.compose(least, new=True)) == NOTHING["new"] and digest(frame.compose(least)) == NOTHING["none"]
     with set_to(CROSSING_OURS=str(tmp_path / "ours")):

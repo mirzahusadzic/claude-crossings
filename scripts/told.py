@@ -422,6 +422,29 @@ def in_a_dialog() -> tuple[str, str, str, str]:
     return among, made_up(*answered_at(7)), made_up(*answered_at(7), at="09:09:30"), made_up(*answered_at(7), at="")
 
 
+def named_by_key() -> tuple[str, str]:
+    """What a cut's frame says of the labels it names by key alone, in two homes of their own. The first: a work
+    label and a standing line rest on a message that looks like it holds a key, and one sentence names both by their
+    keys. The second, from the line at the door on: that line rests on such a message, so its place gives its key
+    and the reason, and what was said after it follows as after any line."""
+    login = row("user", "11111111", 6, "The yard's portal: password: a-made-up-word")
+
+    def made_up(*later: dict) -> Path:
+        return home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)), [*ROWS, login, *later])[0]
+
+    first = made_up(text_row("22222222", 7, "Noted."))
+    store.mark(first, "next", "session", "Find out whether the grey paint has been bought.", [D], day=DAY)
+    store.mark(first, "work", "session", "The yard's portal is set up.", ["11111111"], day=DAY)
+    store.mark(first, "relation", "session", "The person trusts the yard.", ["11111111"], day=DAY)
+    whole = frame.compose(first, session=cut_session(first))
+    named = next(part for part in whole.split("\n\n") if "named by key alone" in part)
+    second = made_up(text_row("22222222", 7, "Noted."), row("user", "33333333", 9, "And oil the mast."))
+    store.mark(second, "next", "session", "Send the portal's login to the yard tomorrow.", ["11111111"], day=DAY)
+    (second / "reached.jsonl").write_text('{"at":"2026-11-11T09:08:00Z","verb":"mark","ids":["N1"]}\n')
+    made = frame.compose(second, session=cut_session(second))
+    return named, made[made.index("## Left at the door") : made.index("\n\n## Standing")]
+
+
 def text_row(uid: str, minute: int, text: str) -> dict:
     """A made-up message of the session's, of these words alone."""
     return row("assistant", uid, minute, [{"type": "text", "text": text.strip()}])
@@ -700,6 +723,10 @@ def page() -> str:
         "## After a cut, where the latest answered dialog is not among the latest messages: answered after the line "
         "with no message since, answered before the line was left, and where the frame cannot tell which was first\n\n"
         + "\n\n".join(fenced(each) for each in in_a_dialog()[1:]),
+        "## After a cut, where labels rest on a message that looks like it holds a key: the sentence that names them "
+        "by their keys\n\n" + fenced(named_by_key()[0]),
+        "## After a cut, where the line at the door rests on such a message: its place, and what was said after "
+        "it\n\n" + fenced(named_by_key()[1]),
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "
         "as `crossing` gives the frame, with the sentence it says after the frame and apart from it\n\n"
         + fenced(nesting()),

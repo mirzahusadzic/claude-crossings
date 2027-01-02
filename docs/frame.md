@@ -40,7 +40,7 @@ A frame holds these parts, in this order. Most are there only where the store ha
 5. **The packed part.** In a cut's frame for the session that was cut, the person's sentences, each with what the session told of it. The session's turns the line at the door or a standing line sets stand beside them.
 6. **What the session declined**, where it is not packed. It is a part of its own, a line a family.
 7. **The work.** The labels about the work, newest first, up to 90% of the frame. Then older ones, in the room left: one that does not fit is passed over, and each older one that fits is carried. In a packed frame, only those that no quoted sentence stands beside.
-8. **What it leaves out.** By key, the standing lines that did not fit, and how many more labels the store holds. Then the sentence of what the record weighs, and the labels that rest on what the archive no longer holds.
+8. **What it leaves out.** By key, the standing lines that did not fit, and how many more labels the store holds. Then the sentence of what the record weighs, the labels that rest on what the archive no longer holds, and those named by key alone.
 9. **The person's own words**, where the frame is not packed. A few, each by its id.
 10. **The count.** How many messages and labels the store holds, from which day to which.
 
@@ -157,6 +157,25 @@ A frame carries a stack in place of the lines beneath it.
 - **A stack.** The frame carries its top, with the keys of its lines in its brackets.
 - **A misaligned stack.** It crosses with its lines, and says it is to be written again.
 - **An unresolved label.** It is named by its key, and not carried.
+
+#### Labels named by key alone
+
+A label is written about the messages it rests on, so its sentence may repeat what one of them holds. A frame, which nobody asked for, carries no sentence of a label that rests on a message that looks like it holds a key ([Privacy](privacy.md#a-message-that-looks-like-a-secret)).
+
+- **Named, with the reason.** One sentence names such labels by their keys and says why. `labels` gives each whole.
+- **A pasted text.** A label that rests on a text pasted into such a message is named the same way.
+- **A label that looks so itself.** So is a label whose own sentence looks like it holds a key, whatever it rests on.
+- **A stack above one.** It is named the same way, at either depth, since its sentence is written over its lines. A sound line beneath it crosses as itself.
+- **Another model's line.** A stack is kept out also where the line beneath it is another model's. The frame names only the keys of this model's layer.
+- **The line at the door.** Where it is such a label, its heading stands over its key and the reason, and no older line stands in for it. What was said after it is still given.
+- **A refusal.** It still crosses whole. Its sentence is the session's own reason, and the ask it rests on is never quoted.
+- **Through the door.** `labels`, `find`, `look` and `thread` give every such label whole, since the session asked.
+
+It reads like this:
+
+```text
+2 labels are named by key alone, since they rest on a message that looks like it holds a key or look so themselves: W2, R2; `labels` gives them.
+```
 
 ---
 

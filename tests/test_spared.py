@@ -169,7 +169,10 @@ def test_a_frame_passes_over_a_message_noted_as_looking_like_a_key(tmp_path):
     text = frame.compose(crossings)
     assert "made-up-gate" not in text and f"`{KEYED}`:" not in text
     assert f"- `{PLAIN}`: The winch handle is under the seat." in text  # another of the person's, quoted in its place
-    assert "The gate is locked at night." in text  # the label resting on it is carried by its own sentence
+    # The label resting on it was carried by its own sentence, which is written about that message and may repeat
+    # what it holds: it is named by its key alone now (see tests/test_flagged_labels.py), and the other is carried.
+    assert "The gate is locked at night." not in text and "The winch handle has its place." in text
+    assert "1 label is named by key alone, since it rests on a message that looks like it holds a key" in text
 
 
 def test_a_frame_whose_one_word_would_be_a_flagged_message_quotes_none(tmp_path):
@@ -178,7 +181,9 @@ def test_a_frame_whose_one_word_would_be_a_flagged_message_quotes_none(tmp_path)
     store.build(crossings)
     store.mark(crossings, "next", "session", "Mind the gate.", [KEYED])
     text = frame.compose(crossings)
-    assert "Mind the gate." in text and "made-up-gate" not in text
+    # The line rests on that message, so it stands by its key with the reason, and none of its words is carried.
+    assert "Mind the gate." not in text and "made-up-gate" not in text
+    assert "- N1 (session): not carried here, since it rests on a message that looks like it holds a key" in text
     assert "## The person's own words" not in text
 
 

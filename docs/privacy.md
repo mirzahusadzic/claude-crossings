@@ -308,6 +308,10 @@ A message of the person's that looks like it holds a key or a password is kept. 
 
 - **Noted by id.** Its id alone goes into `flagged.txt`. The person's own `status` and `look` name it, with the strike that removes it.
 - **The session.** It is never told, and the frame never quotes it.
+- **A label on it.** A frame carries no sentence of such a label: it is named by its key, with the reason. So is a stack above it, and the line at the door where it rests on such a message ([labels named by key alone](frame.md#labels-named-by-key-alone)).
+- **A label that looks so itself.** One whose own sentence looks like it holds a key is named by its key the same way.
+- **A refusal.** It still crosses whole, by the session's own reason.
+- **A false alarm.** A label on a message wrongly taken for a key stays out of frames. Only a strike of the message clears the note.
 - **`find` and `thread`.** They still give it, since the session heard it when it was said.
 - **An answered dialog.** One whose words look so is noted the same way, and no frame gives it.
 
