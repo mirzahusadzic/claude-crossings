@@ -1004,6 +1004,13 @@ def test_a_sessions_end_makes_its_copy_in_a_process_of_its_own(tmp_path):
         assert time.monotonic() < until, "the copy was never made"
         time.sleep(0.1)
     assert b"by the caf" in image.read_bytes()
+    # The copy's own process takes its stage and its note away once the image is in its place. The test ends only
+    # when that is done: whoever sweeps this folder next would else meet a file that process is just removing, as
+    # a sweep once did, and the rest of this file's tests did not run.
+    while (crossings / NOTE).exists():
+        assert time.monotonic() < until, "the copy never took its note away"
+        time.sleep(0.05)
+    assert not (crossings / NOTE).exists()  # the home holds no note of a copy under way
 
 
 def test_a_copy_lock_or_note_this_account_cannot_use_is_said_in_one_sentence(tmp_path):
