@@ -381,7 +381,9 @@ def after_the_line() -> tuple[str, str, str, str]:
     hull = "Paint the hull grey, as we said in spring, and the deck with it. " * 6 + "No: paint it white."
     fourth = made_up(row("user", "11111111", 6, hull), text_row("22222222", 7, "Held."))
     left(fourth)
-    store.mark(fourth, "work", "session", "The hull is to be painted, and the deck with it.", ["11111111"], day=DAY)
+    store.mark(
+        fourth, "work", "session", "The hull is to be painted white, and the deck with it.", ["11111111"], day=DAY
+    )
     whole = frame.compose(first, session=cut_session(first))
     return whole, from_the_line(second), from_the_line(third), from_the_line(fourth, to_the_label=True)
 
@@ -418,7 +420,7 @@ def in_a_dialog() -> tuple[str, str, str, str]:
         return made[made.index("## Left at the door") : made.index("\n\n## Standing")]
 
     white = row("user", "11111111", 6, "Correction: the yard is not to buy any paint yet.")
-    among = made_up(white, *answered_at(7), text_row("22222222", 8, "Held. The yard is told to buy the white."))
+    among = made_up(white, *answered_at(7), text_row("22222222", 8, "Held. White it is, and the yard is told to wait."))
     return among, made_up(*answered_at(7)), made_up(*answered_at(7), at="09:09:30"), made_up(*answered_at(7), at="")
 
 

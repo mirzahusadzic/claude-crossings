@@ -526,7 +526,7 @@ Said after this line: 2 messages, `11111111` to `22222222`. The latest of each v
      ↳ N1: the line at the door
      ↳ W1 (both): The hull is to be painted grey in spring. [dddddddd, eeeeeeee]
 - `11111111`: the person's latest message, given above.
-     ↳ W2 (session): The hull is to be painted, and the deck with it. [11111111]
+     ↳ W2 (session): The hull is to be painted white, and the deck with it. [11111111]
 ````
 
 ## After a cut, where the person answered a question in a dialog after the session's own line: the line at the door, and the answered dialog among the latest messages
@@ -539,7 +539,7 @@ Said after this line: 2 messages, `11111111` to `22222222`. The latest of each v
 Said after this line: 2 messages, `11111111` to `22222222`. The latest of each voice and the latest answered dialog, as history:
 > `11111111`, the person: Correction: the yard is not to buy any paint yet.
 > `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
-> `22222222`, the session: Held. The yard is told to buy the white.
+> `22222222`, the session: Held. White it is, and the yard is told to wait.
 ````
 
 ## After a cut, where the latest answered dialog is not among the latest messages: answered after the line with no message since, answered before the line was left, and where the frame cannot tell which was first

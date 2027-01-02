@@ -129,7 +129,7 @@ It reads like this, after the line and before it:
 Said after this line: 2 messages, `a1b2c3d4` to `e5f6a7b8`. The latest of each voice and the latest answered dialog, as history:
 > `a1b2c3d4`, the person: Correction: the yard is not to buy any paint yet.
 > `c3d4e5f6`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
-> `e5f6a7b8`, the session: Held. The yard is told to buy the white.
+> `e5f6a7b8`, the session: Held. White it is, and the yard is told to wait.
 ```
 
 ```text
