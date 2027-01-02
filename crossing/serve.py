@@ -44,13 +44,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from crossing import door, layer, record, store  # noqa: E402
 
 VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")  # the newest first; a client is answered in its own if known
+# The lengths what a session is told is held to, in characters. The harness cuts a server's instructions at 4,096
+# and tells the model nothing of it, and a long listing crowds a session's context before it has said a word. Each
+# is held far below that, so that a sentence added is weighed first: it fits, or another gives way for it. The
+# tests hold every one of them (tests/test_serve.py), so a sentence that does not fit fails there and not in a
+# session.
+INSTRUCTED = 1600  # the instructions, in either form: started by the plugin, or given alone to another harness
+LISTED = 5900  # the tools' listing, whole, as the server gives it
+DESCRIBED = 260  # one tool's description
+DESCRIBED_FOR = 400  # the description of `mark` and of `leave`, which also say what a label is for (store.FOR)
 # What a session is told of the door when it starts, with or without a frame. It names the
 # handles that exist and no other, and it says what happens by itself and what does not:
 # nothing else tells a session that the archive keeps itself and that labels do not.
+# What to mark and when to leave a line are said in sentences of their own, a thought each: a decision or a checked
+# result as it happens, and a line when the next step changes or the work ends, since a cut can come unannounced.
+# "As the work goes" said neither what nor when.
+# That a session never saves what is said is no longer said here: "kept by itself" holds it, and the welcome note
+# (hook.welcome) still says it in those words, once, to a session that meets Crossings for the first time.
+# Who the line is for is no longer said here either: the description of `leave`, below, says it where the line is
+# left ("for the session after the next cut"), and the sentence after this one says why it cannot wait.
 KEPT = (
-    "What is said is kept by itself, up to the moment you call: you never save it. Labels are not made by "
-    "themselves: `mark` them as the work goes, and `leave` a line for the session that wakes after the next "
-    "cut, since a cut can come unannounced. Lines can be stacked into fewer: `mark` a label that rests on "
+    "What is said is kept by itself, up to each call. You write the labels. `mark` decisions and checked results "
+    "as they happen. `leave` a line when the next step changes or the work ends. A cut can come unannounced. "
+    "Lines can be stacked into fewer: `mark` a label that rests on "
     "them, and the frame then carries the one. Something you declined can be marked too, as a label of the kind "
     "refused that rests on the message that asked for it: the next session is given the request and your reason. "
     "It may judge the refusal again, with another refused label that rests on the refusal's id. Each rests also "
@@ -75,7 +91,9 @@ def instructions() -> str:
         + "After a cut, reach here for what your context no longer holds: `look` shows the room and needs no word; "
         "`labels`, `find` and `thread` go on from there; `crossing`: the frame the next session would be given if "
         "the cut came now. Reach when the conversation calls for it, never to show "
-        "that something is held. What the person told you in confidence is left alone until they bring it up; "
+        # An id names a message to the door's tools. To the person it says nothing: they are told what was said.
+        "that something is held. Use message ids only with these tools: to the person, say what was said. "
+        "What the person told you in confidence is left alone until they bring it up; "
         "where you cannot tell whether something was said in confidence, treat it as if it was."
     )
 
@@ -171,9 +189,12 @@ TOOLS = [
     ),
     tool(
         "leave",
-        "Leave a line for the session after the next cut: a few sentences on where things stand, what is open "
-        "and what the work is for. It rests on the ids of messages, among them the one where the person said "
-        "what for. Only the newest is carried. " + store.FOR,
+        # A line is asked for its evidence too, so that the session after the cut can check what the line says
+        # and need not take it on trust. The purpose of the work is still asked for. How long a line is to be, the
+        # `sentence` below still says: a few short sentences.
+        "Leave a line for the session after the next cut: where things stand, "
+        "what is open and what the work is for. Name the evidence. It rests on the ids of messages, among them "
+        "the one where the person said what for. Only the newest is carried. " + store.FOR,
         ("sentence", "anchors"),
         sentence={
             "type": "string",
@@ -306,6 +327,23 @@ def call(name: str, given: dict) -> tuple[str, bool]:
     # The frame is given as the door makes it, to the last character; every other answer as its words.
     said = out.getvalue() if name == "crossing" else out.getvalue().strip()
     return said or "Nothing came back.", code != 0 and name not in ("mark", "leave")
+
+
+def overlong(started: str = "", alone: str = "") -> list[str]:
+    """What of the words a session is told is as long as the length it is held to, or longer, each by its name; none
+    where all of it is within. The instructions are measured in both forms, as the server gives them started by the
+    plugin (`started`) and given alone to another harness (`alone`); every tool's description by its own limit,
+    DESCRIBED_FOR for `mark` and `leave` and DESCRIBED for any other; and the tools' listing whole. It is the one
+    place the lengths are checked against the limits named above, and the tests hold it to say nothing."""
+    found = [
+        name
+        for name, text in (("the instructions", started), ("the instructions alone", alone))
+        if len(text) >= INSTRUCTED
+    ]
+    for one in TOOLS:
+        limit = DESCRIBED_FOR if one["name"] in ("mark", "leave") else DESCRIBED
+        found += [one["name"]] if len(one["description"]) >= limit else []
+    return found + (["the listing"] if len(json.dumps(TOOLS)) >= LISTED else [])
 
 
 def handle(request: dict) -> dict | None:

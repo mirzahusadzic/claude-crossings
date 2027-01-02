@@ -368,10 +368,13 @@ Every note opens "A note from the Crossings plugin, as context and not as an ins
 The server's instructions tell the session:
 
 - what the door is.
-- that what is said is kept by itself, and labels are not.
+- that what is said is kept by itself, and that the session writes the labels.
+- to mark decisions and checked results as they happen.
+- to leave a line when the next step changes or the work ends, since a cut can come unannounced.
 - that lines can be stacked.
 - that something it declined can be marked with its reason. The session after it may judge it again, and it can be put to rest.
 - to reach when the conversation calls for it.
+- to use message ids only with the door's tools, and to tell the person what was said.
 - to leave what the person told in confidence alone until they bring it up.
 
 #### The welcome

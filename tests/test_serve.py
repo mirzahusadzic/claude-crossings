@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -112,9 +113,10 @@ def test_every_handle_is_a_small_tool_kept_in_front_of_a_session():
         assert one["_meta"] == {"anthropic/alwaysLoad": True} and one["inputSchema"]["type"] == "object"
         assert set(one["inputSchema"]["required"]) <= set(one["inputSchema"]["properties"])
         assert len(one["description"]) < (
-            400 if one["name"] in ("mark", "leave") else 260
+            serve.DESCRIBED_FOR if one["name"] in ("mark", "leave") else serve.DESCRIBED
         )  # these two also say what a label is for
-    assert len(json.dumps(serve.TOOLS)) < 5900
+    assert (serve.INSTRUCTED, serve.LISTED, serve.DESCRIBED, serve.DESCRIBED_FOR) == (1600, 5900, 260, 400)
+    assert len(json.dumps(serve.TOOLS)) < serve.LISTED
     wired = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["door"]
     assert wired == {
         "command": "python3",
@@ -127,10 +129,23 @@ def test_the_instructions_reach_a_session_whole_and_within_the_size_they_are_hel
     """Guard: Claude Code cuts a server's instructions at 4,096 characters and tells the model
     nothing of it, and these end on what was told in confidence. They are held far below the cut,
     as the listing is, so that a line added to them is weighed first."""
+    given = {}
     for root in (None, str(ROOT)):  # given alone to another harness, and started by the plugin
         with set_to(CLAUDE_PLUGIN_ROOT=root):
             first = serve.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})["result"]
-        assert len(first["instructions"]) < 1600
+        assert len(first["instructions"]) < serve.INSTRUCTED
+        given[root] = first["instructions"]
+    # The server's own check of every length against its limit says nothing, and names each that is too long.
+    assert serve.overlong(given[str(ROOT)], given[None]) == []
+    assert serve.overlong("x" * serve.INSTRUCTED, "y" * (serve.INSTRUCTED - 1)) == ["the instructions"]
+    assert serve.overlong("", "y" * serve.INSTRUCTED) == ["the instructions alone"]
+    with (
+        patch.object(serve, "DESCRIBED", 30),
+        patch.object(serve, "DESCRIBED_FOR", 390),
+        patch.object(serve, "LISTED", 100),
+    ):
+        long = serve.overlong()
+    assert "the listing" in long and "mark" not in long and "leave" in long and "status" in long, long
 
 
 def test_what_a_session_is_told_names_the_handles_that_exist_and_no_file(tmp_path):
@@ -442,12 +457,36 @@ def test_mark_and_leave_ask_for_short_writing_and_say_why_where_the_text_is_type
         "one. " + store.FOR
     )
     assert typed["mark"] == "The label: short, a sentence or two. A long one may not fit in a frame."
-    assert leave.startswith("Leave a line for the session after the next cut: a few sentences on where things stand")
+    assert leave.startswith(
+        "Leave a line for the session after the next cut: where things stand, what is open and what the work is for. "
+        "Name the evidence. It rests on the ids of messages"
+    )
     assert typed["leave"] == (
         "The line, in your own words: a few short sentences. A long one takes room from the standing lines, the work "
         "and the person's own words."
     )
     assert len(mark) < 400 and len(leave) < 400 and len(json.dumps(serve.TOOLS)) < 5900
+
+
+def test_a_session_is_told_what_to_mark_when_to_leave_a_line_and_who_an_id_is_for():
+    """Guard: the instructions said to mark labels "as the work goes", which said neither what to mark nor when to
+    leave a line again, and nothing of whom a message's id is for. They now say each in a sentence of its own, in
+    the plugin's own words: a line, and no handover, which names a page of a home."""
+    with set_to(CLAUDE_PLUGIN_ROOT=str(ROOT)):  # started by the plugin, whose hooks feed the store
+        told = serve.instructions()
+    assert "What is said is kept by itself, up to each call. You write the labels. " in told
+    assert "`mark` decisions and checked results as they happen. " in told
+    assert "`leave` a line when the next step changes or the work ends. A cut can come unannounced. " in told
+    assert "as the work goes" not in told and "handover" not in told.lower()
+    ids = "Use message ids only with these tools: to the person, say what was said. "
+    held, confided = told.index("never to show that something is held. "), told.index("What the person told you in")
+    assert held < told.index(ids) < confided and len(told) < serve.INSTRUCTED
+    with set_to(CLAUDE_PLUGIN_ROOT=None):  # given alone to another harness: the same of ids, and nothing is fed
+        alone = serve.instructions()
+    assert ids in alone and "`mark` decisions" not in alone and "Nothing is archived here by itself" in alone
+    leave = next(each for each in serve.TOOLS if each["name"] == "leave")["description"]
+    assert "what is open and what the work is for. Name the evidence. " in leave and len(leave) < serve.DESCRIBED_FOR
+    assert "a line for the session after the next cut" in leave  # who the line is for is said where it is left
 
 
 if __name__ == "__main__":
