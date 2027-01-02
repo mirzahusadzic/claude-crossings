@@ -99,6 +99,13 @@ ANOTHER = "## Left at the door by another session"
 AFTER = "Said after this line"
 NO_LINE = "No line at the door rests on a message of the session that was cut. Said in the stretch this cut ended"
 LATEST = " The latest of each voice, as history:"
+# The same, where the session's latest answered dialog stands among them; and what heads that dialog where it does not:
+# it was answered after the session's own line and no message was said since (ASKED_AFTER), before that line was left
+# (ASKED_BEFORE), or the frame cannot tell which, or the session left no line of its own (ASKED).
+LATEST_ASKED = " The latest of each voice and the latest answered dialog, as history:"
+ASKED_AFTER = "Answered in a dialog after this line, as history:"
+ASKED_BEFORE = "Answered in a dialog before this line, as history:"
+ASKED = "The latest answered dialog of the session that was cut, as history:"
 # What stands beside a label in place of the words of the person's latest message, where they are given after the
 # line or in the stretch's own part: the frame quotes that message whole or names it, and never cuts it.
 ABOVE = "the person's latest message, given above."
@@ -242,6 +249,13 @@ def compose(
     room after the standing lines and before the work, and give way to a family of refusals after the work and
     before a standing line; the person's is not named among the weighed and unmarked. A frame for no session, and
     one for a new session, say of the line what they said before.
+
+    The same frame carries the latest answered dialog of the session that was cut (see `_answered`): a question it
+    put to the person in a dialog with the answer it was given, as history, and neither voice's message. It
+    stands among the latest messages in the order said, or, where it is older than the line or no message was said
+    since, in a part of its own right after them, under words that say which. It is given whole up to HISTORY
+    characters or named with its length, never cut, and takes and gives its room between the two voices. No other
+    frame carries one.
 
     A cut's frame for a named session sets beside a sentence of the person's the session's turn right before it or
     right after it, where the line at the door rests on both (see `_ties`), or where a standing line carried here
@@ -437,19 +451,53 @@ def _latest(folder: Path, db, spoke: list, hushed: set, lifted: bool = False) ->
             rested = db.execute("select 1 from anchor where uuid = ? limit 1", (last["uuid"],)).fetchone()
             left = bool(rested) and not (theirs and (lifted or len(text) > WORDS))
             found.append(
-                {"seq": last["seq"], "id": last["id"], "theirs": theirs, "text": text, "held": held, "left": left}
+                {
+                    "seq": last["seq"],
+                    "id": last["id"],
+                    "theirs": theirs,
+                    "asked": False,
+                    "rank": 2 if theirs else 0,
+                    "at": last["at"],
+                    "text": text,
+                    "held": held,
+                    "left": left,
+                }
             )
     return sorted(found, key=lambda each: each["seq"])
+
+
+def _answered(folder: Path, db, session: str) -> dict | None:
+    """The latest answered dialog of the session that was cut, as a cut's frame gives it beside the latest messages
+    (see `_latest`); or None where it has none that may be offered unasked (store.asked_last). It is the question the
+    session put to the person in a dialog with the answer it was given, in words on one line, and neither voice's
+    message: the answer is a decision, which a line left at the door may not have taken up, so it crosses whichever
+    was first, at every cut of its session until a newer one is answered. In the room it ranks between the two voices:
+    quoted after the person's latest message and before the session's, and giving way after the session's."""
+    held = store.asked_last(folder, db, session)
+    if held is None:
+        return None
+    return {
+        "seq": None,
+        "id": held["id"],
+        "theirs": False,
+        "asked": True,
+        "rank": 1,
+        "at": held["at"],
+        "text": store.one_line(held["text"]),
+        "held": False,
+        "left": False,
+    }
 
 
 def _history(each: dict, quote: bool) -> str:
     """One of the latest messages after the line (see `_latest`) as a cut's frame gives it: named by its id and whose
     it is, and, with `quote`, in its words. The person's is quoted whole or not at all, since a late word can turn
-    the first ones around: one longer than HISTORY, or one there is no room for, is named with its length. The
+    the first ones around: one longer than HISTORY, or one there is no room for, is named with its length. So is
+    an answered dialog (see `_answered`), its question and its answer together or neither. The
     session's is quoted up to WORDS characters and marked where it is cut; one the frame holds to its id is named
     and never quoted."""
-    if each["theirs"]:
-        head = f"> `{each['id']}`, the person: "
+    if each["theirs"] or each["asked"]:
+        head = f"> `{each['id']}`, {'an answered dialog' if each['asked'] else 'the person'}: "
         if quote and len(each["text"]) <= HISTORY:
             return head + each["text"]
         return head + f"{len(each['text']):,} characters, which `thread` gives whole."
@@ -897,20 +945,45 @@ def _composed(
     voices = _latest(folder, db, spoke, hushed, lifted)
     latest = [each for each in voices if not each["left"]]
     labelled = "".join(quoted(each) for each in voices if each["left"] and each["theirs"])
+    # The latest answered dialog of the session that was cut crosses with them, whichever was first, it or the line
+    # (see `_answered`). Answered after the session's own line, or in the stretch its cut ended, it stands among the
+    # latest messages in the order said. Where none of those was said since, or it is older than the line, or the
+    # frame cannot tell, it has a part of its own right after, under what says which (`aside`).
+    dialog = _answered(folder, db, session) if cutting else None
+    aside = ""
+    if dialog:
+        moment = store.off.moment(dialog["at"])
+        from_when = store.off.moment(spoke[0]["at"]) if lone and spoke else at
+        timed = moment is not None and from_when is not None
+        if timed and spoke and (moment >= from_when if lone else moment > from_when):
+            times = [store.off.moment(each["at"]) for each in latest]  # one that bears no time stands before it
+            later_ones = [n for n, when in enumerate(times) if when is not None and when > moment]
+            latest.insert(later_ones[0] if later_ones else len(latest), dialog)
+        else:
+            aside = ASKED if lone or not timed else ASKED_AFTER if moment > from_when else ASKED_BEFORE
+            latest.append(dialog)
+    listed = [n for n, each in enumerate(latest) if not (each["asked"] and aside)]  # those given beneath the sentence
     said_last = [_history(each, False) for each in latest]
     after_ids = {each["id"] for each in latest}  # given here, and so set beside no sentence as a turn (below)
     if not cutting:
         spoken = store.said_after(folder, db, at, by_count)
-    elif latest or not lone:
-        spoken = store.said_of(folder, db, spoke, NO_LINE if lone else AFTER, by_count) + (LATEST if latest else "")
+    elif listed or not lone:
+        tail_words = LATEST_ASKED if dialog and not aside else LATEST
+        spoken = store.said_of(folder, db, spoke, NO_LINE if lone else AFTER, by_count)
+        spoken += tail_words if listed else ""
     else:
         spoken = ""  # no line of its own and no message that may be named: nothing is said of the stretch
 
     def trailing() -> str:
         """The sentence of what was said after the line, with the latest messages as they stand now."""
-        return "\n".join([spoken, *said_last])
+        return "\n".join([spoken, *(said_last[n] for n in listed)])
+
+    def answered() -> str:
+        """The latest answered dialog in its own part, as it stands now, where it is not among the latest messages."""
+        return aside + "\n" + said_last[-1]
 
     used += len(trailing()) + 2 if spoken else 0
+    used += len(answered()) + 2 if aside else 0
     # The person's latest message is named above, so the sentence of the unmarked does not name it again.
     given = {each["id"] for each in latest if each["theirs"]}
 
@@ -1015,13 +1088,13 @@ def _composed(
     # The first pass over the work stops at the first that does not fit.
     kept_standing = fit(standing, int(size * STANDING), passing=True)
     # The latest messages after the line are quoted here, after the standing lines and before the work: the
-    # person's first, then the session's, each where its words fit the room left. One that does not fit stays
-    # named, and so does every one in a frame made again by count, which was too long as it stood; but words no
-    # longer than what names them are given at any size.
-    for persons in (True, False):
+    # person's first, then the answered dialog, then the session's, each where its words fit the room left. One
+    # that does not fit stays named, and so does every one in a frame made again by count, which was too long as
+    # it stood; but words no longer than what names them are given at any size.
+    for rank in (2, 1, 0):  # the person's, the answered dialog, the session's
         for at_n, each in enumerate(latest):
             extra = len(_history(each, True)) - len(said_last[at_n])
-            if each["theirs"] == persons and (extra <= 0 or (not by_count and used + extra <= size)):
+            if each["rank"] == rank and (extra <= 0 or (not by_count and used + extra <= size)):
                 used += extra
                 said_last[at_n] = _history(each, True)
     kept_work = fit(work, int(size * WORK))
@@ -1149,6 +1222,8 @@ def _composed(
             parts.append(_headed(ANOTHER if another else arrival["door"], stamp) + "\n\n" + door_line + beneath)
         if lone and spoken:
             parts.append(trailing())
+        if aside:
+            parts.append(answered())
         if kept_standing:
             parts.append(arrival["standing"] + "\n\n" + "\n".join(map(line, kept_standing)))
         # The sentence of the refusals not carried follows the refusals: in their own part, where it is laid out,
@@ -1236,11 +1311,11 @@ def _composed(
 
     # Every family that stands crosses, by its sentence, whole. What it needs gives way to it, one thing at a time,
     # in this order: the work rows, the last added first, each taking along a sentence of the person's that no label
-    # carried here rests on any more; the words of the latest messages after the line, the session's first, each
-    # then named as where it did not fit; the standing lines, the newest first; the turns the line at the door
-    # sets, the last first, which are the tail of that line; the sentences quoted, the last first, each taking its
-    # turn along; and the line at the door, down to its least (DOOR). The opening can still give way (see `brief`).
-    # Only the families that stand may take the frame past its size.
+    # carried here rests on any more; the words of the latest messages after the line, the session's first, then the
+    # answered dialog's, then the person's, each then named as where it did not fit; the standing lines, the newest
+    # first; the turns the line at the door sets, the last first, which are the tail of that line; the sentences
+    # quoted, the last first, each taking its turn along; and the line at the door, down to its least (DOOR). The
+    # opening can still give way (see `brief`). Only the families that stand may take the frame past its size.
     bound = max(allowed, len(measured(False))) if kept_refused else allowed
     while kept_refused:
         over = len(measured()) - bound
@@ -1254,7 +1329,7 @@ def _composed(
             kept = [at for at, said_id in enumerate(said_ids) if said_id in resting]
             words[:], said_ids[:] = [words[at] for at in kept], [said_ids[at] for at in kept]
         elif longer:
-            going = sorted(longer, key=lambda n: latest[n]["theirs"])[0]
+            going = sorted(longer, key=lambda n: latest[n]["rank"])[0]
             said_last[going] = _history(latest[going], False)
         elif kept_standing:
             kept_standing.pop()

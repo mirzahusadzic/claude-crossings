@@ -386,6 +386,42 @@ def after_the_line() -> tuple[str, str, str, str]:
     return whole, from_the_line(second), from_the_line(third), from_the_line(fourth, to_the_label=True)
 
 
+def in_a_dialog() -> tuple[str, str, str, str]:
+    """What a cut's frame says of the latest answered dialog of the session that was cut, from the line at the door
+    on, in four homes of their own. The first: answered after the session's own line, it stands among the latest
+    messages in the order said. The second: answered after that line, with no message said since, in a part of its
+    own. The third: answered before the line was left, and carried all the same. The fourth: a line whose moment no
+    mark recorded, so that the frame cannot tell which was first."""
+    paint = "Which paint should the yard buy for the hull?"
+    question = {"question": paint, "header": "Paint", "options": [{"label": "Grey"}, {"label": "White"}]}
+    call = {
+        "type": "tool_use",
+        "id": "toolu_made_up_0001",
+        "name": transcript.DIALOG,
+        "input": {"questions": [question]},
+    }
+
+    def answered_at(minute: int) -> list[dict]:
+        result = {"type": "tool_result", "tool_use_id": "toolu_made_up_0001", "content": "The person answered."}
+        held = {"questions": [question], "answers": {paint: "White"}}
+        return [
+            row("assistant", "55555555", minute, [call]),
+            {**row("user", "66666666", minute, [result]), "toolUseResult": held},
+        ]
+
+    def made_up(*later: dict, at: str = "09:05:30") -> str:
+        crossings = home(Path(tempfile.mkdtemp(prefix="told-", dir=DATA)), [*ROWS, *later])[0]
+        store.mark(crossings, "next", "session", "Find out whether the grey paint has been bought.", [D], day=DAY)
+        if at:
+            (crossings / "reached.jsonl").write_text(f'{{"at":"2026-11-11T{at}Z","verb":"mark","ids":["N1"]}}\n')
+        made = frame.compose(crossings, session=cut_session(crossings))
+        return made[made.index("## Left at the door") : made.index("\n\n## Standing")]
+
+    white = row("user", "11111111", 6, "Correction: the yard is not to buy any paint yet.")
+    among = made_up(white, *answered_at(7), text_row("22222222", 8, "Held. The yard is told to buy the white."))
+    return among, made_up(*answered_at(7)), made_up(*answered_at(7), at="09:09:30"), made_up(*answered_at(7), at="")
+
+
 def text_row(uid: str, minute: int, text: str) -> dict:
     """A made-up message of the session's, of these words alone."""
     return row("assistant", uid, minute, [{"type": "text", "text": text.strip()}])
@@ -659,6 +695,11 @@ def page() -> str:
         "it said in the stretch its cut ended\n\n" + fenced(after_the_line()[2]),
         "## After a cut, where a label rests on the person's latest message and the frame would cut it beside that "
         "label: the line at the door and what follows it, down to the label\n\n" + fenced(after_the_line()[3]),
+        "## After a cut, where the person answered a question in a dialog after the session's own line: the line at "
+        "the door, and the answered dialog among the latest messages\n\n" + fenced(in_a_dialog()[0]),
+        "## After a cut, where the latest answered dialog is not among the latest messages: answered after the line "
+        "with no message since, answered before the line was left, and where the frame cannot tell which was first\n\n"
+        + "\n\n".join(fenced(each) for each in in_a_dialog()[1:]),
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "
         "as `crossing` gives the frame, with the sentence it says after the frame and apart from it\n\n"
         + fenced(nesting()),

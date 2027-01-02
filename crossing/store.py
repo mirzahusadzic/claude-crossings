@@ -4271,6 +4271,27 @@ def nameable_message(folder: Path, db, row) -> bool:
     )
 
 
+def asked_last(folder: Path, db, session: str) -> sqlite3.Row | None:
+    """The latest answered dialog of one session, where it may be offered without being asked for; else None. It is
+    the newest the index holds of that session, by the order of their times. One that looks like it holds a key or a
+    password, by its words or by the note of its id, is not offered, and nor is one whose id of eight characters a
+    message or another answered dialog shares. No earlier one stands in for it: given as the latest, an earlier
+    answer could be one the later took back.
+
+    How long ago it was answered is not asked: the newest stays the latest at every cut of its session, however
+    many lines were left at the door since, until that session answers a newer one or the person strikes it. So one
+    answered long ago keeps crossing, as history and under its id, and `thread` shows when it was answered."""
+    row = db.execute("select uuid, id, at, text from asked where session = ? order by n desc limit 1", (session,))
+    row = row.fetchone()
+    if row is None or row["id"] in set(flagged(folder)) | outlived(folder) or secret(row["text"]):
+        return None
+    shared = db.execute(
+        "select (select count(*) from asked where id = ?) + (select count(*) from said where id = ?)",
+        (row["id"], row["id"]),
+    ).fetchone()[0]
+    return row if shared == 1 else None
+
+
 def ends(folder: Path, db, first: int, last: int) -> str:
     rows = db.execute("select id, text, uuid from said where seq in (?, ?) order by seq", (first, last)).fetchall()
     if not all(nameable_message(folder, db, row) for row in rows):

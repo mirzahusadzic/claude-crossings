@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from test_edges import through  # noqa: E402
 from test_store import ROWS, A, B, D, E, home, row, sweep  # noqa: E402  (and its data folder: no test reaches the real home)
 
-from crossing import off, second, store, transcript  # noqa: E402
+from crossing import frame, off, second, store, transcript  # noqa: E402
 
 K, L, M, N = "12121212", "34343434", "56565656", "78787878"  # a call, its result, and a second pair
 HULL = "Which colour should the hull be painted?"
@@ -111,7 +111,7 @@ def test_a_typed_answer_is_kept():
 
 def test_a_response_typed_in_place_of_an_answer_is_kept_with_the_questions_it_was_typed_to(tmp_path):
     """Guard: a response typed with no option picked was kept alone, and the question it answered was lost, in the
-    home. Every question the dialog asked now stands with it, each with no answer of its own
+    home and in a cut's frame. Every question the dialog asked now stands with it, each with no answer of its own
     where it got none, and the response stands after them as typed to the dialog as a whole: it is given to no one
     question, and no option that was not picked is kept beside any."""
     later = "Ask me again after the survey."
@@ -133,6 +133,8 @@ def test_a_response_typed_in_place_of_an_answer_is_kept_with_the_questions_it_wa
     assert store.exchanged(asked_file(crossings)[0]) == words
     shown = door(crossings, "thread", L, "--around", "0")
     assert "    > " + words.replace("\n", "\n    > ") in shown, shown
+    made = frame.compose(crossings, session="session-")  # in the fold too: the question crosses with the response
+    assert f"> `{L}`, an answered dialog: " + words.replace("\n", " ") in made, made
     kept = (crossings / "said" / "session-.asked").read_text(encoding="utf-8")
     for left in ("White", "Grey", "In March", "About"):  # no option that was not picked, and nothing shown beside one
         assert left not in kept and left not in shown, left

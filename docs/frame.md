@@ -35,7 +35,7 @@ A frame holds these parts, in this order. Most are there only where the store ha
 
 1. **Its opening.** What the frame is, and how a line of it is read. Then how it was made and how it leans, and six of the door's tools by name (below).
 2. **Other models.** Where other models made lines in this home, one sentence says so ([Layers](layers.md)). It names eight at most, and fewer, or only how many they are, where the frame has no room.
-3. **The line at the door.** One line left at the door, with the work labels marked after it and what was said after it (below).
+3. **The line at the door.** One line left at the door, with the work labels marked after it and what was said after it (below). In a cut's frame for the session that was cut, its latest answered dialog follows.
 4. **The standing lines.** In order, up to 80% of the frame. A line too long is passed over and each later one that fits crosses whole.
 5. **The packed part.** In a cut's frame for the session that was cut, the person's sentences, each with what the session told of it. The session's turns the line at the door or a standing line sets stand beside them.
 6. **What the session declined**, where it is not packed. It is a part of its own, a line a family.
@@ -106,6 +106,35 @@ Where a label rests on a message given so, the place beside the label reads like
 ```text
 - `a1b2c3d4`: the person's latest message, given above.
      ↳ W12 (session): The white paint is to be bought. [a1b2c3d4]
+```
+
+#### The latest answered dialog
+
+A cut's frame for the session that was cut carries that session's latest [answered dialog](store.md#an-answered-dialog), as history. The answer is a decision, and a line left after it may not have taken it up. So it crosses whichever was first, the answer or the line, at every cut of its session until a newer one is answered.
+
+- **After the line.** Answered after the session's own line, it stands among the latest messages, in the order said. The sentence above them then names it too.
+- **No message since.** Where no message was said after that line, it has a part of its own beneath it, headed as answered after the line.
+- **Before the line.** One older than the line has a part of its own too, headed as answered before it.
+- **Not known.** Where the frame cannot tell which was first, it has a part of its own whose heading says only whose it is.
+- **No line of its own.** Where the session that was cut left no line, it stands among the latest messages of the stretch its cut ended. One older than that stretch has such a part of its own.
+- **Whole or named.** Question and answer cross together where they are at most 700 characters and the room allows. Otherwise it is named with its length and never cut, and `thread` gives it.
+- **Its room.** Its words are fitted after the person's latest message and before the session's.
+- **Only the newest.** A newer answered dialog of the session takes the older one's place. No earlier one stands in for one that is not given.
+- **Never given.** One that looks like it holds a key, or one under an id a message or another answered dialog shares. Nor is one given in a frame for no session, for a new session, or for another session.
+- **Neither voice.** It is never quoted among the person's own words, also where a label rests on it.
+
+It reads like this, after the line and before it:
+
+```text
+Said after this line: 2 messages, `a1b2c3d4` to `e5f6a7b8`. The latest of each voice and the latest answered dialog, as history:
+> `a1b2c3d4`, the person: Correction: the yard is not to buy any paint yet.
+> `c3d4e5f6`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
+> `e5f6a7b8`, the session: Held. The yard is told to buy the white.
+```
+
+```text
+Answered in a dialog before this line, as history:
+> `c3d4e5f6`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
 ```
 
 #### What the frame quotes of the person
@@ -315,7 +344,7 @@ What the session declined crosses with its reason. Each family of refusals that 
 Where the frame has no room for the families, what they need gives way, one thing at a time. They take only what they add to the frame laid without them. What gives way, in this order:
 
 1. The work labels, the last added first. Each takes along a sentence of the person's that no label carried any longer rests on.
-2. The words of the latest messages after the line, the session's first. Each is then named by its id.
+2. The words of the latest messages after the line: the session's first, then the answered dialog's, then the person's. Each is then named by its id.
 3. The standing lines, the newest first.
 4. The turns the line at the door sets beside the person's sentences, the last first. They are the tail of that line.
 5. The sentences quoted, the last first.

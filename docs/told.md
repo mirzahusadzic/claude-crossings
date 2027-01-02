@@ -529,6 +529,48 @@ Said after this line: 2 messages, `11111111` to `22222222`. The latest of each v
      ↳ W2 (session): The hull is to be painted, and the deck with it. [11111111]
 ````
 
+## After a cut, where the person answered a question in a dialog after the session's own line: the line at the door, and the answered dialog among the latest messages
+
+````text
+## Left at the door at 2026-11-11 09:05 UTC, by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+Said after this line: 2 messages, `11111111` to `22222222`. The latest of each voice and the latest answered dialog, as history:
+> `11111111`, the person: Correction: the yard is not to buy any paint yet.
+> `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
+> `22222222`, the session: Held. The yard is told to buy the white.
+````
+
+## After a cut, where the latest answered dialog is not among the latest messages: answered after the line with no message since, answered before the line was left, and where the frame cannot tell which was first
+
+````text
+## Left at the door at 2026-11-11 09:05 UTC, by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+Answered in a dialog after this line, as history:
+> `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
+````
+
+````text
+## Left at the door at 2026-11-11 09:09 UTC, by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+Answered in a dialog before this line, as history:
+> `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
+````
+
+````text
+## Left at the door by the session before this cut
+
+- N1 (session): Find out whether the grey paint has been bought. [dddddddd]
+
+The latest answered dialog of the session that was cut, as history:
+> `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
+````
+
 ## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, as `crossing` gives the frame, with the sentence it says after the frame and apart from it
 
 ````text
