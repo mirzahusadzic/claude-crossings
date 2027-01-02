@@ -437,7 +437,7 @@ def named_by_key() -> tuple[str, str]:
     store.mark(first, "work", "session", "The yard's portal is set up.", ["11111111"], day=DAY)
     store.mark(first, "relation", "session", "The person trusts the yard.", ["11111111"], day=DAY)
     whole = frame.compose(first, session=cut_session(first))
-    named = next(part for part in whole.split("\n\n") if "named by key alone" in part)
+    named = next(part for part in whole.split("\n\n") if "named by id alone" in part)
     second = made_up(text_row("22222222", 7, "Noted."), row("user", "33333333", 9, "And oil the mast."))
     store.mark(second, "next", "session", "Send the portal's login to the yard tomorrow.", ["11111111"], day=DAY)
     (second / "reached.jsonl").write_text('{"at":"2026-11-11T09:08:00Z","verb":"mark","ids":["N1"]}\n')
@@ -724,7 +724,7 @@ def page() -> str:
         "with no message since, answered before the line was left, and where the frame cannot tell which was first\n\n"
         + "\n\n".join(fenced(each) for each in in_a_dialog()[1:]),
         "## After a cut, where labels rest on a message that looks like it holds a key: the sentence that names them "
-        "by their keys\n\n" + fenced(named_by_key()[0]),
+        "by their ids\n\n" + fenced(named_by_key()[0]),
         "## After a cut, where the line at the door rests on such a message: its place, and what was said after "
         "it\n\n" + fenced(named_by_key()[1]),
         "## After a cut, where the line at the door rests on both ends of a sentence: the session's turns beside it, "

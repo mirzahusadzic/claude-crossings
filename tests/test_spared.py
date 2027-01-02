@@ -172,7 +172,7 @@ def test_a_frame_passes_over_a_message_noted_as_looking_like_a_key(tmp_path):
     # The label resting on it was carried by its own sentence, which is written about that message and may repeat
     # what it holds: it is named by its key alone now (see tests/test_flagged_labels.py), and the other is carried.
     assert "The gate is locked at night." not in text and "The winch handle has its place." in text
-    assert "1 label is named by key alone, since it rests on a message that looks like it holds a key" in text
+    assert "1 label is named by id alone, since it rests on a message that looks like it holds a key" in text
 
 
 def test_a_frame_whose_one_word_would_be_a_flagged_message_quotes_none(tmp_path):

@@ -984,7 +984,7 @@ def _composed(
     if out_keys:
         one = len(out_keys) == 1
         out_said = (
-            f"{len(out_keys)} label{' is' if one else 's are'} named by key alone, since "
+            f"{len(out_keys)} label{' is' if one else 's are'} named by id alone, since "
             f"{'it rests' if one else 'they rest'} on a message that looks like it holds a key or "
             f"{'looks so itself' if one else 'look so themselves'}"
         ) + (

@@ -353,7 +353,7 @@ def test_a_labelled_message_that_may_not_be_named_unasked_is_given_nowhere(tmp_p
         assert f"{AFTER}2 messages.{LATEST}\n{session(G, HELD)}\n" in made, at
         assert CORRECTION not in made and frame.ABOVE not in made and f"`{F}`" not in made, at
         assert "The build is prepared as asked." not in made, at
-        assert "1 label is named by key alone, since it rests on a message that looks like it holds a key" in made, at
+        assert "1 label is named by id alone, since it rests on a message that looks like it holds a key" in made, at
 
 
 def test_a_turn_that_holds_a_message_given_after_the_line_is_not_set_beside_a_sentence_too(tmp_path):

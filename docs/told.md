@@ -571,10 +571,10 @@ The latest answered dialog of the session that was cut, as history:
 > `66666666`, an answered dialog: Asked: Which paint should the yard buy for the hull? Answered: White
 ````
 
-## After a cut, where labels rest on a message that looks like it holds a key: the sentence that names them by their keys
+## After a cut, where labels rest on a message that looks like it holds a key: the sentence that names them by their ids
 
 ````text
-2 labels are named by key alone, since they rest on a message that looks like it holds a key or look so themselves: W2, R2; `labels` gives them.
+2 labels are named by id alone, since they rest on a message that looks like it holds a key or look so themselves: W2, R2; `labels` gives them.
 ````
 
 ## After a cut, where the line at the door rests on such a message: its place, and what was said after it

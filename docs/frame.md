@@ -174,7 +174,7 @@ A label is written about the messages it rests on, so its sentence may repeat wh
 It reads like this:
 
 ```text
-2 labels are named by key alone, since they rest on a message that looks like it holds a key or look so themselves: W2, R2; `labels` gives them.
+2 labels are named by id alone, since they rest on a message that looks like it holds a key or look so themselves: W2, R2; `labels` gives them.
 ```
 
 ---

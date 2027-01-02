@@ -899,7 +899,7 @@ def test_a_frame_where_no_standing_line_sets_a_turn_is_the_frame_of_before(tmp_p
         assert on == framed(crossings, size, turns=False) and not nested(on), name
         if name == "flagged":  # the line on a sentence noted as holding a key: by its key alone, with the reason
             assert COUNTING not in on and "made-up-tove" not in on, name
-            assert "1 label is named by key alone, since it rests on a message that looks like it holds a key" in on, (
+            assert "1 label is named by id alone, since it rests on a message that looks like it holds a key" in on, (
                 name
             )
             assert ": R1; `labels` gives it." in on, name

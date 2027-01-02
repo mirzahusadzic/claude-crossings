@@ -29,9 +29,9 @@ from crossing import frame, serve, store  # noqa: E402
 
 LOGIN = "The yard's portal: password: hunter2hunter2"  # a message the archive notes as looking like it holds a key
 ABOUT = "The yard's portal takes hunter2hunter2."  # a label written about it, which repeats what it holds
-ONE = "1 label is named by key alone, since it rests on a message that looks like it holds a key or looks so itself"
+ONE = "1 label is named by id alone, since it rests on a message that looks like it holds a key or looks so itself"
 TWO = (
-    "2 labels are named by key alone, since they rest on a message that looks like it holds a key or look so themselves"
+    "2 labels are named by id alone, since they rest on a message that looks like it holds a key or look so themselves"
 )
 
 
@@ -53,6 +53,8 @@ def test_a_label_that_rests_on_a_message_that_looks_like_a_key_is_named_by_its_k
     for made in frames(crossings):
         assert "hunter2" not in made and ABOUT not in made
         assert f"\n\n{ONE}: {work}; `labels` gives it.\n\n" in made, made
+        said = next(part for part in made.split("\n\n") if part.startswith(ONE))
+        assert said.count("key") == 1, said  # said of the secret alone: a label is named by its id, as everywhere
         assert len(made) <= frame.SIZE
     standing = store.mark(
         crossings, "relation", "session", "The yard trusts the person with hunter2hunter2.", [F, A], day=DAY
@@ -68,7 +70,7 @@ def test_a_frame_of_a_home_with_no_such_label_says_nothing_of_it(tmp_path):
     crossings = home_of(tmp_path, first=[his(F, 20, "Oil the mast."), own(G, 21, HELD)])
     store.mark(crossings, "work", "session", "The mast is to be oiled.", [F], day=DAY)
     for made in frames(crossings):
-        assert "named by key alone" not in made and "The mast is to be oiled." in made
+        assert "named by id alone" not in made and "The mast is to be oiled." in made
 
 
 def test_a_label_that_rests_on_a_text_pasted_into_such_a_message_is_kept_out_too(tmp_path):
@@ -97,7 +99,7 @@ def test_a_refusal_that_rests_on_such_a_message_still_crosses_whole(tmp_path):
     reason = "I will not pass the yard's login on to anyone."
     refused = store.mark(crossings, "refused", "session", reason, [F], day=DAY)["id"]
     for made in frames(crossings):
-        assert reason in made and refused in made and "named by key alone" not in made
+        assert reason in made and refused in made and "named by id alone" not in made
         assert "hunter2" not in made  # the ask it rests on is never quoted
     keyed = "I will not say it: password: hunter2hunter2."  # nor is a refusal kept out for its own words
     store.mark(crossings, "refused", "session", keyed, [D], day=DAY)
@@ -125,7 +127,7 @@ def test_a_stack_above_such_a_label_is_kept_out_and_named_the_same_way(tmp_path)
     over = "The yard has the login hunter2hunter2 and the hull plan."
     stack = store.mark(crossings, "work", "session", over, [login, hull], day=DAY)
     assert stack["written"], stack
-    three = "3 labels are named by key alone"
+    three = "3 labels are named by id alone"
     for made in frames(crossings):
         assert "hunter2" not in made and over not in made
         assert f"\n\n{TWO}: {login}, {stack['id']}; `labels` gives them.\n\n" in made, made
@@ -178,11 +180,11 @@ def test_a_stack_over_another_models_line_is_kept_out_where_that_line_is(tmp_pat
             assert "The hull plan went to the yard." in made  # the sound line beneath it, as itself
             assert ("The mast is to be oiled." in made) == deep
             named = ", ".join(out)
-            assert f"named by key alone, since {'they rest' if deep else 'it rests'} on a message" in made
+            assert f"named by id alone, since {'they rest' if deep else 'it rests'} on a message" in made
             assert f": {named}; `labels` gives {'them' if deep else 'it'}." in made, (
                 made
             )  # and no key of the other model's
-            assert login not in made.split("named by key alone")[1].split("\n")[0]
+            assert login not in made.split("named by id alone")[1].split("\n")[0]
         for made in frames(crossings):  # with no model known, every one of them is named
             assert value not in made and f"{login}, {', '.join(out)}; `labels` gives them." in made, made
         north = frame.compose(crossings, session=FIRST, model=NORTH)  # the other model: its own line, withheld
@@ -199,7 +201,7 @@ def test_the_line_at_the_door_is_kept_out_and_named_where_it_rests_on_such_a_mes
     out = "- N2 (session): not carried here, since it rests on a message that looks like it holds a key or looks so itself; `labels` gives it."
     assert "## Left at the door at 2026-11-11 09:30 UTC" in made and f"\n\n{out}\n\n" in made, made
     assert f"{AFTER}1 message, `{H}`.{LATEST}\n{person(H, 'And oil the mast.')}\n" in made  # what came after it
-    assert "named by key alone" not in made  # it is named in its own place, and in no other sentence
+    assert "named by id alone" not in made  # it is named in its own place, and in no other sentence
     # The line keeps its key, and so the moment it was left: what was said after it is found by that moment, as
     # after any line (store.marked_at, store.later), though none of the line's own words is carried.
     db = store._open(crossings)
