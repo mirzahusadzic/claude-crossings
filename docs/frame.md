@@ -188,7 +188,7 @@ A frame is about 9,000 characters. It never exceeds 9,500, the most a hook may c
 
 The sentence of what the record weighs never takes a frame past its size: it is fitted last ([what the record weighs](#what-the-record-weighs)). Where a frame is past its size, it is made again, one step at a time:
 
-1. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone. Its latest messages stay named, and only words shorter than what names them are still given.
+1. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, those resting on nothing held, and those named by key alone. What was said after the line is given by count alone. Its latest messages stay named, and only words shorter than what names them are still given.
 2. The sentence about other models' lines names fewer of them, down to how many they are. It is never left out.
 3. Where the fixed sentences and the line at the door still need room, the tools are given by name alone. The key to reading a label goes last.
 
