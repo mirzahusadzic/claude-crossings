@@ -107,7 +107,7 @@ What `on` and `adopt` each do with a home this computer has no record of switchi
 - not from a fork or a resume.
 - not from a transcript handed to `door.py`.
 
-An answered dialog is kept only where its question and its answer were both said while the switch was on. Of what was said off the record, the question dialog's call and its answer are noted by their ids, and another tool's result is not.
+An answered dialog is kept only where its question and its answer were both said while the switch was on. Off the record, a question dialog's call is noted by its id, and so is the answer to a question asked while on. The answer to a question asked off the record needs no note, since its call's note keeps it out, and another tool's result leaves none.
 
 #### How a span is kept
 
