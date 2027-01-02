@@ -218,6 +218,26 @@ def test_over_every_size_the_cuts_frame_is_within_it_and_carries_the_sentence_wh
     assert seen == {True, False}
 
 
+def test_no_label_gives_way_to_the_sentence_of_what_the_record_weighs(tmp_path):
+    """Guard: room was kept for the sentence before the labels were fitted, so at some sizes it stood in a frame that
+    carried fewer labels than the frame of the same home with no message named. It is fitted last now: at every
+    size the frame is the one made with no message named, and the sentence is added to it only where all of it
+    fits in the room that frame leaves."""
+    told = MANY.format(named(b(15), b(14), b(13), b(12), b(11)))
+    seen = set()
+    with fuller_at_home(tmp_path):
+        for size in range(frame.LEAST, frame.MOST + 1, 25):
+            made = frame.compose(tmp_path, size, session="s1")
+            with standing_in(frame, "unmarked", lambda *args, **kwargs: ""):
+                plain = frame.compose(tmp_path, size, session="s1")  # the frame with no message named
+            fits = len(plain) + len("\n\n" + told) <= frame.bounded(size)
+            assert ("\n\n" + told in made) == fits, size  # said wherever all of it fits, and nowhere else
+            assert made.replace("\n\n" + told, "", 1) == plain, size  # and nothing gave way for it
+            assert frame.carried(made) == frame.carried(plain), size
+            seen.add(fits)
+    assert seen == {True, False}
+
+
 def test_at_a_size_too_small_for_the_sentence_it_is_absent_and_the_frame_is_within_its_size(tmp_path):
     told = MANY.format(named(b(15), b(14), b(13), b(12), b(11)))
     with fuller_at_home(tmp_path):

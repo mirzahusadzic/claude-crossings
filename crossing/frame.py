@@ -232,9 +232,10 @@ def compose(
     how many they are (see `_made`).
 
     A cut's frame for a named session also names, in one sentence beside those, by their ids alone, the person's
-    messages of its stretch that the record weighs and no label rests on (sample.unmarked). It is counted in the
-    room as they are; where the frame cannot carry it beside what it carries at the least, it is left out, and the
-    frame is the one made where no message is named.
+    messages of its stretch that the record weighs and no label rests on (sample.unmarked). It is fitted last: the
+    frame is made with no room kept for it, and the sentence is added only where all of it fits in the room that
+    frame leaves. No label, no line and none of the person's words gives way to it, so the frame is the one made
+    where no message is named, with that sentence or without it.
 
     A cut's frame for a named session carries the line at the door that session left itself: the newest that rests
     on a message of its own (store.left_by), and, where it left none, the home's newest, headed as another session's
@@ -1069,8 +1070,11 @@ def _composed(
         a cut of it beside the label could leave out the word that turns it around."""
         return f"- `{message['id']}`: {ABOVE}" if message["id"] in given else quoted(message)
 
+    # It takes no room here: everything else is fitted as if there were none, and it is added at the end only where
+    # all of it fits in what the fitted frame leaves (`weighed_in`, which the laying reads). Kept room for, it took
+    # that room from a label.
     weighs = unmarked(folder, db, session, flagged | given) if cutting and with_unmarked else ""
-    used += len(weighs) + 2 if weighs else 0
+    weighed_in = [""]
     # The line at the door is carried whole where the room left allows, and otherwise as far as it
     # does, with the words that say where it is whole: the frame stays within its size.
     door_line = ""
@@ -1342,8 +1346,8 @@ def _composed(
         if more:
             label, them = ("label", "it") if more == 1 else ("labels", "them")
             parts.append(f"{more} more {label} about the work: `labels` lists {them}.")
-        if weighs:
-            parts.append(weighs)
+        if weighed_in[0]:
+            parts.append(weighed_in[0])
         if unheld:
             parts.append(unheld)
         if out_said:
@@ -1465,10 +1469,15 @@ def _composed(
     # it still quotes, within their allowance. Any it lets go, or never sets since its sentence is not quoted, have
     # their room given back (see `_made`), and none is tried again.
     kept_turns = len(_beside(ties, list(said_ids), allowance, lay))
-    if len(made) > allowed and weighs:
-        # Where the room is so small that what the frame carries at the least leaves none for the sentence of the
-        # weighed and unmarked, it is not said: the frame is the one made where no message is named.
-        return _composed(folder, allowed, new, model, by_count, session, False, nesting, account, named, reserve, memo)
+    if weighs and len(made) + len(weighs) + 2 <= allowed:
+        # The sentence of the weighed and unmarked, fitted last: the frame is laid once more with it, the same in
+        # all else, only where the whole sentence fits in the room left. Where it does not, it is not said, and
+        # nothing the frame carries is taken out again to make room for it. So it shows less often than when room
+        # was kept for it, and how often depends on the home: in the full home of tests/test_unmarked.py it shows
+        # at 247 of the 285 sizes tried, where it showed at 280. Where it does not show, the latest words after the
+        # line and the labels a session is told to mark carry what it named.
+        weighed_in[0] = weighs
+        made = (laid(packs) if packs or said_ids or tied else "") or laid(None)
     shown = [each for each in made.split("\n") if each.startswith(NESTED)]
     if nesting and not shown:
         # A frame that sets no turn of the session's beside a sentence is the one made with none, byte for byte:

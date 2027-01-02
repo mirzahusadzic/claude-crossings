@@ -724,7 +724,10 @@ NOTHING = {
     "his stack": (2440, "3d5f53f37a727f412d26582d03a1d49156ed3d0c5e4e22046981309abb02bde9"),
     "together": (2453, "f8d14e0c2a770cf97614fa827f799434d84be519247c9bb3f8e0be26eefc5408"),
     "unresolved": (2516, "6c67d37340c054fe377cca74d9e9267145335063e65a65a019b8f5c788a6dd41"),
-    "not carried": (8956, "6c427e862cde2d8b25b502e63615d66d72fa30ca1042c1d95d79edbb8d4f9953"),
+    # As 9719e2f made it but for one thing, since the sentence of what the record weighs is fitted last: room was
+    # kept for that sentence, and it stood here in the place of the standing line R44. The frame carries R44 now,
+    # and the sentence not, since it no longer fits beside it (8956 characters then, 6c427e86…).
+    "not carried": (8931, "d924fcc0391e5cfcb7c9bc52d2d134a0f3aa45f9ed2025d66068f1b254249ce1"),
     "least": (2255, "3098eb10f998706d3d2bcf36f4a97a4990e2c3d5fe13a9ff89799708afdb17e8"),
     "new": (2534, "de3f35a0148622561057e622eceea4e0a9b883f3674b001401a696204716ce58"),
     "none": (2345, "ed243737aa04867d435bc6965ab15b2b7e0706871ae572058ca004e8a773cc24"),

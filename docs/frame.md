@@ -186,12 +186,11 @@ A frame is about 9,000 characters. It never exceeds 9,500, the most a hook may c
 - **The size asked.** A home's `frame-size`, and `frame --size`, are held between 2,400 and 9,500.
 - **A short key.** A key is short wherever a mark gave it. Keys of a page written by hand, or pulled, can be long.
 
-Where a frame is past its size, it is made again, one step at a time:
+The sentence of what the record weighs never takes a frame past its size: it is fitted last ([what the record weighs](#what-the-record-weighs)). Where a frame is past its size, it is made again, one step at a time:
 
-1. The sentence of what the record weighs is left out.
-2. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone. Its latest messages stay named, and only words shorter than what names them are still given.
-3. The sentence about other models' lines names fewer of them, down to how many they are. It is never left out.
-4. Where the fixed sentences and the line at the door still need room, the tools are given by name alone. The key to reading a label goes last.
+1. The sentences that name labels outside their own lines say how many they are, and `labels` names them. They are the sentences of the labels marked after the line, those not fitted, and those resting on nothing held. What was said after the line is given by count alone. Its latest messages stay named, and only words shorter than what names them are still given.
+2. The sentence about other models' lines names fewer of them, down to how many they are. It is never left out.
+3. Where the fixed sentences and the line at the door still need room, the tools are given by name alone. The key to reading a label goes last.
 
 #### When each order applies
 
@@ -390,9 +389,11 @@ A cut's frame quotes those of the person's sentences that a label rests on, and 
 | When | The sentence |
 | --- | --- |
 | a line is left at the door through the server | Is added to the answer. The session still holds what was said, and can label what it meant to keep. |
-| a cut's frame is made for the session that was cut | Stands near its end, for those still unmarked. The session that wakes can ask `thread` for each. |
+| a cut's frame is made for the session that was cut | Stands near its end, for those still unmarked, where it fits. The session that wakes can ask `thread` for each. |
 | a label of any kind comes to rest on one of them | Names it no longer. |
 | nothing is unmarked | Is not said. |
+
+In a frame the sentence is fitted last. The frame is made with no room kept for it, and the sentence is added only where all of it fits in the room left. No label, no line and none of the person's words gives way to it, so it shows only where the fitted frame leaves that room.
 | no session is known | Is not said. |
 
 It reads like this:
